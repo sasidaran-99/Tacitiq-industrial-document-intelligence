@@ -10,6 +10,7 @@ import com.tacitiq.modules.asset.repository.AssetRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -48,8 +49,9 @@ public class EventListenerService {
         this.assetRepository = assetRepository;
     }
 
+    // A fast parser can otherwise finish before the upload row is visible.
     @Async
-    @EventListener
+    @TransactionalEventListener
     public void handleDocumentUpload(DocumentDto event) {
         log.info("EventListener: Document uploaded event received for file: {}", event.getTitle());
 

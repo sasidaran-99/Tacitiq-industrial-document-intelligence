@@ -131,22 +131,21 @@ public class DocumentService {
     public void updateStatusAndMetadata(UUID id, String status, int chunkCount,
                                         String tags, String failures, String procedures,
                                         String safety, String workOrders, String findings, List<UUID> relatedAssets) {
-        Document doc = documentRepository.findById(id).orElse(null);
-        if (doc != null) {
-            doc.setEmbeddingStatus(status);
-            doc.setChunkCount(chunkCount);
-            doc.setProcessedAt(OffsetDateTime.now());
-            doc.setExtractedTags(tags);
-            doc.setExtractedFailureModes(failures);
-            doc.setExtractedProcedures(procedures);
-            doc.setExtractedSafetyReferences(safety);
-            doc.setExtractedWorkOrders(workOrders);
-            doc.setExtractedFindings(findings);
-            if (relatedAssets != null) {
-                doc.setRelatedAssets(relatedAssets);
-            }
-            documentRepository.save(doc);
+        Document doc = documentRepository.findById(id)
+                .orElseThrow(() -> new IllegalStateException("Document missing during processing: " + id));
+        doc.setEmbeddingStatus(status);
+        doc.setChunkCount(chunkCount);
+        doc.setProcessedAt(OffsetDateTime.now());
+        doc.setExtractedTags(tags);
+        doc.setExtractedFailureModes(failures);
+        doc.setExtractedProcedures(procedures);
+        doc.setExtractedSafetyReferences(safety);
+        doc.setExtractedWorkOrders(workOrders);
+        doc.setExtractedFindings(findings);
+        if (relatedAssets != null) {
+            doc.setRelatedAssets(relatedAssets);
         }
+        documentRepository.save(doc);
     }
 
     private DocumentDto mapToDto(Document entity) {
