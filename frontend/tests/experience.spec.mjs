@@ -177,6 +177,7 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
   await login(p);
   for (const id of routes) {
     await go(p, id);
+    if (id === 'overview') await expect(p.locator('.metric strong').nth(1)).toContainText('%');
     if (id === 'graph') await p.waitForSelector('.network [role=button]');
     if (id === 'documents') await p.waitForSelector('.big');
     if (id === 'dashboard') await p.waitForSelector('.recharts-surface');
@@ -188,7 +189,7 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
     if (id === 'chat') {
       await p
         .getByLabel('Ask Operations Assistant')
-        .fill('Summarize asset registry health');
+        .fill('Why did Pump P-101 fail?');
       await p.getByLabel('Send message').click();
       await p
         .getByText('Evidence and mentioned records')

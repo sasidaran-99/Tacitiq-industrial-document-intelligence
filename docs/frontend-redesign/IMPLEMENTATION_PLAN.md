@@ -1,15 +1,28 @@
-# TacitIQ implementation plan
+# Reconstruction and route inventory
 
-[Original brief and acceptance criteria](MASTER_ROADMAP.md) · [Baseline](PHASE_0_HANDOVER.md)
+The [flagship brief](FLAGSHIP_BRIEF.md) supersedes the stop at Phase 1 in the [original roadmap](MASTER_ROADMAP.md). Phase 0 and Phase 1 evidence remain in screenshots/ and phase-1/. The new evidence is in midnight/.
 
-React 18 and TypeScript run under Vite 5. App owns the JWT session, Google sign-in, refresh interceptor and login form. Originally it also mounted one of seven statically imported components by tab name. Features own their fetch calls and local state. Tailwind and global CSS style them. Three.js, hand-positioned SVG, Recharts and STOMP serve distinct modules. No active source imports of Zustand or Cytoscape were found. Keep both pending the graph and state decisions.
+| Hash route | Screen and context |
+|---|---|
+| / or #home | Public product exhibit when signed out |
+| #explore | Public story anchor |
+| #login | Email sign-in and origin-dependent Google option |
+| #overview | Command Center, default for a fresh authenticated account |
+| #chat or #chat/{question} | Investigation workspace with optional draft |
+| #documents or #documents/{uuid} | Document studio and selected record |
+| #documents/upload | Upload dialog |
+| #dashboard or #dashboard/{uuid-or-tag} | Asset register and telemetry |
+| #graph or #graph/{entity-id} | Graph explorer with optional focus |
+| #twin or #twin/{tag} | Illustrative assembly and optional return link |
+| #heatmap | Workforce risk and browser-local schedule |
+| #events | STOMP console |
 
-1. **Foundation.** Protect the baseline, extract the authenticated shell, introduce tokens and shared controls, lazy-load modules, verify navigation and stop for review.
-2. **Public experience.** Build the interactive document-to-insight story and refresh sign-in.
-3. **Core intelligence.** Rework assistant evidence, asset discovery and document processing. Replace placeholder values with explicit unavailable states.
-4. **Visualization.** Add camera controls, telemetry provenance, collision-free graph layout and API-backed traversal.
-5. **Enterprise workflows.** Improve workforce scheduling, stream lifecycle and account interactions.
-6. **Refinement.** Audit keyboard access, motion, mobile module interiors, contrast and runtime performance.
-7. **Release verification.** Repeat API, upload, socket, browser and production gates. Compare screenshots and complete handover.
+Encode context segments. Authentication gates the workspace. Valid hashes take precedence over the saved module. Ctrl or Command + K finds modules, actions, asset records and document titles. The palette uses the same routes as contextual links.
 
-At each gate review the diff, run lint, tests and build, capture browser evidence, record limitations and commit locally. No push or merge is planned.
+## Architecture
+
+App retains session storage, refresh, logout and Google verification. Public owns storytelling and the sign-in frame. Workspace owns navigation, account actions, connectivity and lazy boundaries. api/data centralizes authenticated feature requests, polling cancellation, record shapes, links and ratio formatting. The existing auth interceptor remains in App. Each module owns its transient state.
+
+Scene manages WebGL and OrbitControls. pumpModel builds eight selectable groups. GraphVisualizer uses SVG and deterministic columns with fixed node bounds. Exact graph identifiers are used for matching. Recharts handles measurement selection, brushing and tooltips. STOMP owns one subscription per mounted console. Pausing freezes the display while the latest 300 events remain buffered.
+
+Zustand and Cytoscape remain unused. No dependency removal was necessary. Future work should prioritize source provenance, durable scheduling, authorized file preview, event replay and measured telemetry.
