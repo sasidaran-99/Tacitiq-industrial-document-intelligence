@@ -348,7 +348,7 @@ export default function Workspace({
         >
           <ModuleBoundary key={route}>
             <Suspense fallback={<Loading />}>
-              <View setActiveTab={go} />
+              <View />
             </Suspense>
           </ModuleBoundary>
         </main>

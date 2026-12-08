@@ -9,7 +9,7 @@ export default function Scene(props:Props){
  const host=useRef<HTMLDivElement>(null),latest=useRef(props),[failed,fail]=useState(false)
  latest.current=props
  useEffect(()=>{
- const el=host.current;if(!el)return
+ const el=host.current!;if(!el)return
  let renderer:T.WebGLRenderer
  try{renderer=new T.WebGLRenderer({alpha:true,antialias:true})}catch{fail(true);return}
  const canvas=renderer.domElement;el.append(canvas);canvas.setAttribute('aria-label','Interactive centrifugal pump. Drag to orbit, wheel to zoom, right drag to pan.')
@@ -31,7 +31,7 @@ export default function Scene(props:Props){
  canvas.onpointermove=e=>{hover=hit(e)??null;canvas.style.cursor=hover?'pointer':'grab';canvas.title=hover??'Drag to orbit';if(latest.current.hero&&!e.buttons&&!reduce.matches)pump.root.rotation.y=pointer.x*.09}
  canvas.onpointerleave=()=>{hover=null}
  canvas.onpointerup=e=>{const p=hit(e);if(p&&start.distanceTo(new T.Vector2(e.clientX,e.clientY))<5)latest.current.select(p)}
- canvas.onwebglcontextlost=()=>fail(true)
+ const lost=()=>fail(true);canvas.addEventListener('webglcontextlost',lost)
  const v=new T.Vector3(),dir=new T.Vector3()
  function draw(now:number){
  frame=requestAnimationFrame(draw);if(!visible||document.hidden)return
@@ -59,7 +59,7 @@ export default function Scene(props:Props){
  if(axis){camera.getWorldDirection(dir);axis.textContent='XYZ   '+[dir.x,dir.y,dir.z].map(x=>x.toFixed(1)).join(' / ')}
  }
  frame=requestAnimationFrame(draw)
- return()=>{cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();controls.dispose();pump.dispose();grid.dispose();map.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove()}
+ return()=>{cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();controls.dispose();pump.dispose();grid.dispose();map.dispose();renderer.dispose();canvas.removeEventListener('webglcontextlost',lost);renderer.forceContextLoss();canvas.remove()}
  },[])
  return <div className="scene" ref={host}>{failed?<p role="alert">WebGL unavailable. Use the component index for technical descriptions.</p>:<>{props.selected&&<span className="pin">{props.selected}</span>}<small className="axis"/></>}</div>
 }

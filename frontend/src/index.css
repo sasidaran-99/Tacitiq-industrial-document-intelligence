@@ -66,3 +66,5 @@ table{width:100%;text-align:left}td,th{padding:9px;border-bottom:1px solid var(-
 .drop{padding:24px;border:1px dashed var(--blue);background:var(--rail)}
 @media(max-width:850px){.inventory{grid-template-columns:1fr}.conversation{min-height:auto}}
 @media(max-width:460px){.iq-bar .iq-button{padding:0 8px}.iq-status{font-size:11px}}
+.network{width:100%;height:clamp(380px,53vh,720px);touch-action:none;cursor:grab}.network g[role=button]{cursor:pointer;transition:opacity .2s}.network g:focus-visible rect{stroke:white;stroke-width:4px}.scroll{max-height:290px;overflow:auto}.expanded{position:fixed;inset:0;z-index:45;overflow:auto;background:var(--canvas);padding-top:16px}.expanded :is(.network,.scene){height:65vh}
+@media(max-width:850px){.network{height:370px}.expanded :is(.network,.scene){height:46vh}}
