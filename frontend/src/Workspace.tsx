@@ -165,7 +165,7 @@ export default function Workspace({
   logout: () => void;
 }) {
   const [route,setRoute]=useState(location.hash)
- const page=current()
+ const page=find(route.slice(1).split("/")[0])??current()
  const [contrast,theme]=useState(localStorage.getItem('iq.theme')==='contrast')
  useEffect(()=>{document.documentElement.dataset.theme=contrast?'contrast':'midnight';localStorage.setItem('iq.theme',document.documentElement.dataset.theme)},[contrast])
   const [small, collapse] = useState(
