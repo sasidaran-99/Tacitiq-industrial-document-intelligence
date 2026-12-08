@@ -1,3 +1,5 @@
+import {useData,link,type Asset,type Doc} from './api/data'
+import {LayoutDashboard} from 'lucide-react'
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
   Activity,
@@ -29,15 +31,16 @@ import '@fontsource-variable/inter/index.css';
 import './ui/system.css';
 
 const modules = [
+ {id:'overview',group:'Workspace',name:'Command Center',icon:LayoutDashboard,view:lazy(()=>import('./components/Overview')),mode:'Record summary',detail:'Latest available API records. Open each module to inspect its source.'},
   {
     id: 'chat',
     group: 'Intelligence',
     name: 'Operations Assistant',
     icon: MessagesSquare,
     view: lazy(() => import('./components/ChatInterface')),
-    mode: 'Mixed data',
+    mode: 'Source notes',
     detail:
-      'Answers may use offline fallback. Some citations, alerts and metrics are illustrative. Verify against source documents before acting.',
+      'The server may answer offline. Check references against original documents.',
   },
   {
     id: 'documents',
@@ -55,9 +58,9 @@ const modules = [
     name: 'Knowledge Graph',
     icon: Network,
     view: lazy(() => import('./components/GraphVisualizer')),
-    mode: 'Example trace',
+    mode: 'Graph sources',
     detail:
-      'Nodes come from the graph API when available. The P-101 trace is a predefined example.',
+      'Both graph endpoints can return example data without a provenance flag. Verify relationships independently.',
   },
   {
     id: 'dashboard',
@@ -65,9 +68,9 @@ const modules = [
     name: 'Asset Dashboard',
     icon: Activity,
     view: lazy(() => import('./components/AssetDashboard')),
-    mode: 'Mixed data',
+    mode: 'Source notes',
     detail:
-      'The dashboard covers a fixed subset of assets and can display fallback values. Check the selected asset before interpreting results.',
+      'Inventory comes from the asset API. Telemetry is generated and forecasts are heuristic estimates.',
   },
   {
     id: 'twin',
@@ -103,7 +106,7 @@ const modules = [
 type Id = (typeof modules)[number]['id'];
 const find = (id: string | null) => modules.find((m) => m.id === id);
 const current = () =>
-  find(location.hash.slice(1)) ??
+  find(location.hash.slice(1).split('/')[0]) ??
   find(localStorage.getItem('tacitiq_active_tab')) ??
   modules[0];
 
@@ -161,7 +164,10 @@ export default function Workspace({
   token: string;
   logout: () => void;
 }) {
-  const [page, setPage] = useState(current);
+  const [route,setRoute]=useState(location.hash)
+ const page=current()
+ const [contrast,theme]=useState(localStorage.getItem('iq.theme')==='contrast')
+ useEffect(()=>{document.documentElement.dataset.theme=contrast?'contrast':'midnight';localStorage.setItem('iq.theme',document.documentElement.dataset.theme)},[contrast])
   const [small, collapse] = useState(
     () => localStorage.getItem('iq.compact') === 'true',
   );
@@ -177,7 +183,7 @@ export default function Workspace({
   };
   useEffect(() => {
     const sync = () => {
-      setPage(current());
+      setRoute(location.hash);
       close();
     };
     const key = (e: KeyboardEvent) => {
@@ -201,10 +207,10 @@ export default function Workspace({
   useEffect(() => {
     localStorage.setItem('tacitiq_active_tab', page.id);
     document.title = page.name + ' · TacitIQ';
-    if (!find(location.hash.slice(1)))
+    if (!find(location.hash.slice(1).split('/')[0]))
       history.replaceState(null, '', '#' + page.id);
     main.current?.focus();
-  }, [page]);
+  }, [page,route]);
   function go(id: Id) {
     if (find(id)) {
       close();
@@ -214,9 +220,12 @@ export default function Workspace({
   const results = modules.filter((m) =>
     (m.name + ' ' + m.group).toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const nav = (
+  const assets=useData<Asset[]>(panel==='search'?'assets':'')
+ const docs=useData<Doc[]>(panel==='search'?'documents':'')
+ const hits=[...(assets.data??[]).map(a=>({name:a.tagNumber+' · '+a.assetType,url:link('dashboard',a.id)})),...(docs.data??[]).map(d=>({name:d.title,url:link('documents',d.id)})),{name:'Upload a document',url:'#documents/upload'},{name:'Inspect pump assembly',url:'#twin'}].filter(h=>h.name.toLowerCase().includes(query.trim().toLowerCase()))
+ const nav = (
     <nav aria-label="Workspace">
-      {['Intelligence', 'Operations', 'People'].map((group) => (
+      {['Workspace','Intelligence', 'Operations', 'People'].map((group) => (
         <section key={group}>
           <h2>{group}</h2>
           {modules
@@ -255,7 +264,7 @@ export default function Workspace({
         <div className="iq-brand">
           <svg viewBox="0 0 36 36" aria-hidden="true">
             <path
-              fill="#ffb443"
+              fill="#649fff"
               d="M2 5h32l-4 7H2zm0 10h12v17H7V22H2zm15 0h11l-4 7v10h-7z"
             />
           </svg>
@@ -296,10 +305,10 @@ export default function Workspace({
             onClick={() => open('search')}
           >
             <Search />
-            <span>Find a module</span>
+            <span>Search workspace</span>
             <kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
           </Button>
-          <ApiStatus token={token} />
+          <ApiStatus token={token} /><IconButton label="Open event console" onClick={()=>go("events")}><Radio/></IconButton>
           <Button
             aria-label="User profile menu"
             aria-haspopup="dialog"
@@ -337,7 +346,7 @@ export default function Workspace({
           tabIndex={-1}
           aria-label={page.name}
         >
-          <ModuleBoundary key={page.id}>
+          <ModuleBoundary key={route}>
             <Suspense fallback={<Loading />}>
               <View setActiveTab={go} />
             </Suspense>
@@ -354,11 +363,11 @@ export default function Workspace({
           <input
             className="iq-input"
             aria-label="Filter modules"
-            placeholder="Search by name or group"
+            placeholder="Search modules, assets, documents or actions"
             value={query}
             onChange={(e) => filter(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && results.length) go(results[0].id);
+              if(e.key==='Enter'){if(results.length)go(results[0].id);else if(hits.length){location.hash=hits[0].url;close()}}
             }}
           />
           {results.map((m) => (
@@ -368,7 +377,7 @@ export default function Workspace({
               <ArrowUpRight />
             </Button>
           ))}
-          {!results.length && <p role="status">No matching modules.</p>}
+          <small>Actions, equipment and documents</small>{hits.map(h=><Button key={h.url+h.name} className="iq-result" onClick={()=>{location.hash=h.url;close()}}>{h.name}<ArrowUpRight/></Button>)}{(assets.error||docs.error)&&<p>Some records are unavailable.</p>}{!hits.length&&!results.length && <p role="status">No matching modules.</p>}
         </Dialog>
       )}
       {panel === 'info' && (
@@ -391,7 +400,7 @@ export default function Workspace({
             Your identity administrator manages account settings. Use Ctrl or
             Command + K to find a module.
           </p>
-          <Button className="iq-primary" onClick={logout}>
+          <Button aria-pressed={contrast} onClick={()=>theme(!contrast)}>High contrast · {contrast?"On":"Off"}</Button><Button className="iq-primary" onClick={logout}>
             <LogOut />
             Sign out
           </Button>

@@ -1,20 +1,8 @@
 :root {
-  --ink: #132231;
-  --rail: #101922;
-  --raised: #1c2936;
-  --paper: #fff;
-  --canvas: #eef2f5;
-  --line: #d7dfe6;
-  --muted: #506174;
-  --amber: #ffb443;
-  --cyan: #22d3ee;
-  --ok: #087952;
-  --warning: #925000;
-  --critical: #b72635;
   --unit: 4px;
   --radius: 7px;
   --shadow: 0 14px 48px #07142038;
-  --focus: 3px solid #0284c7;
+  
   --speed: 160ms;
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   --sans: 'Inter Variable', Inter, system-ui, sans-serif;
@@ -325,7 +313,6 @@
 .iq-mobile {
   display: none;
 }
-/* Match the drawer breakpoint in Workspace. Keep legacy wide instruments scrollable locally. */
 @media (max-width: 959px) {
   .iq-rail,
   .iq-path,
@@ -360,7 +347,7 @@
     flex: none;
   }
   .iq-body > main[data-module='graph'] > div {
-    min-width: 740px;
+    min-width: 0;
   }
   .iq .chat-workspace-bg {
     padding: 10px;
@@ -377,27 +364,3 @@
   }
 }
 
-@media (max-width: 1023px) {
-  #workspace[data-module='documents'] > div {
-    height: auto;
-    overflow: visible;
-  }
-  #workspace[data-module='documents'] > div > div {
-    height: auto;
-    overflow: visible;
-    min-height: 320px;
-  }
-  .iq .chat-workspace-bg > div:first-child {
-    flex: 1 0 420px;
-  }
-}
-@media (max-width: 767px) {
-  #workspace:is([data-module='dashboard'], [data-module='twin']) > div > div {
-    flex: none;
-    height: auto;
-    overflow: visible;
-  }
-  #workspace[data-module='twin'] > div > div:first-child {
-    height: 420px;
-  }
-}
