@@ -1,0 +1,402 @@
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
+import {
+  Activity,
+  Box,
+  ChevronRight,
+  FileText,
+  Network,
+  Users,
+  MessagesSquare,
+  Radio,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Menu,
+  Search,
+  Info,
+  LogOut,
+  ArrowUpRight,
+  ChevronDown,
+} from 'lucide-react';
+import { getApiUrl } from './api/config';
+import {
+  Button,
+  Dialog,
+  IconButton,
+  Loading,
+  ModuleBoundary,
+} from './ui/controls';
+import '@fontsource-variable/inter/index.css';
+import './ui/system.css';
+
+const modules = [
+  {
+    id: 'chat',
+    group: 'Intelligence',
+    name: 'Operations Assistant',
+    icon: MessagesSquare,
+    view: lazy(() => import('./components/ChatInterface')),
+    mode: 'Mixed data',
+    detail:
+      'Answers may use offline fallback. Some citations, alerts and metrics are illustrative. Verify against source documents before acting.',
+  },
+  {
+    id: 'documents',
+    group: 'Intelligence',
+    name: 'Document Intelligence',
+    icon: FileText,
+    view: lazy(() => import('./components/DocumentIntelligence')),
+    mode: 'Document records',
+    detail:
+      'Processing status is polled every three seconds. Scanned files may use simulated OCR. Check extracted text against the original.',
+  },
+  {
+    id: 'graph',
+    group: 'Intelligence',
+    name: 'Knowledge Graph',
+    icon: Network,
+    view: lazy(() => import('./components/GraphVisualizer')),
+    mode: 'Example trace',
+    detail:
+      'Nodes come from the graph API when available. The P-101 trace is a predefined example.',
+  },
+  {
+    id: 'dashboard',
+    group: 'Operations',
+    name: 'Asset Dashboard',
+    icon: Activity,
+    view: lazy(() => import('./components/AssetDashboard')),
+    mode: 'Mixed data',
+    detail:
+      'The dashboard covers a fixed subset of assets and can display fallback values. Check the selected asset before interpreting results.',
+  },
+  {
+    id: 'twin',
+    group: 'Operations',
+    name: 'Digital Twin 3D',
+    icon: Box,
+    view: lazy(() => import('./components/DigitalTwin3D')),
+    mode: 'Simulation',
+    detail:
+      'Values are calculated locally. Controls affect the simulation only.',
+  },
+  {
+    id: 'events',
+    group: 'Operations',
+    name: 'Live Event Console',
+    icon: Radio,
+    view: lazy(() => import('./components/LiveEventFeed')),
+    mode: 'Event stream',
+    detail:
+      'Events use a separate STOMP connection. Check the console for its connection and pause state.',
+  },
+  {
+    id: 'heatmap',
+    group: 'People',
+    name: 'Workforce Planning',
+    icon: Users,
+    view: lazy(() => import('./components/KnowledgeLossHeatmap')),
+    mode: 'Local schedule',
+    detail:
+      'Risk information uses the retirement risk API. Capture schedules stay in this browser.',
+  },
+] as const;
+type Id = (typeof modules)[number]['id'];
+const find = (id: string | null) => modules.find((m) => m.id === id);
+const current = () =>
+  find(location.hash.slice(1)) ??
+  find(localStorage.getItem('tacitiq_active_tab')) ??
+  modules[0];
+
+function ApiStatus({ token }: { token: string }) {
+  const [status, set] = useState('Checking API');
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    async function check() {
+      try {
+        const res = await fetch(getApiUrl('/api/dashboard/summary'), {
+          headers: { Authorization: 'Bearer ' + token },
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(8000),
+          ]),
+        });
+        if (!res.ok || (await res.json()).totalAssets == null) throw Error();
+        if (active) set('API online');
+      } catch {
+        if (active) set('API unavailable');
+      }
+    }
+    check();
+    const timer = setInterval(check, 60000);
+    return () => {
+      active = false;
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [token]);
+  return (
+    <span
+      role="status"
+      className="iq-status"
+      title="Dashboard API checked every minute. Event stream status is separate."
+      data-state={status}
+    >
+      {status}
+    </span>
+  );
+}
+
+export default function Workspace({
+  user,
+  token,
+  logout,
+}: {
+  user: {
+    displayName?: string;
+    email?: string;
+    role?: string;
+    profilePicture?: string;
+  } | null;
+  token: string;
+  logout: () => void;
+}) {
+  const [page, setPage] = useState(current);
+  const [small, collapse] = useState(
+    () => localStorage.getItem('iq.compact') === 'true',
+  );
+  const [panel, open] = useState<'nav' | 'search' | 'profile' | 'info' | null>(
+    null,
+  );
+  const [query, filter] = useState('');
+  const main = useRef<HTMLElement>(null);
+  const name = user?.displayName || user?.email || 'Operator';
+  const close = () => {
+    open(null);
+    filter('');
+  };
+  useEffect(() => {
+    const sync = () => {
+      setPage(current());
+      close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        filter('');
+        open((v) => (v === 'search' ? null : 'search'));
+      }
+    };
+    const desktop = matchMedia('(min-width: 960px)');
+    const resize = () => open((v) => (v === 'nav' ? null : v));
+    desktop.addEventListener('change', resize);
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('keydown', key);
+    return () => {
+      desktop.removeEventListener('change', resize);
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('keydown', key);
+    };
+  }, []);
+  useEffect(() => {
+    localStorage.setItem('tacitiq_active_tab', page.id);
+    document.title = page.name + ' · TacitIQ';
+    if (!find(location.hash.slice(1)))
+      history.replaceState(null, '', '#' + page.id);
+    main.current?.focus();
+  }, [page]);
+  function go(id: Id) {
+    if (find(id)) {
+      close();
+      location.hash = id;
+    }
+  }
+  const results = modules.filter((m) =>
+    (m.name + ' ' + m.group).toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const nav = (
+    <nav aria-label="Workspace">
+      {['Intelligence', 'Operations', 'People'].map((group) => (
+        <section key={group}>
+          <h2>{group}</h2>
+          {modules
+            .filter((m) => m.group === group)
+            .map((m) => (
+              <a
+                key={m.id}
+                href={'#' + m.id}
+                title={m.name}
+                aria-label={m.name}
+                aria-current={page === m ? 'page' : undefined}
+                onClick={close}
+              >
+                <m.icon />
+                <span>{m.name}</span>
+              </a>
+            ))}
+        </section>
+      ))}
+    </nav>
+  );
+  const View = page.view;
+  return (
+    <div className={'iq ' + (small ? 'compact' : '')}>
+      <a
+        className="iq-skip"
+        href="#workspace"
+        onClick={(e) => {
+          e.preventDefault();
+          main.current?.focus();
+        }}
+      >
+        Skip to workspace
+      </a>
+      <aside className="iq-rail">
+        <div className="iq-brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path
+              fill="#ffb443"
+              d="M2 5h32l-4 7H2zm0 10h12v17H7V22H2zm15 0h11l-4 7v10h-7z"
+            />
+          </svg>
+          <strong>TacitIQ</strong>
+        </div>
+        {nav}
+        <Button
+          className="iq-collapse"
+          title={small ? 'Expand navigation' : 'Collapse navigation'}
+          aria-label={small ? 'Expand navigation' : 'Collapse navigation'}
+          aria-expanded={!small}
+          onClick={() => {
+            collapse(!small);
+            localStorage.setItem('iq.compact', String(!small));
+          }}
+        >
+          {small ? <PanelLeftOpen /> : <PanelLeftClose />}
+          <span>Collapse sidebar</span>
+        </Button>
+      </aside>
+      <div className="iq-body">
+        <header className="iq-bar">
+          <IconButton
+            className="iq-mobile"
+            label="Open navigation"
+            onClick={() => open('nav')}
+          >
+            <Menu />
+          </IconButton>
+          <span className="iq-path">
+            Workspace <ChevronRight />
+            {page.group}
+          </span>
+          <Button
+            className="iq-search"
+            aria-label="Search modules"
+            aria-keyshortcuts="Control+k Meta+k"
+            onClick={() => open('search')}
+          >
+            <Search />
+            <span>Find a module</span>
+            <kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
+          </Button>
+          <ApiStatus token={token} />
+          <Button
+            aria-label="User profile menu"
+            aria-haspopup="dialog"
+            onClick={() => open('profile')}
+          >
+            <span className="iq-avatar">
+              {user?.profilePicture ? (
+                <img src={user.profilePicture} alt="" />
+              ) : (
+                name
+                  .split(' ')
+                  .slice(0, 2)
+                  .map((n) => n[0])
+                  .join('')
+              )}
+            </span>
+            <ChevronDown />
+          </Button>
+        </header>
+        <div className="iq-heading">
+          <h1>{page.name}</h1>
+          <Button
+            className="iq-mode"
+            aria-label={page.mode + ' details'}
+            onClick={() => open('info')}
+          >
+            <Info />
+            {page.mode}
+          </Button>
+        </div>
+        <main
+          id="workspace"
+          data-module={page.id}
+          ref={main}
+          tabIndex={-1}
+          aria-label={page.name}
+        >
+          <ModuleBoundary key={page.id}>
+            <Suspense fallback={<Loading />}>
+              <View setActiveTab={go} />
+            </Suspense>
+          </ModuleBoundary>
+        </main>
+      </div>
+      {panel === 'nav' && (
+        <Dialog variant="drawer" title="TacitIQ" close={close}>
+          {nav}
+        </Dialog>
+      )}
+      {panel === 'search' && (
+        <Dialog title="Find a module" close={close}>
+          <input
+            className="iq-input"
+            aria-label="Filter modules"
+            placeholder="Search by name or group"
+            value={query}
+            onChange={(e) => filter(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && results.length) go(results[0].id);
+            }}
+          />
+          {results.map((m) => (
+            <Button className="iq-result" key={m.id} onClick={() => go(m.id)}>
+              <m.icon />
+              {m.name}
+              <ArrowUpRight />
+            </Button>
+          ))}
+          {!results.length && <p role="status">No matching modules.</p>}
+        </Dialog>
+      )}
+      {panel === 'info' && (
+        <Dialog title={page.mode} close={close}>
+          <p>{page.detail}</p>
+          <Button onClick={() => open('search')}>
+            Switch module <ArrowUpRight />
+          </Button>
+        </Dialog>
+      )}
+      {panel === 'profile' && (
+        <Dialog title="Your account" close={close}>
+          <strong>{name}</strong>
+          <p>
+            {user?.email}
+            <br />
+            {user?.role?.replaceAll('_', ' ')}
+          </p>
+          <p>
+            Your identity administrator manages account settings. Use Ctrl or
+            Command + K to find a module.
+          </p>
+          <Button className="iq-primary" onClick={logout}>
+            <LogOut />
+            Sign out
+          </Button>
+        </Dialog>
+      )}
+    </div>
+  );
+}

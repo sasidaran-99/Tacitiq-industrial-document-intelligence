@@ -217,12 +217,13 @@ export default function DigitalTwin3D() {
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
-    window.addEventListener('resize', handleResize);
+    const observer = new ResizeObserver(handleResize);
+    observer.observe(mountRef.current);
 
     // Clean up
     return () => {
       cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('resize', handleResize);
+      observer.disconnect();
       if (currentMount && renderer.domElement) {
         currentMount.removeChild(renderer.domElement);
       }

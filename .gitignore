@@ -47,3 +47,6 @@ Desktop.ini
 # Agent/Local environment temp folders
 .gemini/
 .agents/
+
+frontend/test-results/
+frontend/playwright-report/

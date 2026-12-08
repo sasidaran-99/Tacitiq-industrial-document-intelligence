@@ -33,7 +33,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: 'agent',
-      text: "System Operational. Multi-agent registry initialized. Ready to query. Ask me: 'Why did Pump P-101 fail?' or audit safety protocols."
+      text: "Ask about equipment, documents or safety protocols. Try: 'Why did Pump P-101 fail?'"
     }
   ]);
   const [input, setInput] = useState('');
@@ -41,7 +41,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
   const [hoveredCitation, setHoveredCitation] = useState<string | null>(null);
   const [tickerIndex, setTickerIndex] = useState(0);
   const [stats, setStats] = useState({
-    averageHealthScore: "94.2%",
+    averageHealthScore: "—",
     totalAssets: 284,
     openAlertsCount: 12,
     criticalAlertsCount: 2,
@@ -71,7 +71,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
       .then(data => {
         if (data && !data.error) {
           setStats({
-            averageHealthScore: data.averageHealthScore ? `${data.averageHealthScore}%` : "94.2%",
+            averageHealthScore: data.averageHealthScore != null && Number.isFinite(Number(data.averageHealthScore)) ? new Intl.NumberFormat("en", {style:"percent", maximumFractionDigits:1}).format(Number(data.averageHealthScore)) : "—",
             totalAssets: data.totalAssets || 284,
             openAlertsCount: data.openAlertsCount || 12,
             criticalAlertsCount: data.criticalAlertsCount || 2,
@@ -150,7 +150,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
               <div
                 className={`max-w-3xl rounded-2xl p-5 shadow-sm transition-all duration-200 ${
                   msg.sender === 'user'
-                    ? 'bg-gradient-to-r from-brandEmerald to-brandAzure text-white'
+                    ? 'bg-slate-800 text-white'
                     : 'glass-panel text-slate-800'
                 }`}
               >
@@ -164,7 +164,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
 
                 {/* Message Content */}
                 <div className="text-[11px] leading-relaxed font-medium text-slate-700">
-                  <ReactMarkdown
+                  {msg.sender === "user" ? <p className="text-sm text-white whitespace-pre-wrap break-words">{msg.text}</p> : <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
                       table: ({ children }) => (
@@ -230,7 +230,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
                             </div>
                           );
                         }
-                        return <p className="my-4 text-[11px] leading-relaxed text-slate-600 font-medium whitespace-pre-wrap">{children}</p>;
+                        return <p className="my-4 text-sm leading-relaxed text-slate-600 font-medium whitespace-pre-wrap">{children}</p>;
                       },
                       ul: ({ children }) => (
                         <ul className="list-disc list-inside pl-5 space-y-3 my-4 text-[11px] text-slate-600 font-medium">{children}</ul>
@@ -327,7 +327,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
                     }}
                   >
                     {msg.text}
-                  </ReactMarkdown>
+                  </ReactMarkdown>}
                 </div>
 
                 {/* Suggested Query Chips inside the welcome message container */}
@@ -393,10 +393,10 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-brandEmerald animate-pulse"></span>
             <span className="transition-all duration-300">
-              {systemEvents[tickerIndex]}
+              Example · {systemEvents[tickerIndex]}
             </span>
           </div>
-          <span className="text-[9px] text-slate-400/40 uppercase tracking-widest hidden sm:inline">Telemetry Sync Active</span>
+          <span className="text-[9px] text-slate-400/40 uppercase tracking-widest hidden sm:inline">Illustrative feed</span>
         </div>
 
         {/* Input Frame Panel */}
@@ -408,12 +408,12 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSend(input)}
-                placeholder={isRecording ? "Listening... speak clearly..." : "Query Operations Assistant (e.g., 'Why did pump P-101 fail?')..."}
+                aria-label="Ask Operations Assistant" placeholder={isRecording ? "Listening... speak clearly..." : "Query Operations Assistant (e.g., 'Why did pump P-101 fail?')..."}
                 className="w-full bg-white border border-slate-200 rounded-xl py-3 pl-6 pr-20 focus:outline-none focus:border-brandEmerald transition-all duration-150 text-xs font-semibold text-slate-800 placeholder-slate-400"
               />
               {/* Audio Button */}
               <button
-                onClick={toggleRecording}
+                aria-label="Toggle voice input" onClick={toggleRecording}
                 className={`absolute right-4 p-2 rounded-xl transition-all duration-200 cursor-pointer ${
                   isRecording
                     ? 'bg-red-500 text-white shadow-md animate-pulse'
@@ -425,7 +425,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
             </div>
 
             <button
-              onClick={() => handleSend(input)}
+              aria-label="Send message" onClick={() => handleSend(input)}
               className="p-3.5 bg-brandEmerald text-white font-bold rounded-xl hover:opacity-95 transition-all duration-200 flex items-center justify-center cursor-pointer shadow-sm hover:shadow-hover-glow"
             >
               <Send className="h-4.5 w-4.5" />
@@ -445,7 +445,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
           </div>
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-2xl font-black text-slate-900 tracking-tight">{stats.averageHealthScore}</span>
-            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100/50">Optimal</span>
+            <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100/50">Example trend</span>
           </div>
           {/* Sparkline trend graph */}
           <div className="h-10 w-full bg-slate-50/50 border border-slate-100 rounded-xl flex items-center justify-center p-2 overflow-hidden">
@@ -459,7 +459,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
         <div className="border-b border-slate-100 pb-5">
           <div className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-3">
             <AlertTriangle className="h-3.5 w-3.5 text-slate-400" />
-            <span>Active Alerts</span>
+            <span>Example alerts</span>
           </div>
           <div className="space-y-2.5">
             {[
@@ -482,7 +482,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
         <div className="border-b border-slate-100 pb-5">
           <div className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-3">
             <CheckCircle className="h-3.5 w-3.5 text-slate-400" />
-            <span>Connected AI Agents</span>
+            <span>Example agents</span>
           </div>
           <div className="space-y-2">
             {[
@@ -506,7 +506,7 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
         <div className="border-b border-slate-100 pb-5">
           <div className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-widest text-slate-400 mb-3">
             <Library className="h-3.5 w-3.5 text-slate-400" />
-            <span>System Summary</span>
+            <span>Summary · includes examples</span>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             {[
