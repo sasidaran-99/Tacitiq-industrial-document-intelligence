@@ -1,5 +1,5 @@
-import {useData,link,type Asset,type Doc} from './api/data'
-import {LayoutDashboard} from 'lucide-react'
+import { useData, link, type Asset, type Doc } from './api/data';
+import { LayoutDashboard } from 'lucide-react';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
   Activity,
@@ -31,7 +31,16 @@ import '@fontsource-variable/inter/index.css';
 import './ui/system.css';
 
 const modules = [
- {id:'overview',group:'Workspace',name:'Command Center',icon:LayoutDashboard,view:lazy(()=>import('./components/Overview')),mode:'Record summary',detail:'Latest available API records. Open each module to inspect its source.'},
+  {
+    id: 'overview',
+    group: 'Workspace',
+    name: 'Command Center',
+    icon: LayoutDashboard,
+    view: lazy(() => import('./components/Overview')),
+    mode: 'Record summary',
+    detail:
+      'Latest available API records. Open each module to inspect its source.',
+  },
   {
     id: 'chat',
     group: 'Intelligence',
@@ -164,10 +173,15 @@ export default function Workspace({
   token: string;
   logout: () => void;
 }) {
-  const [route,setRoute]=useState(location.hash)
- const page=find(route.slice(1).split("/")[0])??current()
- const [contrast,theme]=useState(localStorage.getItem('iq.theme')==='contrast')
- useEffect(()=>{document.documentElement.dataset.theme=contrast?'contrast':'midnight';localStorage.setItem('iq.theme',document.documentElement.dataset.theme)},[contrast])
+  const [route, setRoute] = useState(location.hash);
+  const page = find(route.slice(1).split('/')[0]) ?? current();
+  const [contrast, theme] = useState(
+    localStorage.getItem('iq.theme') === 'contrast',
+  );
+  useEffect(() => {
+    document.documentElement.dataset.theme = contrast ? 'contrast' : 'midnight';
+    localStorage.setItem('iq.theme', document.documentElement.dataset.theme);
+  }, [contrast]);
   const [small, collapse] = useState(
     () => localStorage.getItem('iq.compact') === 'true',
   );
@@ -210,7 +224,7 @@ export default function Workspace({
     if (!find(location.hash.slice(1).split('/')[0]))
       history.replaceState(null, '', '#' + page.id);
     main.current?.focus();
-  }, [page,route]);
+  }, [page, route]);
   function go(id: Id) {
     if (find(id)) {
       close();
@@ -220,12 +234,23 @@ export default function Workspace({
   const results = modules.filter((m) =>
     (m.name + ' ' + m.group).toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const assets=useData<Asset[]>(panel==='search'?'assets':'')
- const docs=useData<Doc[]>(panel==='search'?'documents':'')
- const hits=[...(assets.data??[]).map(a=>({name:a.tagNumber+' · '+a.assetType,url:link('dashboard',a.id)})),...(docs.data??[]).map(d=>({name:d.title,url:link('documents',d.id)})),{name:'Upload a document',url:'#documents/upload'},{name:'Inspect pump assembly',url:'#twin'}].filter(h=>h.name.toLowerCase().includes(query.trim().toLowerCase()))
- const nav = (
+  const assets = useData<Asset[]>(panel === 'search' ? 'assets' : '');
+  const docs = useData<Doc[]>(panel === 'search' ? 'documents' : '');
+  const hits = [
+    ...(assets.data ?? []).map((a) => ({
+      name: a.tagNumber + ' · ' + a.assetType,
+      url: link('dashboard', a.id),
+    })),
+    ...(docs.data ?? []).map((d) => ({
+      name: d.title,
+      url: link('documents', d.id),
+    })),
+    { name: 'Upload a document', url: '#documents/upload' },
+    { name: 'Inspect pump assembly', url: '#twin' },
+  ].filter((h) => h.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const nav = (
     <nav aria-label="Workspace">
-      {['Workspace','Intelligence', 'Operations', 'People'].map((group) => (
+      {['Workspace', 'Intelligence', 'Operations', 'People'].map((group) => (
         <section key={group}>
           <h2>{group}</h2>
           {modules
@@ -308,7 +333,10 @@ export default function Workspace({
             <span>Search workspace</span>
             <kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
           </Button>
-          <ApiStatus token={token} /><IconButton label="Open event console" onClick={()=>go("events")}><Radio/></IconButton>
+          <ApiStatus token={token} />
+          <IconButton label="Open event console" onClick={() => go('events')}>
+            <Radio />
+          </IconButton>
           <Button
             aria-label="User profile menu"
             aria-haspopup="dialog"
@@ -367,7 +395,13 @@ export default function Workspace({
             value={query}
             onChange={(e) => filter(e.target.value)}
             onKeyDown={(e) => {
-              if(e.key==='Enter'){if(results.length)go(results[0].id);else if(hits.length){location.hash=hits[0].url;close()}}
+              if (e.key === 'Enter') {
+                if (results.length) go(results[0].id);
+                else if (hits.length) {
+                  location.hash = hits[0].url;
+                  close();
+                }
+              }
             }}
           />
           {results.map((m) => (
@@ -377,7 +411,24 @@ export default function Workspace({
               <ArrowUpRight />
             </Button>
           ))}
-          <small>Actions, equipment and documents</small>{hits.map(h=><Button key={h.url+h.name} className="iq-result" onClick={()=>{location.hash=h.url;close()}}>{h.name}<ArrowUpRight/></Button>)}{(assets.error||docs.error)&&<p>Some records are unavailable.</p>}{!hits.length&&!results.length && <p role="status">No matching modules.</p>}
+          <small>Actions, equipment and documents</small>
+          {hits.map((h) => (
+            <Button
+              key={h.url + h.name}
+              className="iq-result"
+              onClick={() => {
+                location.hash = h.url;
+                close();
+              }}
+            >
+              {h.name}
+              <ArrowUpRight />
+            </Button>
+          ))}
+          {(assets.error || docs.error) && <p>Some records are unavailable.</p>}
+          {!hits.length && !results.length && (
+            <p role="status">No matching modules.</p>
+          )}
         </Dialog>
       )}
       {panel === 'info' && (
@@ -400,7 +451,10 @@ export default function Workspace({
             Your identity administrator manages account settings. Use Ctrl or
             Command + K to find a module.
           </p>
-          <Button aria-pressed={contrast} onClick={()=>theme(!contrast)}>High contrast · {contrast?"On":"Off"}</Button><Button className="iq-primary" onClick={logout}>
+          <Button aria-pressed={contrast} onClick={() => theme(!contrast)}>
+            High contrast · {contrast ? 'On' : 'Off'}
+          </Button>
+          <Button className="iq-primary" onClick={logout}>
             <LogOut />
             Sign out
           </Button>

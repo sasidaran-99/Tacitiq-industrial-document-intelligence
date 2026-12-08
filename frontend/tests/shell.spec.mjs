@@ -12,7 +12,7 @@ const sizes = [
 async function capture(page, name) {
   if (process.env.CAPTURE === '1')
     await page.screenshot({
-      path: '../docs/frontend-redesign/phase-1/' + name + '.png',
+      path: '../docs/frontend-redesign/midnight/' + name + '.png',
       animations: 'disabled',
       timeout: 8000,
     });
@@ -34,12 +34,14 @@ test.beforeEach(async ({ page }) => {
           },
         });
       return r.fulfill({
-        json: path.endsWith('/summary')
-          ? { totalAssets: 0, averageHealthScore: 0 }
-          : [],
+        json: path.startsWith('/api/graph/')
+          ? { elements: [] }
+          : path.endsWith('/summary')
+            ? { totalAssets: 0, averageHealthScore: 0 }
+            : [],
       });
     });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/#login', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#workspace')).toHaveCount(0);
   await page
     .getByLabel('Email Address')
@@ -51,6 +53,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByText('API online', { exact: true })).toBeVisible({
     timeout: 12000,
   });
+  await page.locator('nav a[href="#chat"]').click();
   await expect(page.getByPlaceholder(/Query Operations/)).toBeVisible();
 });
 test('responsive shell, drawer, palette and focus', async ({ page }) => {
@@ -70,7 +73,7 @@ test('responsive shell, drawer, palette and focus', async ({ page }) => {
     if (mobile) {
       await page.getByLabel('Open navigation').click();
       await expect(
-        page.getByRole('link', { name: 'Knowledge Graph' }),
+        page.getByRole('link', { name: 'Knowledge Graph', exact: true }),
       ).toBeVisible();
       if (width === 390) await capture(page, 'drawer');
       await page.keyboard.press('Escape');
@@ -109,7 +112,7 @@ test('all module mounts, compact preference, account and logout', async ({
       timeout: 12000,
     });
   }
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(7);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(8);
   await page.getByLabel('Local schedule details').click();
   await expect(page.getByRole('dialog')).toContainText('browser');
   await page.keyboard.press('Escape');
@@ -118,6 +121,7 @@ test('all module mounts, compact preference, account and logout', async ({
     page.waitForURL((url) => !url.hash, { waitUntil: 'domcontentloaded' }),
     page.getByRole('button', { name: 'Sign out' }).click(),
   ]);
+  await page.getByRole('link', { name: 'Sign in' }).click();
   await expect(page.getByLabel('Email Address')).toBeVisible();
   expect(
     await page.evaluate(() => localStorage.getItem('tacitiq_token')),

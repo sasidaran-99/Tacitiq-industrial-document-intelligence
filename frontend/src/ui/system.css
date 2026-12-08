@@ -2,7 +2,7 @@
   --unit: 4px;
   --radius: 7px;
   --shadow: 0 14px 48px #07142038;
-  
+
   --speed: 160ms;
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   --sans: 'Inter Variable', Inter, system-ui, sans-serif;
@@ -363,4 +363,3 @@
     scroll-behavior: auto !important;
   }
 }
-
