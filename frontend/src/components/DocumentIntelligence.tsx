@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Upload, FileText, Search, Plus, Cpu, ShieldCheck, Layers, ArrowRight } from 'lucide-react';
 import { getApiUrl } from '../api/config';
 
@@ -35,7 +35,7 @@ export default function DocumentIntelligence({ setActiveTab }: Props) {
   const [uploadProgress, setUploadProgress] = useState('');
 
   // Fetch documents from PostgreSQL
-  const fetchDocs = () => {
+  const fetchDocs = useCallback(() => {
     const token = localStorage.getItem('tacitiq_token');
     fetch(getApiUrl('/api/documents'), {
       headers: { 'Authorization': `Bearer ${token}` }
@@ -44,20 +44,20 @@ export default function DocumentIntelligence({ setActiveTab }: Props) {
       .then(data => {
         if (Array.isArray(data)) {
           setDocuments(data);
-          if (data.length > 0 && !selectedDoc) {
-            setSelectedDoc(data[data.length - 1]);
+          if (data.length > 0) {
+            setSelectedDoc(prev => prev ?? data[data.length - 1]);
           }
         }
       })
       .catch(err => console.error("Failed to load documents", err));
-  };
+  }, []);
 
   useEffect(() => {
     fetchDocs();
     // Poll every 3 seconds to update document processing states
     const interval = setInterval(fetchDocs, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchDocs]);
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();

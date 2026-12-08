@@ -211,8 +211,8 @@ export default function ChatInterface({ setActiveTab }: ChatInterfaceProps) {
                         if (text.includes("Recommendations")) icon = "💡";
                         if (text.includes("Citations") || text.includes("Sources")) icon = "📚";
                         
-                        title = title.replace(/^[0-9\.\s]*/, "").trim();
-                        title = title.replace(/[📋📊📑💡📚⚙️]*/g, "").trim();
+                        title = title.replace(/^[0-9.\s]*/, "").trim();
+                        title = title.replace(/(?:📋|📊|📑|💡|📚|⚙️)/gu, "").trim();
 
                         return (
                           <div className="flex items-center gap-2 mt-8 mb-4 pb-2 border-b border-slate-200/50">
