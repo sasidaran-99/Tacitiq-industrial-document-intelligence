@@ -1,3 +1,13 @@
+import { useContext } from 'react';
+import { Session } from '../ui/session';
+import {
+  Switcher,
+  EquipmentIcon,
+  DocumentRow,
+  Filename,
+} from '../ui/precision';
+import { pct } from '../api/data';
+import { X, PanelRight, ArrowUpRight } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import Markdown from 'react-markdown';
 import gfm from 'remark-gfm';
@@ -11,25 +21,36 @@ import {
 } from 'lucide-react';
 import { api, useData, target, link, type Asset, type Doc } from '../api/data';
 import { Panel, State } from '../ui/parts';
-type Message = { q: string; answer?: string; error?: boolean };
 export default function ChatInterface() {
   const assets = useData<Asset[]>('assets'),
     docs = useData<Doc[]>('documents');
-  const [id] = useState(() => crypto.randomUUID()),
-    [messages, set] = useState<Message[]>([]),
+  const {
+    id,
+    messages,
+    set,
+    identify,
+    equipment: selected,
+    select,
+  } = useContext(Session)!;
+  const [tab, change] = useState(
+      target().includes('findings in') ? 'Documents' : 'Equipment',
+    ),
     [input, write] = useState(target()),
-    [context, toggle] = useState(true),
+    [context, toggle] = useState(!matchMedia('(max-width:960px)').matches),
     [notice, say] = useState('');
   const end = useRef<HTMLDivElement>(null),
     box = useRef<HTMLTextAreaElement>(null);
   const last = messages.at(-1),
     busy = !!last && !last.answer && !last.error;
-  const tag = assets.data?.[0]?.tagNumber;
+  const tag = selected || assets.data?.[0]?.tagNumber;
+  const combined = messages.map((m) => m.answer ?? '').join('\n');
+  const evidence = (docs.data ?? []).filter((d) => combined.includes(d.title));
   useEffect(() => {
     if (messages.length) end.current?.scrollIntoView({ block: 'nearest' });
   }, [messages]);
   async function send(q: string, retry = false) {
     if (!q.trim() || busy) return;
+    if (!retry && selected && !q.includes(selected)) q = selected + ' — ' + q;
     const prior = retry ? messages.slice(0, -1) : messages;
     set([...prior, { q }]);
     write('');
@@ -52,138 +73,178 @@ export default function ChatInterface() {
     box.current?.focus();
   }
   return (
-    <div className="work">
-      <div className="line">
-        <span className="eyebrow">Investigation / current session</span>
-        <button aria-expanded={context} onClick={() => toggle(!context)}>
-          {context ? 'Hide' : 'Show'} context
-        </button>
-      </div>
-      <div className={context ? 'split' : ''}>
-        <div className="stack conversation">
-          {!messages.length && (
-            <section className="plate gridfield intro">
-              <ScanLine size={38} color="#6fc9ff" />
-              <h2 className="big">What are you investigating?</h2>
-              <p>
-                Start with an equipment tag, an incident or a procedure. Check
-                answers against the original records.
-              </p>
-              {[
-                [
-                  Activity,
-                  tag
-                    ? 'Review the health and failure risks of ' + tag
-                    : 'Review fleet health',
-                ],
-                [
-                  Network,
-                  'Summarize open incidents and their contributing factors',
-                ],
-                [
-                  FileText,
-                  'Which safety procedures are referenced in the indexed documents?',
-                ],
-              ].map(
-                ([Icon, q]) =>
-                  typeof Icon !== 'string' &&
-                  typeof q === 'string' && (
-                    <button key={q} className="row" onClick={() => draft(q)}>
-                      <Icon size={20} />
-                      <span style={{ flex: 1 }}>{q}</span>↗
-                    </button>
-                  ),
+    <div className="work dock investigation">
+      <div className={'panes chatPanes ' + (context ? '' : 'soloChat')}>
+        <div className="thread">
+          <header className="line">
+            <span className="tools">
+              <ScanLine size={19} color="var(--cyan)" />
+              <b>Investigation</b>
+            </span>
+            <div className="tools">
+              {!!messages.length && (
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    set([]);
+                    identify(crypto.randomUUID());
+                    select('');
+                    say('Conversation cleared');
+                  }}
+                >
+                  Clear conversation
+                </button>
               )}
-            </section>
-          )}
-          {messages.map((m, i) => {
-            const answer = m.answer ?? '',
-              refs = (docs.data ?? []).filter((d) => answer.includes(d.title)),
-              equipment = (assets.data ?? []).filter((a) =>
-                answer.includes(a.tagNumber),
-              ),
-              sources = answer
-                .split('\n')
-                .filter((l) => /source\*{0,2}\s*:/i.test(l));
-            return (
-              <section key={i} className="stack reveal">
-                <div className="question">{m.q}</div>
-                {m.error ? (
-                  <p role="alert">
-                    No answer received.{' '}
-                    {i === messages.length - 1 && (
-                      <button onClick={() => send(m.q, true)}>Retry</button>
-                    )}
-                  </p>
-                ) : m.answer ? (
-                  <Panel
-                    title="Operations Assistant"
-                    action={
-                      <button
-                        aria-label="Copy response"
-                        onClick={async () => {
-                          try {
-                            await navigator.clipboard.writeText(answer);
-                            say('Response copied');
-                          } catch {
-                            say('Copy unavailable. Select the response text.');
-                          }
-                        }}
-                      >
-                        <Copy size={16} />
+              <button aria-expanded={context} onClick={() => toggle(!context)}>
+                <PanelRight size={16} />
+                {context ? 'Hide' : 'Show'} context
+              </button>
+            </div>
+          </header>
+          <div className="messages scrollArea">
+            <State {...docs} />
+            {!messages.length && (
+              <section className="startChat">
+                <h2>What do you need to investigate?</h2>
+                <p>
+                  Check equipment history, trace a failure or review a
+                  procedure. Answers can use offline rules.
+                </p>
+                <div className="tools">
+                  {assets.data?.slice(0, 5).map((a) => (
+                    <button
+                      key={a.id}
+                      aria-pressed={selected === a.tagNumber}
+                      onClick={() => {
+                        select(selected === a.tagNumber ? '' : a.tagNumber);
+                        box.current?.focus();
+                      }}
+                    >
+                      {a.tagNumber}
+                    </button>
+                  ))}
+                </div>
+                <h3>Suggested questions</h3>
+                {[
+                  [
+                    Activity,
+                    tag
+                      ? 'Review the health and failure risks of ' + tag
+                      : 'Review fleet health',
+                  ],
+                  [
+                    Network,
+                    'Summarize open incidents and their contributing factors',
+                  ],
+                  [
+                    FileText,
+                    'Which safety procedures are referenced in the indexed documents?',
+                  ],
+                ].map(
+                  ([Icon, q]) =>
+                    typeof Icon !== 'string' &&
+                    typeof q === 'string' && (
+                      <button key={q} className="row" onClick={() => draft(q)}>
+                        <Icon size={20} />
+                        <span style={{ flex: 1 }}>{q}</span>↗
                       </button>
-                    }
-                  >
-                    <div className="prosebox">
-                      <Markdown
-                        remarkPlugins={[gfm]}
-                        skipHtml
-                        components={{ img: () => null }}
-                      >
-                        {answer}
-                      </Markdown>
-                    </div>
-                    <details>
-                      <summary>Evidence and mentioned records</summary>
-                      {sources.map((s, j) => (
-                        <p key={j}>{s.replaceAll('*', '')}</p>
-                      ))}
-                      {!sources.length && (
-                        <p>No structured source list was returned.</p>
-                      )}
-                      {refs.map((d) => (
-                        <a
-                          className="row"
-                          key={d.id}
-                          href={link('documents', d.id)}
-                        >
-                          {d.title} ↗
-                        </a>
-                      ))}
-                      {equipment.map((a) => (
-                        <a
-                          className="row"
-                          key={a.id}
-                          href={link('dashboard', a.id)}
-                        >
-                          {a.tagNumber} ↗
-                        </a>
-                      ))}
-                      <small>
-                        Links match names in the response. The API supplies no
-                        independent confidence score.
-                      </small>
-                    </details>
-                  </Panel>
-                ) : (
-                  <p className="pulse" role="status">
-                    Waiting for the assistant…
-                  </p>
+                    ),
                 )}
               </section>
-            );
-          })}
-          <div ref={end} />
+            )}
+            {messages.map((m, i) => {
+              const answer = m.answer ?? '',
+                refs = (docs.data ?? []).filter((d) =>
+                  answer.includes(d.title),
+                ),
+                equipment = (assets.data ?? []).filter((a) =>
+                  answer.includes(a.tagNumber),
+                ),
+                sources = answer
+                  .split('\n')
+                  .filter((l) => /source\*{0,2}\s*:/i.test(l));
+              return (
+                <section key={i} className="stack reveal">
+                  <div className="question">{m.q}</div>
+                  {m.error ? (
+                    <p role="alert">
+                      No answer received.{' '}
+                      {i === messages.length - 1 && (
+                        <button onClick={() => send(m.q, true)}>Retry</button>
+                      )}
+                    </p>
+                  ) : m.answer ? (
+                    <Panel
+                      title="Operations Assistant"
+                      action={
+                        <button
+                          aria-label="Copy response"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(answer);
+                              say('Response copied');
+                            } catch {
+                              say(
+                                'Copy unavailable. Select the response text.',
+                              );
+                            }
+                          }}
+                        >
+                          <Copy size={16} />
+                        </button>
+                      }
+                    >
+                      <div className="prosebox">
+                        <Markdown
+                          remarkPlugins={[gfm]}
+                          skipHtml
+                          components={{ img: () => null }}
+                        >
+                          {answer}
+                        </Markdown>
+                      </div>
+                      <details>
+                        <summary>Evidence and mentioned records</summary>
+                        {sources.map((s, j) => (
+                          <p key={j}>{s.replaceAll('*', '')}</p>
+                        ))}
+                        {!sources.length && (
+                          <p>No structured source list was returned.</p>
+                        )}
+                        {refs.map((d) => (
+                          <a
+                            className="row"
+                            key={d.id}
+                            href={link('documents', d.id)}
+                          >
+                            <Filename name={d.title} /> ↗
+                          </a>
+                        ))}
+                        {equipment.map((a) => (
+                          <a
+                            className="row"
+                            key={a.id}
+                            href={link('dashboard', a.id)}
+                          >
+                            {a.tagNumber} ↗
+                          </a>
+                        ))}
+                        <small>
+                          Links match names in the response. The API supplies no
+                          independent confidence score.
+                        </small>
+                      </details>
+                    </Panel>
+                  ) : (
+                    <p className="pulse" role="status">
+                      Waiting for the assistant…
+                    </p>
+                  )}
+                </section>
+              );
+            })}
+            <div ref={end} />
+          </div>
           <form
             className="composer plate"
             onSubmit={(e) => {
@@ -191,6 +252,15 @@ export default function ChatInterface() {
               send(input);
             }}
           >
+            {selected && (
+              <button
+                type="button"
+                aria-label="Remove equipment context"
+                onClick={() => select('')}
+              >
+                {selected} · Included in query <X size={14} />
+              </button>
+            )}
             <div className="line">
               <textarea
                 ref={box}
@@ -221,34 +291,87 @@ export default function ChatInterface() {
             </div>
             <small role="status">
               {notice ||
-                'Answers may use offline rules. Shift + Enter adds a line. Leaving clears this conversation.'}
+                'Offline answers possible · Shift + Enter for a new line · History clears on reload or sign-out.'}
             </small>
           </form>
         </div>
         {context && (
-          <aside className="stack">
-            <Panel title="Equipment context">
-              <State {...assets} />
-              {assets.data?.map((a) => (
-                <button
-                  key={a.id}
-                  className="row"
-                  onClick={() => draft('Investigate ' + a.tagNumber + ' — ')}
+          <aside className="chatContext pane reveal">
+            <Switcher
+              label="Investigation context"
+              items={['Equipment', 'Documents', 'Evidence']}
+              value={tab}
+              change={change}
+            />
+            {tab === 'Equipment' && (
+              <>
+                <p>Select a tag to include it in your next question.</p>
+                <State {...assets} />
+                {assets.data?.map((a) => (
+                  <div key={a.id} className="assetChoice">
+                    <button
+                      className={
+                        'row ' + (selected === a.tagNumber ? 'active' : '')
+                      }
+                      aria-pressed={selected === a.tagNumber}
+                      onClick={() => {
+                        select(a.tagNumber);
+                        box.current?.focus();
+                      }}
+                    >
+                      <EquipmentIcon type={a.assetType} />
+                      <span className="grow">
+                        <b className="mono">{a.tagNumber}</b>
+                        <small>{a.assetType}</small>
+                      </span>
+                      <code title="Registry health">{pct(a.healthScore)}</code>
+                    </button>
+                    <a
+                      title={'Open ' + a.tagNumber}
+                      aria-label={'Open ' + a.tagNumber}
+                      href={link('dashboard', a.id)}
+                    >
+                      <ArrowUpRight size={16} />
+                    </a>
+                  </div>
+                ))}
+                <a
+                  className="more"
+                  href={selected ? link('graph', selected) : '#graph'}
                 >
-                  <b className="mono">{a.tagNumber}</b>
-                  <small>{a.assetType}</small>
-                </button>
-              ))}
-            </Panel>
-            <Panel title="Document library">
-              <State {...docs} />
-              {docs.data?.slice(0, 6).map((d) => (
-                <a className="row" key={d.id} href={link('documents', d.id)}>
-                  {d.title} ↗
+                  Explore knowledge graph →
                 </a>
-              ))}
-              <a href="#graph">Explore knowledge graph →</a>
-            </Panel>
+              </>
+            )}
+            {tab === 'Documents' && (
+              <>
+                <p>
+                  Inspect a library record. Opening a file keeps this
+                  conversation in memory.
+                </p>
+                {docs.data?.map((d) => (
+                  <DocumentRow key={d.id} doc={d} />
+                ))}
+              </>
+            )}
+            {tab === 'Evidence' && (
+              <>
+                <p>
+                  References reported in this conversation. Verify them against
+                  the source.
+                </p>
+                {combined
+                  .split('\n')
+                  .filter((l) => /source\*{0,2}\s*:/i.test(l))
+                  .map((l, i) => (
+                    <p key={i}>{l.replaceAll('*', '')}</p>
+                  ))}
+                {evidence.map((d) => (
+                  <DocumentRow key={d.id} doc={d} />
+                ))}
+                {!evidence.length && <p>No library titles matched yet.</p>}
+              </>
+            )}
           </aside>
         )}
       </div>

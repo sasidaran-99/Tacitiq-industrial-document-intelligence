@@ -12,7 +12,7 @@ const sizes = [
 async function capture(page, name) {
   if (process.env.CAPTURE === '1')
     await page.screenshot({
-      path: '../docs/frontend-redesign/midnight/' + name + '.png',
+      path: '../docs/frontend-redesign/precision/after/' + name + '.png',
       animations: 'disabled',
       timeout: 8000,
     });
@@ -68,7 +68,7 @@ test('responsive shell, drawer, palette and focus', async ({ page }) => {
     });
     expect(
       await page.locator('#workspace').evaluate((n) => n.clientWidth),
-    ).toBe(width - (mobile ? 0 : 254));
+    ).toBe(width - (mobile ? 0 : 226));
     await capture(page, 'shell-' + width);
     if (mobile) {
       await page.getByLabel('Open navigation').click();

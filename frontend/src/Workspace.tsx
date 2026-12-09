@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { Session, useWorkspaceSession } from './ui/session';
 import { useData, link, type Asset, type Doc } from './api/data';
 import { LayoutDashboard } from 'lucide-react';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
@@ -147,15 +149,54 @@ function ApiStatus({ token }: { token: string }) {
       clearInterval(timer);
     };
   }, [token]);
+  const [open, show] = useState(false);
+  const { stream } = useContext(Session)!;
   return (
-    <span
-      role="status"
-      className="iq-status"
-      title="Dashboard API checked every minute. Event stream status is separate."
-      data-state={status}
-    >
-      {status}
-    </span>
+    <>
+      <button
+        aria-haspopup="dialog"
+        className="iq-status"
+        data-state={status}
+        title="Inspect service status"
+        onClick={() => show(true)}
+      >
+        <span role="status">{status}</span>
+        <ChevronDown size={13} />
+      </button>
+      {open && (
+        <Dialog title="Service status" close={() => show(false)}>
+          <dl className="services">
+            <div>
+              <dt>Backend API</dt>
+              <dd>{status} · summary checked every minute</dd>
+            </div>
+            <div>
+              <dt>WebSocket</dt>
+              <dd>{stream}</dd>
+            </div>
+            <div>
+              <dt>AI provider</dt>
+              <dd>Unreported. Answers may use offline rules.</dd>
+            </div>
+            <div>
+              <dt>Extraction</dt>
+              <dd>
+                No service probe. Inspect each document’s processing state. OCR
+                may be simulated.
+              </dd>
+            </div>
+          </dl>
+          <Button
+            onClick={() => {
+              show(false);
+              location.hash = 'events';
+            }}
+          >
+            Open event console ↗
+          </Button>
+        </Dialog>
+      )}
+    </>
   );
 }
 
@@ -173,6 +214,8 @@ export default function Workspace({
   token: string;
   logout: () => void;
 }) {
+  const session = useWorkspaceSession();
+  const [tip, tooltip] = useState<{ name: string; y: number } | null>(null);
   const [route, setRoute] = useState(location.hash);
   const page = find(route.slice(1).split('/')[0]) ?? current();
   const [contrast, theme] = useState(
@@ -223,6 +266,7 @@ export default function Workspace({
     document.title = page.name + ' · TacitIQ';
     if (!find(location.hash.slice(1).split('/')[0]))
       history.replaceState(null, '', '#' + page.id);
+    main.current?.scrollTo(0, 0);
     main.current?.focus();
   }, [page, route]);
   function go(id: Id) {
@@ -259,7 +303,24 @@ export default function Workspace({
               <a
                 key={m.id}
                 href={'#' + m.id}
-                title={m.name}
+                title={small ? undefined : m.name}
+                onMouseEnter={(e) =>
+                  tooltip({
+                    name: m.name,
+                    y: e.currentTarget.getBoundingClientRect().top + 4,
+                  })
+                }
+                onMouseLeave={() => tooltip(null)}
+                onFocus={(e) =>
+                  tooltip({
+                    name: m.name,
+                    y: e.currentTarget.getBoundingClientRect().top + 4,
+                  })
+                }
+                onBlur={() => tooltip(null)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') tooltip(null);
+                }}
                 aria-label={m.name}
                 aria-current={page === m ? 'page' : undefined}
                 onClick={close}
@@ -274,192 +335,201 @@ export default function Workspace({
   );
   const View = page.view;
   return (
-    <div className={'iq ' + (small ? 'compact' : '')}>
-      <a
-        className="iq-skip"
-        href="#workspace"
-        onClick={(e) => {
-          e.preventDefault();
-          main.current?.focus();
-        }}
-      >
-        Skip to workspace
-      </a>
-      <aside className="iq-rail">
-        <div className="iq-brand">
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <path
-              fill="#649fff"
-              d="M2 5h32l-4 7H2zm0 10h12v17H7V22H2zm15 0h11l-4 7v10h-7z"
-            />
-          </svg>
-          <strong>TacitIQ</strong>
-        </div>
-        {nav}
-        <Button
-          className="iq-collapse"
-          title={small ? 'Expand navigation' : 'Collapse navigation'}
-          aria-label={small ? 'Expand navigation' : 'Collapse navigation'}
-          aria-expanded={!small}
-          onClick={() => {
-            collapse(!small);
-            localStorage.setItem('iq.compact', String(!small));
+    <Session.Provider value={session}>
+      <div className={'iq ' + (small ? 'compact' : '')}>
+        <a
+          className="iq-skip"
+          href="#workspace"
+          onClick={(e) => {
+            e.preventDefault();
+            main.current?.focus();
           }}
         >
-          {small ? <PanelLeftOpen /> : <PanelLeftClose />}
-          <span>Collapse sidebar</span>
-        </Button>
-      </aside>
-      <div className="iq-body">
-        <header className="iq-bar">
-          <IconButton
-            className="iq-mobile"
-            label="Open navigation"
-            onClick={() => open('nav')}
-          >
-            <Menu />
-          </IconButton>
-          <span className="iq-path">
-            Workspace <ChevronRight />
-            {page.group}
-          </span>
-          <Button
-            className="iq-search"
-            aria-label="Search modules"
-            aria-keyshortcuts="Control+k Meta+k"
-            onClick={() => open('search')}
-          >
-            <Search />
-            <span>Search workspace</span>
-            <kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
-          </Button>
-          <ApiStatus token={token} />
-          <IconButton label="Open event console" onClick={() => go('events')}>
-            <Radio />
-          </IconButton>
-          <Button
-            aria-label="User profile menu"
-            aria-haspopup="dialog"
-            onClick={() => open('profile')}
-          >
-            <span className="iq-avatar">
-              {user?.profilePicture ? (
-                <img src={user.profilePicture} alt="" />
-              ) : (
-                name
-                  .split(' ')
-                  .slice(0, 2)
-                  .map((n) => n[0])
-                  .join('')
-              )}
+          Skip to workspace
+        </a>
+        <aside className="iq-rail">
+          {small && tip && (
+            <span role="tooltip" className="railTip" style={{ top: tip.y }}>
+              {tip.name}
             </span>
-            <ChevronDown />
-          </Button>
-        </header>
-        <div className="iq-heading">
-          <h1>{page.name}</h1>
-          <Button
-            className="iq-mode"
-            aria-label={page.mode + ' details'}
-            onClick={() => open('info')}
-          >
-            <Info />
-            {page.mode}
-          </Button>
-        </div>
-        <main
-          id="workspace"
-          data-module={page.id}
-          ref={main}
-          tabIndex={-1}
-          aria-label={page.name}
-        >
-          <ModuleBoundary key={route}>
-            <Suspense fallback={<Loading />}>
-              <View />
-            </Suspense>
-          </ModuleBoundary>
-        </main>
-      </div>
-      {panel === 'nav' && (
-        <Dialog variant="drawer" title="TacitIQ" close={close}>
-          {nav}
-        </Dialog>
-      )}
-      {panel === 'search' && (
-        <Dialog title="Find a module" close={close}>
-          <input
-            className="iq-input"
-            aria-label="Filter modules"
-            placeholder="Search modules, assets, documents or actions"
-            value={query}
-            onChange={(e) => filter(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                if (results.length) go(results[0].id);
-                else if (hits.length) {
-                  location.hash = hits[0].url;
-                  close();
-                }
-              }
-            }}
-          />
-          {results.map((m) => (
-            <Button className="iq-result" key={m.id} onClick={() => go(m.id)}>
-              <m.icon />
-              {m.name}
-              <ArrowUpRight />
-            </Button>
-          ))}
-          <small>Actions, equipment and documents</small>
-          {hits.map((h) => (
-            <Button
-              key={h.url + h.name}
-              className="iq-result"
-              onClick={() => {
-                location.hash = h.url;
-                close();
-              }}
-            >
-              {h.name}
-              <ArrowUpRight />
-            </Button>
-          ))}
-          {(assets.error || docs.error) && <p>Some records are unavailable.</p>}
-          {!hits.length && !results.length && (
-            <p role="status">No matching modules.</p>
           )}
-        </Dialog>
-      )}
-      {panel === 'info' && (
-        <Dialog title={page.mode} close={close}>
-          <p>{page.detail}</p>
-          <Button onClick={() => open('search')}>
-            Switch module <ArrowUpRight />
+          <div className="iq-brand">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path
+                fill="#649fff"
+                d="M2 5h32l-4 7H2zm0 10h12v17H7V22H2zm15 0h11l-4 7v10h-7z"
+              />
+            </svg>
+            <strong>TacitIQ</strong>
+          </div>
+          {nav}
+          <Button
+            className="iq-collapse"
+            title={small ? 'Expand navigation' : 'Collapse navigation'}
+            aria-label={small ? 'Expand navigation' : 'Collapse navigation'}
+            aria-expanded={!small}
+            onClick={() => {
+              collapse(!small);
+              localStorage.setItem('iq.compact', String(!small));
+            }}
+          >
+            {small ? <PanelLeftOpen /> : <PanelLeftClose />}
+            <span>Collapse sidebar</span>
           </Button>
-        </Dialog>
-      )}
-      {panel === 'profile' && (
-        <Dialog title="Your account" close={close}>
-          <strong>{name}</strong>
-          <p>
-            {user?.email}
-            <br />
-            {user?.role?.replaceAll('_', ' ')}
-          </p>
-          <p>
-            Your identity administrator manages account settings. Use Ctrl or
-            Command + K to find a module.
-          </p>
-          <Button aria-pressed={contrast} onClick={() => theme(!contrast)}>
-            High contrast · {contrast ? 'On' : 'Off'}
-          </Button>
-          <Button className="iq-primary" onClick={logout}>
-            <LogOut />
-            Sign out
-          </Button>
-        </Dialog>
-      )}
-    </div>
+        </aside>
+        <div className="iq-body">
+          <header className="iq-bar">
+            <IconButton
+              className="iq-mobile"
+              label="Open navigation"
+              onClick={() => open('nav')}
+            >
+              <Menu />
+            </IconButton>
+            <span className="iq-path">
+              {page.group} <ChevronRight />
+              {page.name}
+            </span>
+            <Button
+              className="iq-search"
+              aria-label="Search modules"
+              aria-keyshortcuts="Control+k Meta+k"
+              onClick={() => open('search')}
+            >
+              <Search />
+              <span>Search workspace</span>
+              <kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd>
+            </Button>
+            <ApiStatus token={token} />
+            <IconButton label="Open event console" onClick={() => go('events')}>
+              <Radio />
+            </IconButton>
+            <Button
+              aria-label="User profile menu"
+              aria-haspopup="dialog"
+              onClick={() => open('profile')}
+            >
+              <span className="iq-avatar">
+                {user?.profilePicture ? (
+                  <img src={user.profilePicture} alt="" />
+                ) : (
+                  name
+                    .split(' ')
+                    .slice(0, 2)
+                    .map((n) => n[0])
+                    .join('')
+                )}
+              </span>
+              <ChevronDown />
+            </Button>
+          </header>
+          <div className="iq-heading">
+            <h1>{page.name}</h1>
+            <Button
+              className="iq-mode"
+              aria-label={page.mode + ' details'}
+              onClick={() => open('info')}
+            >
+              <Info />
+              {page.mode}
+            </Button>
+          </div>
+          <main
+            id="workspace"
+            data-module={page.id}
+            ref={main}
+            tabIndex={-1}
+            aria-label={page.name}
+          >
+            <ModuleBoundary key={route}>
+              <Suspense fallback={<Loading />}>
+                <View />
+              </Suspense>
+            </ModuleBoundary>
+          </main>
+        </div>
+        {panel === 'nav' && (
+          <Dialog variant="drawer" title="TacitIQ" close={close}>
+            {nav}
+          </Dialog>
+        )}
+        {panel === 'search' && (
+          <Dialog title="Find a module" close={close}>
+            <input
+              className="iq-input"
+              aria-label="Filter modules"
+              placeholder="Search modules, assets, documents or actions"
+              value={query}
+              onChange={(e) => filter(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  if (results.length) go(results[0].id);
+                  else if (hits.length) {
+                    location.hash = hits[0].url;
+                    close();
+                  }
+                }
+              }}
+            />
+            {results.map((m) => (
+              <Button className="iq-result" key={m.id} onClick={() => go(m.id)}>
+                <m.icon />
+                {m.name}
+                <ArrowUpRight />
+              </Button>
+            ))}
+            <small>Actions, equipment and documents</small>
+            {hits.map((h) => (
+              <Button
+                key={h.url + h.name}
+                className="iq-result"
+                onClick={() => {
+                  location.hash = h.url;
+                  close();
+                }}
+              >
+                {h.name}
+                <ArrowUpRight />
+              </Button>
+            ))}
+            {(assets.error || docs.error) && (
+              <p>Some records are unavailable.</p>
+            )}
+            {!hits.length && !results.length && (
+              <p role="status">No matching modules.</p>
+            )}
+          </Dialog>
+        )}
+        {panel === 'info' && (
+          <Dialog title={page.mode} close={close}>
+            <p>{page.detail}</p>
+            <Button onClick={() => open('search')}>
+              Switch module <ArrowUpRight />
+            </Button>
+          </Dialog>
+        )}
+        {panel === 'profile' && (
+          <Dialog variant="account" title="Your account" close={close}>
+            <strong>{name}</strong>
+            <p>
+              {user?.email}
+              <br />
+              {user?.role?.replaceAll('_', ' ')}
+            </p>
+            <p>
+              Your identity administrator manages account settings. Use Ctrl or
+              Command + K to find a module.
+            </p>
+            <Button aria-pressed={contrast} onClick={() => theme(!contrast)}>
+              High contrast · {contrast ? 'On' : 'Off'}
+            </Button>
+            <Button className="iq-primary" onClick={logout}>
+              <LogOut />
+              Sign out
+            </Button>
+          </Dialog>
+        )}
+      </div>
+    </Session.Provider>
   );
 }

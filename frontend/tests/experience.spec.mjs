@@ -6,6 +6,7 @@ const sizes = [
   [360, 800],
   [768, 1024],
   [1024, 768],
+  [1366,768],
   [1280, 720],
   [1920, 1080],
 ];
@@ -22,7 +23,7 @@ const routes = [
 const shot = async (p, name) => {
   if (process.env.CAPTURE === '1')
     await p.screenshot({
-      path: '../docs/frontend-redesign/midnight/' + name + '.png',
+      path: '../docs/frontend-redesign/precision/after/' + name + '.png',
       animations: 'disabled',
       timeout: 15000,
     });
@@ -154,7 +155,7 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
           .map((n) => n.className + ' ' + n.scrollWidth + '/' + n.clientWidth),
       );
       if (extra.length) overflow.push([name, width, extra]);
-      if ([1440, 390].includes(width)) await shot(p, name + '-' + width);
+      if ([1440,1366,390].includes(width)) await shot(p, name + '-' + width);
     }
     await p.setViewportSize({ width: 1440, height: 900 });
   }

@@ -1,3 +1,4 @@
+import { Switcher, EquipmentIcon, Filename } from '../ui/precision';
 import { useState } from 'react';
 import {
   ResponsiveContainer,
@@ -37,6 +38,29 @@ type Forecast = {
   shapExplainer: Record<string, number>;
   recommendedActionWindow: string;
 };
+function Spark({ values }: { values: number[] }) {
+  if (values.length < 2) return null;
+  const lo = Math.min(...values),
+    span = Math.max(...values) - lo;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 120 22" preserveAspectRatio="none">
+      <polyline
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        vectorEffect="non-scaling-stroke"
+        points={values
+          .map((v, i) =>
+            [
+              (i * 120) / (values.length - 1),
+              span ? 20 - ((v - lo) * 18) / span : 11,
+            ].join(','),
+          )
+          .join(' ')}
+      />
+    </svg>
+  );
+}
 function Detail({ a }: { a: Asset }) {
   const t = useData<Sample[]>('assets/' + a.id + '/telemetry?points=72'),
     f = useData<Forecast>('agents/predict/' + a.id),
@@ -46,6 +70,7 @@ function Detail({ a }: { a: Asset }) {
       'maintenance/asset/' + a.id,
     ),
     graph = useData<{ elements: { data: { id: string } }[] }>('graph/nodes');
+  const [tab, change] = useState('Telemetry');
   const [key, show] = useState<Key>('vibration'),
     [range, period] = useState('3 hours');
   const points = Array.isArray(t.data)
@@ -57,8 +82,8 @@ function Detail({ a }: { a: Asset }) {
     last = points.at(-1),
     risk = f.data;
   return (
-    <div className="stack reveal">
-      <section className="plate">
+    <div className="stack reveal analysis pane">
+      <section className="assetHead">
         <span className="eyebrow">
           {a.plantArea} / Class {a.criticality}
         </span>
@@ -99,97 +124,122 @@ function Detail({ a }: { a: Asset }) {
           value={pct(risk?.failureProbability7Days)}
         />
       </div>
-      <Panel
-        title="Generated telemetry"
-        action={<button onClick={t.refresh}>Refresh sample</button>}
-      >
-        <p className="warn">
-          Server simulation · No live sensor connection or verified alarm
-          thresholds.
-        </p>
-        <State {...t} />
-        <div className="tools">
-          {(Object.keys(series) as Key[]).map((k) => (
-            <button key={k} aria-pressed={key === k} onClick={() => show(k)}>
-              {series[k]} {last?.[k]?.toFixed(1)}
-            </button>
-          ))}
-        </div>
-        <div className="line">
-          <small>Last sample {date(last?.timestamp ?? '')}</small>
-          <Select
-            label="Time range"
-            options={['1 hour', '3 hours', '6 hours']}
-            value={range}
-            onChange={period}
-          />
-        </div>
-        {!!points.length && (
-          <ResponsiveContainer width="100%" height={275}>
-            <AreaChart
-              key={key + range}
-              data={points}
-              margin={{ right: 12, top: 16 }}
-            >
-              <CartesianGrid stroke="#263649" vertical={false} />
-              <XAxis
-                dataKey="timestamp"
-                tickFormatter={(s) =>
-                  new Date(s).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })
-                }
-                minTickGap={34}
-                stroke="#a3b2c5"
-                fontSize={11}
-              />
-              <YAxis
-                width={54}
-                domain={['auto', 'auto']}
-                tickFormatter={(n) => Number(n).toFixed(1)}
-                stroke="#a3b2c5"
-                fontSize={11}
-              />
-              <Tooltip
-                labelFormatter={(s) => date(String(s))}
-                contentStyle={{ background: '#101824', borderColor: '#42566e' }}
-                cursor={{ stroke: '#fff' }}
-              />
-              <Area
-                dataKey={key}
-                name={series[key]}
-                stroke="#4ed6ec"
-                strokeWidth={2}
-                fill="#287bc1"
-                fillOpacity={0.22}
-                animationDuration={280}
-                isAnimationActive={
-                  !matchMedia('(prefers-reduced-motion: reduce)').matches
-                }
-              />
-              <Brush
-                height={23}
-                travellerWidth={10}
-                fill="#152639"
-                stroke="#89b6ef"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        )}
-        <small>
-          Drag the lower handles to zoom. Select a measurement to change units.
-        </small>
-        <details>
-          <summary>Sample table</summary>
-          {points.map((p) => (
-            <div className="line" key={p.timestamp}>
-              {date(p.timestamp)} <code>{p[key]?.toFixed(2)}</code>
+      <Switcher
+        label="Asset analysis"
+        items={['Telemetry', 'Forecast', 'Records']}
+        value={tab}
+        change={change}
+      />
+      {tab === 'Telemetry' && (
+        <Panel
+          title="Generated telemetry"
+          action={<button onClick={t.refresh}>Refresh sample</button>}
+        >
+          <small className="warn">
+            Server simulation · No live sensors or verified thresholds
+          </small>
+          <State {...t} />
+          <div className="series">
+            {(Object.keys(series) as Key[]).map((k) => (
+              <button
+                key={k}
+                aria-label={series[k]}
+                aria-pressed={key === k}
+                onClick={() => show(k)}
+              >
+                <span>{series[k].split(' · ')[0]}</span>
+                <strong>
+                  {last?.[k]?.toFixed(1) ?? '—'}{' '}
+                  <small>{series[k].split(' · ')[1]}</small>
+                </strong>
+                <Spark
+                  values={points.map((p) => p[k]).filter(Number.isFinite)}
+                />
+              </button>
+            ))}
+          </div>
+          <div className="line">
+            <small>Last sample {date(last?.timestamp ?? '')}</small>
+            <Select
+              label="Time range"
+              options={['1 hour', '3 hours', '6 hours']}
+              value={range}
+              onChange={period}
+            />
+          </div>
+          {!!points.length && (
+            <div className="chartBox">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  key={key + range}
+                  data={points}
+                  margin={{ right: 12, top: 16 }}
+                >
+                  <CartesianGrid stroke="#263649" vertical={false} />
+                  <XAxis
+                    dataKey="timestamp"
+                    tickFormatter={(s) =>
+                      new Date(s).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    }
+                    minTickGap={34}
+                    stroke="#a3b2c5"
+                    fontSize={11}
+                  />
+                  <YAxis
+                    width={54}
+                    domain={['auto', 'auto']}
+                    tickFormatter={(n) => Number(n).toFixed(1)}
+                    stroke="#a3b2c5"
+                    fontSize={11}
+                  />
+                  <Tooltip
+                    labelFormatter={(s) => date(String(s))}
+                    contentStyle={{
+                      background: '#101824',
+                      borderColor: '#42566e',
+                    }}
+                    cursor={{ stroke: '#fff' }}
+                  />
+                  <Area
+                    dataKey={key}
+                    name={series[key]}
+                    stroke="#4ed6ec"
+                    strokeWidth={2}
+                    fill="#287bc1"
+                    fillOpacity={0.22}
+                    animationDuration={280}
+                    isAnimationActive={
+                      !matchMedia('(prefers-reduced-motion: reduce)').matches
+                    }
+                  />
+                  <Brush
+                    height={23}
+                    travellerWidth={10}
+                    fill="#152639"
+                    stroke="#89b6ef"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
-          ))}
-        </details>
-      </Panel>
-      <div className="pair">
+          )}
+          <small>
+            Drag the lower handles to zoom. Select a measurement to change
+            units.
+          </small>
+          <details>
+            <summary>Sample table</summary>
+            {points.map((p) => (
+              <div className="line" key={p.timestamp}>
+                {date(p.timestamp)} <code>{p[key]?.toFixed(2)}</code>
+              </div>
+            ))}
+          </details>
+        </Panel>
+      )}
+      {tab === 'Forecast' && (
         <Panel title="Forecast drivers">
           <State {...f} />
           <p>
@@ -219,12 +269,14 @@ function Detail({ a }: { a: Asset }) {
             </>
           )}
         </Panel>
+      )}
+      {tab === 'Records' && (
         <Panel title="Associated records">
           {docs.data
             ?.filter((d) => d.relatedAssets?.includes(a.id))
             .map((d) => (
               <a className="row" key={d.id} href={link('documents', d.id)}>
-                {d.title} ↗
+                <Filename name={d.title} /> ↗
               </a>
             ))}
           {inc.data
@@ -246,7 +298,7 @@ function Detail({ a }: { a: Asset }) {
             </details>
           ))}
         </Panel>
-      </div>
+      )}
     </div>
   );
 }
@@ -263,10 +315,12 @@ export default function AssetDashboard() {
             .toLowerCase()
             .includes(q.toLowerCase()),
       ) ?? [],
-    a = list.find((a) => a.id === id || a.tagNumber === id) ?? list[0];
+    a = id
+      ? assets.data?.find((a) => a.id === id || a.tagNumber === id)
+      : list[0];
   return (
-    <div className="work">
-      <div className="inventory">
+    <div className="work dock assets">
+      <div className="inventory panes">
         <Panel title="Asset register">
           <div className="stack">
             <input
@@ -295,14 +349,17 @@ export default function AssetDashboard() {
                 history.replaceState(null, '', link('dashboard', x.id));
               }}
             >
+              <EquipmentIcon type={x.assetType} />
               <span style={{ flex: 1 }}>
                 <b>{x.tagNumber}</b>
                 <small>{x.assetType}</small>
-                <Bar value={x.healthScore} />
               </span>
               {pct(x.healthScore)}
             </button>
           ))}
+          {id && assets.data && !a && (
+            <p>Asset unavailable. Choose another record.</p>
+          )}
           {!list.length && !!assets.data?.length && (
             <p>No matching equipment.</p>
           )}

@@ -1,14 +1,31 @@
+import { useState } from 'react';
+import {
+  Boxes,
+  Activity,
+  TriangleAlert,
+  Files,
+  ArrowUpRight,
+  ArrowRight,
+  Clock3,
+  FileText,
+  CircleAlert,
+  Box,
+  Network,
+  MessagesSquare,
+} from 'lucide-react';
 import {
   useData,
   link,
   pct,
+  date,
   type Asset,
   type Doc,
   type Risk,
   type Incident,
 } from '../api/data';
-import { Panel, Metric, Bar, State } from '../ui/parts';
-import { ArrowUpRight } from 'lucide-react';
+import { State } from '../ui/parts';
+import { EquipmentIcon, Filename, Switcher } from '../ui/precision';
+import { Dialog } from '../ui/controls';
 export default function Overview() {
   const a = useData<Asset[]>('assets'),
     d = useData<Doc[]>('documents'),
@@ -17,106 +34,291 @@ export default function Overview() {
     s = useData<{ averageHealthScore: string; activeIncidentsCount: number }>(
       'dashboard/summary',
     );
+  const [view, set] = useState('All activity'),
+    [incident, inspect] = useState<Incident>(),
+    [query, search] = useState('');
+  const fleet = (a.data ?? [])
+      .slice()
+      .sort((x, y) => x.healthScore - y.healthScore),
+    pump = fleet.find((x) => /centrifugal pump/i.test(x.assetType)),
+    mean = Number(s.data?.averageHealthScore),
+    indexed = d.data?.filter((x) => x.embeddingStatus === 'DONE').length;
+  const graph = useData<{ elements: { data: { id: string; type: string } }[] }>(
+    'graph/nodes',
+  );
+  const items = [
+    ...(i.data ?? []).map((x) => ({
+      id: x.id,
+      time: x.occurredAt,
+      incident: x,
+      title: x.incidentType,
+      detail: [
+        x.severity,
+        fleet.find((y) => y.id === x.assetId)?.tagNumber,
+        x.closedAt ? 'Closed' : 'Open',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    })),
+    ...(d.data ?? [])
+      .filter((x) => x.processedAt)
+      .map((x) => ({
+        id: x.id,
+        time: x.processedAt,
+        incident: undefined,
+        title: x.title,
+        detail: x.docType + ' · ' + x.embeddingStatus,
+      })),
+  ]
+    .filter(
+      (x) =>
+        view === 'All activity' ||
+        (view === 'Incidents' ? !!x.incident : !x.incident),
+    )
+    .sort((x, y) => Date.parse(y.time) - Date.parse(x.time));
+  const kpis = [
+    {
+      label: 'Registered assets',
+      value: a.data?.length,
+      icon: Boxes,
+      note: 'Equipment register',
+      href: '#dashboard',
+    },
+    {
+      label: 'Mean health',
+      value: pct(mean),
+      icon: Activity,
+      note: 'Across registered assets',
+      href: '#dashboard',
+    },
+    {
+      label: 'Active incidents',
+      value: s.data?.activeIncidentsCount,
+      icon: TriangleAlert,
+      note: 'Dashboard summary',
+      href: '',
+    },
+    {
+      label: 'Indexed documents',
+      value: indexed,
+      icon: Files,
+      note: d.data
+        ? 'Of ' + d.data.length + ' library records'
+        : 'Document library',
+      href: '#documents',
+    },
+  ];
   return (
-    <div className="work">
-      <div className="line">
-        <span className="eyebrow">Operations / latest records</span>
-        <a className="action primary" href="#chat">
-          Ask Operations Assistant <ArrowUpRight size={16} />
-        </a>
-      </div>
-      <div className="metrics">
-        <Metric label="Registered assets" value={a.data?.length ?? '—'} />
-        <Metric label="Mean health" value={pct(s.data?.averageHealthScore)} />
-        <Metric
-          label="Active incidents"
-          value={s.data?.activeIncidentsCount ?? '—'}
-        />
-        <Metric
-          label="Indexed documents"
-          value={
-            d.data?.filter((x) => x.embeddingStatus === 'DONE').length ?? '—'
-          }
-        />
-      </div>
-      <div className="split">
-        <div className="stack">
-          <Panel
-            title="Fleet health · lowest first"
-            action={<a href="#dashboard">Inspect fleet ↗</a>}
+    <div className="work command">
+      <section className="strip" aria-label="Operational summary">
+        {kpis.map(({ label, value, icon: Icon, note, href }) => (
+          <button
+            key={label}
+            onClick={() => {
+              if (href) location.hash = href;
+              else {
+                set('Incidents');
+                document.getElementById('activity')?.focus();
+              }
+            }}
           >
-            <State {...a} />
-            {a.data
-              ?.slice()
-              .sort((x, y) => x.healthScore - y.healthScore)
-              .map((x) => (
-                <a key={x.id} className="row" href={link('dashboard', x.id)}>
-                  <div>
-                    <b className="mono">{x.tagNumber}</b> · {x.assetType}
-                    <small>
-                      {x.plantArea} / Class {x.criticality}
-                    </small>
-                  </div>
-                  <div style={{ width: '30%' }}>
-                    {pct(x.healthScore)}
-                    <Bar value={x.healthScore} />
-                  </div>
-                </a>
+            <span>
+              <Icon size={17} />
+              {label}
+              <ArrowUpRight size={14} />
+            </span>
+            <strong>{value ?? '—'}</strong>
+            <small>{note}</small>
+          </button>
+        ))}
+      </section>
+      <div className="commandGrid">
+        <section className="fleet">
+          <header className="line">
+            <h2 className="subhead">Fleet health</h2>
+            <input
+              aria-label="Find fleet asset"
+              placeholder="Filter equipment"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+          </header>
+          <div className="line fine">
+            <span>Lowest health first · Registry criticality</span>
+            {Number.isFinite(mean) && (
+              <span className="meanKey">Fleet mean {pct(mean)}</span>
+            )}
+          </div>
+          <div className="fleetAxis">
+            <span>Equipment</span>
+            <span>Class</span>
+            <div>
+              {[0, 25, 50, 75, 100].map((v) => (
+                <span key={v}>{v}</span>
               ))}
-          </Panel>
-          <Panel title="Incident register">
-            <State {...i} />
-            {i.data?.map((x) => (
-              <a className="row" key={x.id} href={link('dashboard', x.assetId)}>
-                <span>
-                  {x.severity} · {x.incidentType}
+            </div>
+            <span>Health</span>
+          </div>
+          <State {...a} />
+          {fleet
+            .filter((x) =>
+              (x.tagNumber + ' ' + x.assetType + ' ' + x.plantArea)
+                .toLowerCase()
+                .includes(query.toLowerCase()),
+            )
+            .map((x) => (
+              <a
+                className="fleetLine"
+                key={x.id}
+                href={link('dashboard', x.id)}
+                title={x.plantArea + ' · Inspect ' + x.tagNumber}
+              >
+                <span className="tools">
+                  <EquipmentIcon type={x.assetType} />
+                  <span className="grow">
+                    <b className="mono">{x.tagNumber}</b>
+                    <small>{x.assetType}</small>
+                  </span>
                 </span>
-                {x.closedAt ? 'Closed' : 'Open'}
+                <b>{x.criticality}</b>
+                <span className="plot">
+                  {Number.isFinite(mean) && (
+                    <i style={{ left: mean * 100 + '%' }} />
+                  )}
+                  {x.healthScore != null && (
+                    <b style={{ width: x.healthScore * 100 + '%' }} />
+                  )}
+                </span>
+                <code>{pct(x.healthScore)}</code>
               </a>
             ))}
-          </Panel>
-        </div>
-        <div className="stack">
-          <Panel title="Engineering workspace">
-            <a href="#twin" aria-label="Explore illustrative centrifugal pump">
-              <img
-                className="equipment-preview"
-                src="/pump-preview.jpg"
-                alt="Illustrative centrifugal pump assembly"
-              />
+          <a className="more" href="#dashboard">
+            Explore telemetry <ArrowRight size={15} />
+          </a>
+        </section>
+        <section className="engineering">
+          <div className="line">
+            <span className="tools">
+              <Box size={18} />
+              Engineering model
+            </span>
+            <span className="badge">Simulation</span>
+          </div>
+          <a className="machine" href={link('twin', pump?.tagNumber)}>
+            <img
+              src="/pump-preview.jpg"
+              alt="Inspect illustrative centrifugal pump assembly"
+            />
+            <span>
+              <b>{pump?.tagNumber ?? 'Pump'} · Centrifugal pump</b>
+              <small>Illustrative assembly · 8 selectable components</small>
+            </span>
+          </a>
+          <div className="tools">
+            <a className="action primary" href={link('twin', pump?.tagNumber)}>
+              Open twin <ArrowUpRight size={15} />
             </a>
-            <a className="row" href="#twin">
-              Inspect pump simulation ↗
-            </a>
-            <a className="row" href="#graph">
-              Trace relationships ↗
-            </a>
-            <a className="row" href="#events">
-              Open event stream ↗
-            </a>
-          </Panel>
-          <Panel title="Recently processed">
-            <State {...d} />
-            {d.data
-              ?.filter((x) => x.processedAt)
-              .sort((a, b) => b.processedAt.localeCompare(a.processedAt))
-              .slice(0, 5)
-              .map((x) => (
-                <a className="row" key={x.id} href={link('documents', x.id)}>
-                  {x.title}
+            {pump && (
+              <a className="action" href={link('dashboard', pump.id)}>
+                Asset
+              </a>
+            )}
+            {pump &&
+              graph.data?.elements.some(
+                (n) => n.data.type === 'Asset' && n.data.id === pump.tagNumber,
+              ) && (
+                <a className="action" href={link('graph', pump.tagNumber)}>
+                  <Network size={14} />
+                  Graph
                 </a>
-              ))}
-          </Panel>
-          <Panel title="Knowledge retention">
-            <State {...r} />
-            {r.data?.map((x) => (
-              <a className="row" key={x.engineerId} href="#heatmap">
-                {x.email} · {x.priorityRating}
+              )}
+          </div>
+        </section>
+        <section id="activity" tabIndex={-1}>
+          <div className="line">
+            <h2 className="subhead">Operational activity</h2>
+            <Switcher
+              label="Activity type"
+              items={['All activity', 'Incidents', 'Documents']}
+              value={view}
+              change={set}
+            />
+          </div>
+          {view === 'Incidents' && (
+            <p>
+              All recorded incidents, including closed cases. The active count
+              above comes from the summary endpoint.
+            </p>
+          )}
+          {!items.length && <p>No matching activity.</p>}
+          {items.slice(0, 12).map((x) => {
+            const body = (
+              <>
+                <span className="glyph">
+                  {x.incident ? (
+                    <CircleAlert size={17} />
+                  ) : (
+                    <FileText size={17} />
+                  )}
+                </span>
+                <span className="grow">
+                  <Filename name={x.title} />
+                  <small>{x.detail}</small>
+                </span>
+                <time>{date(x.time)}</time>
+                <ArrowUpRight size={15} />
+              </>
+            );
+            return x.incident ? (
+              <button
+                key={x.id}
+                className="row"
+                onClick={() => inspect(x.incident)}
+              >
+                {body}
+              </button>
+            ) : (
+              <a key={x.id} className="row" href={link('documents', x.id)}>
+                {body}
               </a>
-            ))}
-          </Panel>
-        </div>
+            );
+          })}
+        </section>
+        <section className="shortcuts">
+          <h2 className="subhead">Investigation & handover</h2>
+          <a className="row" href="#chat">
+            <MessagesSquare size={18} />
+            Ask Operations Assistant <ArrowUpRight size={15} />
+          </a>
+          <a className="row" href="#events">
+            <Activity size={18} />
+            Monitor event stream <ArrowUpRight size={15} />
+          </a>
+          <a className="row" href="#heatmap">
+            <Clock3 size={18} />
+            Workforce planning <ArrowUpRight size={15} />
+          </a>
+          <State {...r} />
+          {r.data?.map((x) => (
+            <p key={x.engineerId}>
+              {x.email} · {x.monthsToRetirement} months to retirement
+            </p>
+          ))}
+        </section>
       </div>
+      {incident && (
+        <Dialog title={incident.incidentType} close={() => inspect(undefined)}>
+          <small>
+            {incident.severity} · {date(incident.occurredAt)}
+          </small>
+          <p>{incident.rootCause || 'No root cause recorded.'}</p>
+          {fleet.some((x) => x.id === incident.assetId) && (
+            <a href={link('dashboard', incident.assetId)}>
+              Inspect associated equipment ↗
+            </a>
+          )}
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { Session } from '../ui/session';
 import { useEffect, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import { Radio } from 'lucide-react';
@@ -20,6 +22,11 @@ export default function LiveEventFeed() {
     [severity, level] = useState('All severities'),
     [item, inspect] = useState<EventRow | null>(null),
     [invalid, count] = useState(0);
+  const { report } = useContext(Session)!;
+  useEffect(() => {
+    report(status);
+    return () => report('Not monitored outside Event Console');
+  }, [report, status]);
   const assets = useData<Asset[]>(item ? 'assets' : ''),
     docs = useData<Doc[]>(item ? 'documents' : '');
   useEffect(() => {

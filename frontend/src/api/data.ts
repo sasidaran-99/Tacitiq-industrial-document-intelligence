@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { getApiUrl } from './config';
 export type Asset = {
   id: string;
@@ -103,6 +103,6 @@ export function useData<T>(path: string, interval = 0) {
   }, [path, interval, version]);
   return {
     ...(state.path === path ? state : {}),
-    refresh: () => bump((v) => v + 1),
+    refresh: useCallback(() => bump((v) => v + 1), []),
   };
 }
