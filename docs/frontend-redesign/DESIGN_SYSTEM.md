@@ -4,6 +4,8 @@ The shell uses a 226 px navigation rail, a compact icon mode and a mobile drawer
 
 Use the shared controls in `frontend/src/ui/precision.tsx` for equipment glyphs, filenames, processing badges, record links and segmented choices. Arrow keys, Home and End move between choices. Layout rules live in `ui/precision.css` alongside the existing shell and public styles. Keep long prose across the entire field grid. Display a compact filename and expose the full value in the reader.
 
+Show asset health and estimated failure as labeled fractions. Keep remaining life in days and use a common probability scale for forecast horizons. The register can collapse independently of chart state. Graph search supports arrow navigation, Enter and Escape.
+
 On desktop, document panes scroll independently and the conversation scrolls above its composer. The graph measures its canvas and opens at reading scale. Fit view exposes the entire network. The twin keeps the model prominent and puts controls in a separate inspector. On phones the library folds, chat context starts closed and the twin switches between component and simulation controls. Retain keyboard focus indicators, reduced motion and the high-contrast preference.
 
 Review [actual screens](precision/VISUAL_QA.html) before changing breakpoints.

@@ -7,6 +7,9 @@ The local branch remains `frontend/tacitiq-experience-redesign`. Run `git log --
 - `a373848` updated the engineering workspaces, workforce, events, public pages and screenshot-driven corrections.
 - `4dc77e7` added browser regression coverage for cross-module identity and responsive interactions.
 
+- `a3f0c6d` preserved the first Precision review and evidence.
+- `7023f06` added the folding register, forecast comparison, aligned readings and keyboard entity search.
+
 The [visual review](precision/VISUAL_QA.html) compares all ten screens. The first inspection exposed a right-aligned composer, a context pane that stayed open after resizing, narrow prose columns, incomplete graph columns and an inconvenient way to read long filenames on touchscreens. The revised captures show a full-width composer, responsive context, full-row findings, graph scale based on the available width and a disclosure for the filename and ID. Graph navigation deliberately retains panning. Fit shows the full network.
 
 The earlier release notes below describe the previous implementation. Use the [current handover](FINAL_HANDOVER.md) for behavior and limitations.

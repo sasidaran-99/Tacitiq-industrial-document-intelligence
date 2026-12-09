@@ -2,6 +2,12 @@
 
 Open [the local app](http://localhost:3001) and [compare screenshots](precision/VISUAL_QA.html). Select a screen and a viewport, then open either image at full size. The laptop comparison uses the same local app before and after this phase. The wider desktop and phone comparisons reuse the Midnight archive. The seven separately referenced screenshots were unavailable in the attachment directory.
 
+## Additional review of analytics and graph navigation
+
+Open [expanded telemetry](precision/after/telemetry-focus.png) and [forecast comparison](precision/after/forecast.png). The register folds without losing chart state. On phones it starts closed and folds again after equipment selection. Health and failure indicators use the reported fractions. Life is shown in days. The forecast compares the three available horizons on a common probability scale. The graph header now provides keyboard search and keeps the inspector available for the selected record.
+
+The visual review includes a separate comparison against the first Precision pass at commit `a3f0c6d`. No second verification upload was made during this review.
+
 ## What changed
 
 | Screen | Workflow |

@@ -161,6 +161,17 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
           .map((n) => n.className + ' ' + n.scrollWidth + '/' + n.clientWidth),
       );
       if (extra.length) overflow.push([name, width, extra]);
+      if (name === 'dashboard' && width <= 390) {
+        const bottoms = await p
+          .locator('.assetReadings strong')
+          .evaluateAll((nodes) =>
+            nodes.map((node) =>
+              Math.round(node.getBoundingClientRect().bottom),
+            ),
+          );
+        expect(bottoms).toHaveLength(3);
+        expect(new Set(bottoms).size).toBe(1);
+      }
       if ([1440, 1366, 390].includes(width)) await shot(p, name + '-' + width);
     }
     await p.setViewportSize({ width: 1440, height: 900 });
@@ -229,12 +240,26 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
       await expect(p.locator('.big')).toContainText('K-201');
       await p.getByRole('button', { name: /Temperature ·/ }).click();
       await p.getByLabel('Time range').selectOption('1 hour');
+      await p.getByLabel('Collapse asset register').click();
+      await expect(p.getByLabel('Search equipment')).toBeHidden();
+      await expect(p.getByLabel('Time range')).toHaveValue('1 hour');
+      // Let the resized Recharts series finish drawing before capturing it.
+      if (process.env.CAPTURE === '1') await p.waitForTimeout(1800);
+      await shot(p, 'telemetry-focus');
+      await p.getByLabel('Expand asset register').click();
+      await p.getByRole('button', { name: 'Forecast', exact: true }).click();
+      await expect(
+        p.getByText('Estimated failure probability', { exact: true }),
+      ).toBeVisible();
+      await shot(p, 'forecast');
     }
     if (id === 'graph') {
       await p.getByLabel('Entity type').selectOption('Asset');
       await p.getByLabel('Entity type').selectOption('All types');
       await p.getByLabel('Search entities').fill('P-101');
-      await p.getByLabel('Search entities').press('Enter');
+      await p.getByLabel('Search entities').press('ArrowDown');
+      await expect(p.locator('.searchMatches button').first()).toBeFocused();
+      await p.keyboard.press('Enter');
       await p.getByText('Trace relationships').click();
       await expect(p.getByText('Investigation path')).toBeVisible();
       await p.waitForTimeout(3800);
@@ -257,7 +282,9 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
       await shot(p, 'inspection');
       await p.getByText('Transparent housing').click();
       await p.getByText('Explode assembly').click();
-      await expect(p.getByRole('button', { name: 'Assemble', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect(
+        p.getByRole('button', { name: 'Assemble', exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
       await p.waitForTimeout(1500);
       await shot(p, 'exploded');
       await p.getByRole('button', { name: 'Top', exact: true }).click();

@@ -1,12 +1,16 @@
 # Phase 2 verification · 09 December 2026
 
-Lint, TypeScript, the production build and the unchanged bundle budget passed. The app returned HTTP 200 on port 3001. Backend health reported UP for the database, Neo4j and Redis. Chromium decoded all 60 before-and-after image placements in the report and all interaction links resolved.
+Lint, TypeScript, the production build and the unchanged bundle budget passed. The app returned HTTP 200 on port 3001. Backend health reported UP for the database, Neo4j and Redis. Chromium decoded all 60 main before-and-after image placements and eight additional comparison images in the report. All interaction links resolved.
 
 ## Browser coverage
 
 All eight Playwright cases passed across bounded runs in Chromium with software WebGL. The default fixture run passed six cases and skipped the two opt-in live checks. The real upload and visual matrix each passed separately. There is no separate frontend unit or component runner in package.json. Browser tests exercise the rendered components. Backend code was unchanged and backend tests were outside this frontend run.
 
-The live matrix covered landing, authentication, Command Center and all seven modules at 1920×1080, 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 390×844 and 360×800. No measured page or panel overflow and no uncaught page errors were reported in the final pass. [Compare captures](precision/VISUAL_QA.html). The 50 revised PNGs include representative screens, rail states and interaction details. The 11 local baseline PNGs include the exploded model.
+The live matrix covered landing, authentication, Command Center and all seven modules at 1920×1080, 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 390×844 and 360×800. No measured page or panel overflow and no uncaught page errors were reported in the final pass. [Compare captures](precision/VISUAL_QA.html). The 52 revised PNGs include representative screens, rail states and interaction details. The 11 local baseline PNGs include the exploded model.
+
+## Additional review
+
+Seven browser cases passed in the follow-up run. The persistent upload case was deliberately skipped because the earlier live run already verified delivery. The matrix exercised keyboard selection from graph search, register collapse with time range retention, and forecast display. An additional check selected equipment at 360 px and measured the three reading baselines at all eight sizes. The values aligned at every size after correcting the wrapped mobile label. The comparison includes four screenshots from the first Precision pass for the two revised modules.
 
 ## Interaction checks
 

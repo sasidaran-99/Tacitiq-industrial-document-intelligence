@@ -4,13 +4,13 @@ ESLint, TypeScript, the Vite production build and the existing JavaScript budget
 
 | Output | Midnight | Precision |
 | --- | ---: | ---: |
-| Entry JavaScript | 178,217 | 180,404 |
-| All JavaScript | 1,293,645 | 1,321,453 |
-| CSS | 23,454 | 45,839 |
-| Complete dist | 1,610,955 | 1,661,148 |
+| Entry JavaScript | 178,217 | 180,412 |
+| All JavaScript | 1,293,645 | 1,325,027 |
+| CSS | 23,454 | 48,453 |
+| Complete dist | 1,610,955 | 1,667,336 |
 | Deferred scene | 507,304 | 507,304 |
 
-The entry grew by 2,187 bytes. Most new styling is in the shared Precision stylesheet. Vite continues to flag the scene above its 500 kB warning threshold. The repository limits remain 200,000 entry bytes, 1,350,000 total JavaScript bytes and 530,000 per chunk. Analytics (390,199 bytes) and Markdown chat (165,442 bytes) remain separate.
+The entry grew by 2,195 bytes. Most new styling is in the shared Precision stylesheet. Vite continues to flag the scene above its 500 kB warning threshold. The repository limits remain 200,000 entry bytes, 1,350,000 total JavaScript bytes and 530,000 per chunk. Analytics (392,853 bytes) and Markdown chat (165,442 bytes) remain separate.
 
 ## Local landing measurements
 
@@ -18,10 +18,10 @@ One fresh Chromium context per viewport, Vite production preview on loopback, so
 
 | Viewport | First paint | First contentful paint | Scene requested on entry |
 | --- | ---: | ---: | --- |
-| 390×844 | 104 ms | 328 ms | No |
-| 1366×768 | 80 ms | 272 ms | Yes |
+| 390×844 | 112 ms | 304 ms | No |
+| 1366×768 | 60 ms | 256 ms | Yes |
 
-The phone poster and desktop scene checks completed at 945 ms and 4,812 ms respectively, including a deliberate 400 ms observation delay. These single local samples do not predict field performance or establish a timing improvement over the previous release. Desktop 3D initialization remains the main startup cost. Mobile loads the scene on demand.
+The phone poster and desktop scene checks completed at 825 ms and 4,652 ms respectively, including a deliberate 400 ms observation delay. These single local samples do not predict field performance or establish a timing improvement over the previous release. Desktop 3D initialization remains the main startup cost. Mobile loads the scene on demand.
 
 The model renderer and its resource cleanup are unchanged. The graph measures its viewport, counts degrees once per render and limits traversal. The document reader bounds polling. The event client deactivates on unmount. No extended memory soak or physical GPU benchmark was performed.
 
