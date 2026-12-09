@@ -1,3 +1,11 @@
+# Phase 2 implementation record
+
+The Precision changes are in the existing Vite app. No dependencies were added. See [progress](IMPLEMENTATION_PROGRESS.md), [visual comparisons](precision/VISUAL_QA.html), [verification](TEST_REPORT.md) and [performance](PERFORMANCE_REPORT.md). The earlier plan below is preserved for context.
+
+---
+
+## Earlier Midnight release (historical)
+
 # Reconstruction and route inventory
 
 The [flagship brief](FLAGSHIP_BRIEF.md) supersedes the stop at Phase 1 in the [original roadmap](MASTER_ROADMAP.md). Phase 0 and Phase 1 evidence remain in screenshots/ and phase-1/. The new evidence is in midnight/.

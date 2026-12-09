@@ -1,3 +1,20 @@
+# Precision Industrial · 09 December 2026
+
+The local branch remains `frontend/tacitiq-experience-redesign`. Run `git log --oneline f6de4f8..HEAD` for the full sequence including evidence and report commits.
+
+- `8bdc451` captured the baseline and exercised the original model.
+- `7c18471` rebuilt the shell, Command Center, assistant, document reader and asset analysis.
+- `a373848` updated the engineering workspaces, workforce, events, public pages and screenshot-driven corrections.
+- `4dc77e7` added browser regression coverage for cross-module identity and responsive interactions.
+
+The [visual review](precision/VISUAL_QA.html) compares all ten screens. The first inspection exposed a right-aligned composer, a context pane that stayed open after resizing, narrow prose columns, incomplete graph columns and an inconvenient way to read long filenames on touchscreens. The revised captures show a full-width composer, responsive context, full-row findings, graph scale based on the available width and a disclosure for the filename and ID. Graph navigation deliberately retains panning. Fit shows the full network.
+
+The earlier release notes below describe the previous implementation. Use the [current handover](FINAL_HANDOVER.md) for behavior and limitations.
+
+---
+
+## Earlier Midnight release (historical)
+
 # Local reconstruction checkpoints
 
 Branch `frontend/tacitiq-experience-redesign`. The original upstream baseline is cf13ff9. No push or merge was performed.

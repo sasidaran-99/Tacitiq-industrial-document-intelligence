@@ -1,3 +1,33 @@
+# Phase 2 verification · 09 December 2026
+
+Lint, TypeScript, the production build and the unchanged bundle budget passed. The app returned HTTP 200 on port 3001. Backend health reported UP for the database, Neo4j and Redis. Chromium decoded all 60 before-and-after image placements in the report and all interaction links resolved.
+
+## Browser coverage
+
+All eight Playwright cases passed across bounded runs in Chromium with software WebGL. The default fixture run passed six cases and skipped the two opt-in live checks. The real upload and visual matrix each passed separately. There is no separate frontend unit or component runner in package.json. Browser tests exercise the rendered components. Backend code was unchanged and backend tests were outside this frontend run.
+
+The live matrix covered landing, authentication, Command Center and all seven modules at 1920×1080, 1440×900, 1366×768, 1280×720, 1024×768, 768×1024, 390×844 and 360×800. No measured page or panel overflow and no uncaught page errors were reported in the final pass. [Compare captures](precision/VISUAL_QA.html). The 50 revised PNGs include representative screens, rail states and interaction details. The 11 local baseline PNGs include the exploded model.
+
+## Interaction checks
+
+- Sign-in, logout, module mounting, compact navigation persistence, mobile drawer, keyboard palette, focus return, high contrast, loading, retry and failure states passed.
+- A fixture deliberately selected the second asset and document. It checked overview → asset → twin → asset → graph → asset → assistant, document → graph → document, and an injected STOMP event → matching equipment. It checked independent reader scrolling, phone ellipsis and the requested equipment in the composer. The assistant conversation survived module navigation.
+- Live checks exercised assistant evidence, asset selection, temperature and time range, graph filtering, search, zoom, fit, traversal, scheduling and event display pause. Fixture coverage included unsupported uploads, processing transitions, disconnected stream feedback and locally persisted scheduling.
+- One live text upload, `TacitIQ_UI_verification_1796778925258.txt`, reached DONE and delivered the matching DocumentProcessed message. [Inspect the event](precision/after/event-inspection.png). The test record remains in the local library. The old pending record was preserved.
+- The twin checks exercised preset cameras, component selection, transparency, separation and reassembly, isolation, bearing heat, all three inputs, play, pause, reset, low power, expanded view and the mobile tabs. A separate pointer check picked the volute directly, changed the camera direction by dragging, moved the projected annotation with wheel zoom and right-drag pan, and restored the initial direction with reset. Scene and pump model files match the previous release.
+
+## Reproduction and limits
+
+Run `npm test` from frontend with a compatible Playwright Chromium installation or CHROMIUM_PATH. For live checks set TACITIQ_TEST_EMAIL and TACITIQ_TEST_PASSWORD locally. CAPTURE=1 writes screenshots. TEST_UPLOAD=1 creates a persistent test document. Use a separate output directory for each run.
+
+Initial checks encountered offline development containers, a stale KPI selector, a palette timing race and a software-rendering click timeout. The services were restored, selectors synchronized with visible results and twin actions given a bounded timeout. The final matrix passed in 2.3 minutes. Tests use explicit waits and do not require an idle WebSocket.
+
+This is Chromium viewport coverage with keyboard checks. Physical touch devices, other engines, a formal accessibility audit, external Google authentication, native OCR and external model quality remain unverified.
+
+---
+
+## Earlier Midnight release (historical)
+
 # Verification · 8 December 2026
 
 | Gate | Observed result |

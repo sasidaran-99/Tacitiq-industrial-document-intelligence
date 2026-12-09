@@ -1,3 +1,15 @@
+# Phase 2 contract notes
+
+The frontend continues to use the existing HTTP and STOMP interfaces. No endpoint, database migration, authentication flow or protocol was added. The service menu separates a summary request from the event subscription. AI and OCR have no independent health probe here.
+
+Record links carry encoded IDs or equipment tags. An unavailable explicit selection never silently opens the first asset, document or graph node. Document graph matches can depend on title equality. Assistant record mentions are navigation hints. Selected equipment is included in outgoing question text. Conversation state survives module navigation within the mounted workspace. Event payload inspection fetches related records on demand.
+
+Processing refresh is bounded to 40 intervals of three seconds for a selected nonterminal record, with manual refresh available. Hidden intervals consume the budget without issuing a request. The calendar remains local to the current browser account. See the [current handover](FINAL_HANDOVER.md).
+
+---
+
+## Earlier Midnight release (historical)
+
 # Integration and provenance
 
 No route, DTO, database schema, authentication protocol or STOMP topic changed. Vite continues to proxy /api and /ws to the isolated backend. The API badge checks dashboard summary every minute. It says nothing about the model provider, native OCR or the broker.

@@ -1,3 +1,36 @@
+# TacitIQ · Precision Industrial
+
+Open [the local app](http://localhost:3001) and [compare screenshots](precision/VISUAL_QA.html). Select a screen and a viewport, then open either image at full size. The laptop comparison uses the same local app before and after this phase. The wider desktop and phone comparisons reuse the Midnight archive. The seven separately referenced screenshots were unavailable in the attachment directory.
+
+## What changed
+
+| Screen | Workflow |
+| --- | --- |
+| Shared shell | Narrower collapsible rail, grouped breadcrumbs, record search, account controls and separate API, broker and unverified service status |
+| Command Center | Compare fleet health against the mean, open a record, inspect an incident or enter the pump workspace |
+| Operations Assistant | Keep conversation and selected equipment across module changes, switch context sources, inspect references and retry failures |
+| Document Intelligence | Search and filter the library, inspect compact filenames, switch among five sections, group unavailable fields and check processing |
+| Asset Dashboard | Choose equipment, compare generated traces, inspect a time range, then review forecasts or associated records |
+| Knowledge Graph | Focus readable nodes, fit the network, inspect directions and follow a returned path one step at a time |
+| Digital Twin | Use grouped camera and display tools, a component index, aligned setpoints and phone inspector tabs. Geometry and scene implementation are unchanged |
+| Workforce Planning | Identify retirement horizons and scarce skills, then schedule local interviews |
+| Live Event Console | Inspect a bounded stream by time, category, record and severity. Display pause keeps receiving messages |
+| Landing and authentication | Navigate the product story, inspect the same pump and reveal the password inline |
+
+## Operating limits
+
+The backend can supply example graph edges, offline assistant responses, generated telemetry, estimated forecasts and heuristic or mock extraction. Verify them against original records. A matched name alone cannot establish evidence. There is no authorized original-file preview endpoint or independent AI/OCR health probe. Very long labels use ellipses, titles or the inspector. Fit view trades label size for coverage. Pan or focus to read a dense graph.
+
+The pump is illustrative and local. Fullscreen expands within the app. Google sign-in needs a configured origin. Conversation state lasts until reload or sign-out. The event buffer ends when leaving the console. Schedules stay in this browser and send no invitations. Background polling is bounded. Use manual refresh for a long job.
+
+The integration check added one labeled text file to the local library and confirmed its broker event. The earlier pending verification record was left intact. The existing development data containers were restarted to restore connectivity. No backend code, credentials, database schema or deployment settings changed in this phase.
+
+See [checks](TEST_REPORT.md), [measurements](PERFORMANCE_REPORT.md), [design](DESIGN_SYSTEM.md) and [local history](IMPLEMENTATION_PROGRESS.md).
+
+---
+
+## Earlier Midnight release (historical)
+
 # TacitIQ · Midnight Industrial handover
 
 Open [TacitIQ](http://localhost:3001) or the [visual comparison](VISUAL_QA.html). Signed-in sessions reopen a saved module. A fresh sign-in opens Command Center. Use Ctrl or Command + K for equipment, documents, actions and modules.

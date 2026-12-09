@@ -1,3 +1,17 @@
+# Precision Industrial · Phase 2
+
+The shell uses a 226 px navigation rail, a compact icon mode and a mobile drawer. The top bar owns breadcrumbs, search, service inspection and account access. Page headings identify the current task. Body text uses Inter, with tabular digits for comparisons and monospace reserved for identifiers, payloads and compact readings. Cyan identifies current technical selections. Severity always has a text label.
+
+Use the shared controls in `frontend/src/ui/precision.tsx` for equipment glyphs, filenames, processing badges, record links and segmented choices. Arrow keys, Home and End move between choices. Layout rules live in `ui/precision.css` alongside the existing shell and public styles. Keep long prose across the entire field grid. Display a compact filename and expose the full value in the reader.
+
+On desktop, document panes scroll independently and the conversation scrolls above its composer. The graph measures its canvas and opens at reading scale. Fit view exposes the entire network. The twin keeps the model prominent and puts controls in a separate inspector. On phones the library folds, chat context starts closed and the twin switches between component and simulation controls. Retain keyboard focus indicators, reduced motion and the high-contrast preference.
+
+Review [actual screens](precision/VISUAL_QA.html) before changing breakpoints.
+
+---
+
+## Earlier Midnight release (historical)
+
 # Midnight Industrial
 
 Use the [visual comparison](VISUAL_QA.html) alongside frontend/src/index.css and ui/system.css. The dark canvas separates the global rail, raised instruments and contextual panels. Blue identifies navigation and commands. Cyan marks technical context. Amber indicates uncertainty or attention. Green and red accompany written states. High contrast in the account dialog increases border and text contrast and persists under iq.theme.

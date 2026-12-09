@@ -1,3 +1,34 @@
+# Precision Industrial · Production measurements
+
+ESLint, TypeScript, the Vite production build and the existing JavaScript budget passed. No package or budget changes were needed. Raw file sizes are in bytes.
+
+| Output | Midnight | Precision |
+| --- | ---: | ---: |
+| Entry JavaScript | 178,217 | 180,404 |
+| All JavaScript | 1,293,645 | 1,321,453 |
+| CSS | 23,454 | 45,839 |
+| Complete dist | 1,610,955 | 1,661,148 |
+| Deferred scene | 507,304 | 507,304 |
+
+The entry grew by 2,187 bytes. Most new styling is in the shared Precision stylesheet. Vite continues to flag the scene above its 500 kB warning threshold. The repository limits remain 200,000 entry bytes, 1,350,000 total JavaScript bytes and 530,000 per chunk. Analytics (390,199 bytes) and Markdown chat (165,442 bytes) remain separate.
+
+## Local landing measurements
+
+One fresh Chromium context per viewport, Vite production preview on loopback, software WebGL, no network throttling and external HTTPS requests blocked. Browser paint entries gave the following results.
+
+| Viewport | First paint | First contentful paint | Scene requested on entry |
+| --- | ---: | ---: | --- |
+| 390×844 | 104 ms | 328 ms | No |
+| 1366×768 | 80 ms | 272 ms | Yes |
+
+The phone poster and desktop scene checks completed at 945 ms and 4,812 ms respectively, including a deliberate 400 ms observation delay. These single local samples do not predict field performance or establish a timing improvement over the previous release. Desktop 3D initialization remains the main startup cost. Mobile loads the scene on demand.
+
+The model renderer and its resource cleanup are unchanged. The graph measures its viewport, counts degrees once per render and limits traversal. The document reader bounds polling. The event client deactivates on unmount. No extended memory soak or physical GPU benchmark was performed.
+
+---
+
+## Earlier Midnight release (historical)
+
 # Production measurements
 
 Raw bytes from the local Vite outputs, before compression.
