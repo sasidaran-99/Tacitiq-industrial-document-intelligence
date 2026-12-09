@@ -6,7 +6,7 @@ const sizes = [
   [360, 800],
   [768, 1024],
   [1024, 768],
-  [1366,768],
+  [1366, 768],
   [1280, 720],
   [1920, 1080],
 ];
@@ -96,6 +96,7 @@ test('record search, assistant evidence, theme, upload lifecycle and local sched
   await expect(p.locator('html')).toHaveAttribute('data-theme', 'contrast');
   await p.keyboard.press('Control+k');
   await p.getByLabel('Filter modules').fill('PX-7');
+  await expect(p.getByRole('button', { name: /PX-7 · Pump/ })).toBeVisible();
   await p.getByLabel('Filter modules').press('Enter');
   await expect(p).toHaveURL(/dashboard\/a1/);
   await go(p, 'chat');
@@ -123,6 +124,11 @@ test('record search, assistant evidence, theme, upload lifecycle and local sched
   await expect(p.getByRole('status').filter({ hasText: 'DONE' })).toBeVisible({
     timeout: 10000,
   });
+  await go(p, 'chat');
+  await expect(p.getByText('Inspect PX-7', { exact: true })).toBeVisible();
+  await p.getByTitle('Inspect service status').click();
+  await expect(p.getByRole('dialog')).toContainText('Backend API');
+  await p.keyboard.press('Escape');
   await go(p, 'heatmap');
   await p.getByText('Schedule capture').click();
   await p.getByLabel('Expert email').fill('test@example.invalid');
@@ -155,7 +161,7 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
           .map((n) => n.className + ' ' + n.scrollWidth + '/' + n.clientWidth),
       );
       if (extra.length) overflow.push([name, width, extra]);
-      if ([1440,1366,390].includes(width)) await shot(p, name + '-' + width);
+      if ([1440, 1366, 390].includes(width)) await shot(p, name + '-' + width);
     }
     await p.setViewportSize({ width: 1440, height: 900 });
   }
@@ -178,9 +184,25 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
   await login(p);
   for (const id of routes) {
     await go(p, id);
-    if (id === 'overview') await expect(p.locator('.metric strong').nth(1)).toContainText('%');
+    if (id === 'overview')
+      await expect(p.locator('.strip strong').nth(1)).toContainText('%');
     if (id === 'graph') await p.waitForSelector('.network [role=button]');
-    if (id === 'documents') await p.waitForSelector('.big');
+    if (id === 'documents') {
+      await p.waitForSelector('.big');
+      const file = p.locator(
+        '.libraryList button[title="TacitIQ_UI_verification_1796736520158.txt"]',
+      );
+      if (await file.count()) await file.click();
+      await expect(p.locator('.big .filename')).toHaveCSS(
+        'white-space',
+        'nowrap',
+      );
+      await p
+        .getByRole('button', { name: 'Extracted fields', exact: true })
+        .click();
+      await shot(p, 'fields');
+      await p.getByRole('button', { name: 'Overview', exact: true }).click();
+    }
     if (id === 'dashboard') await p.waitForSelector('.recharts-surface');
     if (id === 'twin') await p.waitForSelector('.axis:not(:empty)');
     if (id === 'events')
@@ -217,20 +239,59 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
       await expect(p.getByText('Investigation path')).toBeVisible();
       await p.waitForTimeout(3800);
       await shot(p, 'traversal');
+      await p.getByRole('button', { name: 'Fit view' }).click();
+      await p.getByLabel('Zoom in').click();
+      const prev = p.getByRole('button', { name: 'Previous', exact: true });
+      if (await prev.isEnabled()) {
+        await prev.click();
+        await p.getByRole('button', { name: 'Next', exact: true }).click();
+        await p.getByText('Replay', { exact: true }).click();
+      }
     }
     if (id === 'twin') {
+      // Software WebGL can block pointer dispatch during material changes.
+      p.setDefaultTimeout(30000);
       await p.getByLabel('Component', { exact: true }).selectOption('Impeller');
       await p.getByText('Transparent housing').click();
       await p.waitForTimeout(500);
       await shot(p, 'inspection');
       await p.getByText('Transparent housing').click();
       await p.getByText('Explode assembly').click();
+      await expect(p.getByRole('button', { name: 'Assemble', exact: true })).toHaveAttribute('aria-pressed', 'true');
       await p.waitForTimeout(1500);
       await shot(p, 'exploded');
       await p.getByRole('button', { name: 'Top', exact: true }).click();
       await p.getByLabel('Reset camera').click();
       await p.getByLabel('Speed').fill('2100');
       await expect(p.getByText('2100 rpm setpoint')).toBeVisible();
+      const btn = (name) =>
+        p.getByRole('button', { name, exact: typeof name === 'string' });
+      for (const name of [
+        'Front',
+        'Side',
+        'Iso',
+        'Assemble',
+        'Isolate part',
+        'Bearing heat',
+      ])
+        await btn(name).click();
+      await expect(btn('Isolate part')).toHaveAttribute('aria-pressed', 'true');
+      await btn('Isolate part').click();
+      await p.getByLabel('Vibration', { exact: true }).fill('3');
+      await p.getByLabel('Bearing temperature', { exact: true }).fill('65');
+      await btn('Pause').click();
+      await btn('Play').click();
+      await btn('Reset inputs').click();
+      await expect(p.getByLabel('Speed')).toHaveValue('1480');
+      await btn(/Low power/).click();
+      await expect(btn(/Low power/)).toHaveAttribute('aria-pressed', 'true');
+      await btn('Fullscreen').click();
+      await btn('Exit fullscreen').click();
+      await p.setViewportSize({ width: 390, height: 844 });
+      await btn('Simulation').click();
+      await expect(p.getByLabel('Speed')).toBeVisible();
+      await btn('Component').click();
+      await p.setViewportSize({ width: 1440, height: 900 });
     }
     if (id === 'events') {
       await p.getByText('Pause display').click();
@@ -317,4 +378,121 @@ test('loading, failed assistant retry and disconnected stream', async ({
   await expect(p.getByText(/Disconnected · retrying/)).toBeVisible({
     timeout: 15000,
   });
+});
+
+test('non-default record identity survives module links, mobile reader and broker inspection', async ({
+  page: p,
+}) => {
+  test.setTimeout(100000);
+  const title =
+    'Long_non_default_inspection_record_with_no_spaces_'.repeat(3) + '.txt';
+  const asset = {
+    id: 'asset-2',
+    tagNumber: 'TEST-42',
+    assetType: 'Centrifugal Pump',
+    healthScore: 0.75,
+  };
+  const doc = {
+    id: 'doc-2',
+    title,
+    docType: 'inspection',
+    relatedAssets: [asset.id],
+    embeddingStatus: 'DONE',
+    extractedFindings: JSON.stringify({ finding: 'Observation '.repeat(450) }),
+  };
+  await p.route('/api/**', (r) => {
+    const path = new URL(r.request().url()).pathname;
+    if (path.endsWith('/refresh')) return r.fulfill({ status: 401, json: {} });
+    const data = {
+      '/api/auth/login': {
+        accessToken: 'test.e30=.test',
+        user: { email: 'fixture@example.invalid' },
+      },
+      '/api/dashboard/summary': { averageHealthScore: '.8' },
+      '/api/assets': [{ ...asset, id: 'first', tagNumber: 'FIRST' }, asset],
+      '/api/documents': [{ ...doc, id: 'first', title: 'First' }, doc],
+      '/api/graph/nodes': {
+        elements: [
+          { id: 'FIRST', label: 'First', type: 'Asset' },
+          { id: asset.tagNumber, label: asset.tagNumber, type: 'Asset' },
+          { id: title, label: title, type: 'Document' },
+          {
+            id: 'edge',
+            source: title,
+            target: asset.tagNumber,
+            label: 'REFERENCES',
+          },
+        ].map((data) => ({ data })),
+      },
+    };
+    return r.fulfill({ json: data[path] ?? [] });
+  });
+  await p.routeWebSocket('**/ws/websocket', (ws) =>
+    ws.onMessage((raw) => {
+      const msg = String(raw);
+      if (msg.startsWith('CONNECT'))
+        ws.send('CONNECTED\nversion:1.2\nheart-beat:0,0\n\n\0');
+      if (msg.startsWith('SUBSCRIBE'))
+        ws.send(
+          'MESSAGE\nsubscription:' +
+            msg.match(/\nid:([^\n]+)/)[1] +
+            '\nmessage-id:fixture\ndestination:/topic/events\n\n' +
+            JSON.stringify({
+              eventType: 'FixtureEvent',
+              payload: { assetId: asset.id },
+            }) +
+            '\0',
+        );
+    }),
+  );
+  await login(p);
+  p.setDefaultTimeout(20000);
+  const click = (href) =>
+    p
+      .locator('#workspace a[href="' + href + '"]')
+      .first()
+      .click();
+  await click('#dashboard/asset-2');
+  await expect(p.locator('.big')).toContainText(asset.tagNumber);
+  await click('#twin/TEST-42');
+  await click('#dashboard/TEST-42');
+  await expect(p.locator('.big')).toContainText(asset.tagNumber);
+  await click('#graph/TEST-42');
+  await expect(p.locator('.network [aria-pressed=true]')).toHaveAttribute(
+    'aria-label',
+    'Inspect TEST-42',
+  );
+  await click('#dashboard/asset-2');
+  await click('#chat/Investigate%20TEST-42');
+  await expect(p.getByText(/Included in query/)).toContainText(asset.tagNumber);
+  await go(p, 'documents/doc-2');
+  await expect(p.locator('.big')).toHaveText(title);
+  await p.getByRole('button', { name: 'Extracted fields' }).click();
+  await expect(p.locator('.readerBody')).toBeVisible();
+  expect(
+    await p.locator('.readerBody').evaluate((n) => {
+      n.scrollTop = 80;
+      return n.scrollTop > 0 && n.closest('#workspace').scrollTop === 0;
+    }),
+  ).toBeTruthy();
+  await p.setViewportSize({ width: 360, height: 800 });
+  await expect(p.locator('.big .filename')).toHaveCSS(
+    'text-overflow',
+    'ellipsis',
+  );
+  await p.getByRole('button', { name: 'Relationships', exact: true }).click();
+  await p
+    .getByText(/Inspect graph links/)
+    .first()
+    .click();
+  await expect(p.locator('.network [aria-pressed=true]')).toHaveAttribute(
+    'aria-label',
+    'Inspect ' + title,
+  );
+  await click('#documents/doc-2');
+  await expect(p.locator('.big')).toHaveText(title);
+  await go(p, 'events');
+  await p.getByRole('button', { name: /FixtureEvent/ }).click();
+  await p.getByRole('link', { name: /Inspect TEST-42/ }).click();
+  await expect(p.locator('.big')).toContainText(asset.tagNumber);
 });

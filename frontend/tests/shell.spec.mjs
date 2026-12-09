@@ -3,6 +3,7 @@ const live = !!process.env.TACITIQ_TEST_PASSWORD;
 const sizes = [
   [1920, 1080],
   [1440, 900],
+  [1366, 768],
   [1280, 720],
   [1024, 768],
   [768, 1024],
