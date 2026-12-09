@@ -1,5 +1,6 @@
 import { Switcher, EquipmentIcon, Filename } from '../ui/precision';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CalendarDays, PanelLeft } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -61,6 +62,35 @@ function Spark({ values }: { values: number[] }) {
     </svg>
   );
 }
+function Gauge({ value }: { value?: number }) {
+  const fraction =
+    value == null || !Number.isFinite(Number(value))
+      ? null
+      : Math.max(0, Math.min(1, Number(value)));
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 42 42"
+      width="40"
+      height="40"
+      fill="none"
+      strokeWidth="4"
+    >
+      <circle cx="21" cy="21" r="16" stroke="var(--line)" />
+      {fraction !== null && (
+        <circle
+          cx="21"
+          cy="21"
+          r="16"
+          pathLength="100"
+          stroke="currentColor"
+          strokeDasharray={fraction * 100 + ' 100'}
+          transform="rotate(-90 21 21)"
+        />
+      )}
+    </svg>
+  );
+}
 function Detail({ a }: { a: Asset }) {
   const t = useData<Sample[]>('assets/' + a.id + '/telemetry?points=72'),
     f = useData<Forecast>('agents/predict/' + a.id),
@@ -109,20 +139,29 @@ function Detail({ a }: { a: Asset }) {
           </a>
         </div>
       </section>
-      <div className="metrics">
-        <Metric label="Registry health" value={pct(a.healthScore)} />
-        <Metric
-          label="Estimated life"
-          value={
-            risk?.remainingUsefulLifeDays != null
-              ? risk.remainingUsefulLifeDays + ' d'
-              : '—'
-          }
-        />
-        <Metric
-          label="7-day failure estimate"
-          value={pct(risk?.failureProbability7Days)}
-        />
+      <div className="assetReadings">
+        <div>
+          <Gauge value={a.healthScore} />
+          <Metric label="Registry health" value={pct(a.healthScore)} />
+        </div>
+        <div>
+          <CalendarDays size={28} aria-hidden="true" />
+          <Metric
+            label="Estimated life"
+            value={
+              risk?.remainingUsefulLifeDays != null
+                ? risk.remainingUsefulLifeDays + ' d'
+                : '—'
+            }
+          />
+        </div>
+        <div>
+          <Gauge value={risk?.failureProbability7Days} />
+          <Metric
+            label="7-day failure estimate"
+            value={pct(risk?.failureProbability7Days)}
+          />
+        </div>
       </div>
       <Switcher
         label="Asset analysis"
@@ -248,10 +287,30 @@ function Detail({ a }: { a: Asset }) {
           </p>
           {risk && (
             <>
-              <p>
-                14 days {pct(risk.failureProbability14Days)} · 30 days{' '}
-                {pct(risk.failureProbability30Days)}
-              </p>
+              <section className="horizonRisk">
+                <h3>Estimated failure probability</h3>
+                <small>Each horizon uses the same 0–100% scale.</small>
+                {([7, 14, 30] as const).map((days) => {
+                  const value =
+                    risk[
+                      ('failureProbability' + days + 'Days') as
+                        | 'failureProbability7Days'
+                        | 'failureProbability14Days'
+                        | 'failureProbability30Days'
+                    ];
+                  return (
+                    <div key={days}>
+                      <span>{days} days</span>
+                      {value != null && Number.isFinite(Number(value)) ? (
+                        <Bar value={value} />
+                      ) : (
+                        <span />
+                      )}
+                      <strong>{pct(value)}</strong>
+                    </div>
+                  );
+                })}
+              </section>
               <small>{risk.recommendedActionWindow}</small>
               {Object.entries(risk.shapExplainer ?? {}).map(([k, v]) => (
                 <div key={k}>
@@ -306,7 +365,14 @@ export default function AssetDashboard() {
   const assets = useData<Asset[]>('assets'),
     [id, pick] = useState(target()),
     [q, search] = useState(''),
-    [level, filter] = useState('All classes');
+    [level, filter] = useState('All classes'),
+    [expanded, expand] = useState(!matchMedia('(max-width:960px)').matches);
+  useEffect(() => {
+    const m = matchMedia('(max-width:960px)');
+    const resize = () => expand(!m.matches);
+    m.addEventListener('change', resize);
+    return () => m.removeEventListener('change', resize);
+  }, []);
   const list =
       assets.data?.filter(
         (a) =>
@@ -320,50 +386,70 @@ export default function AssetDashboard() {
       : list[0];
   return (
     <div className="work dock assets">
-      <div className="inventory panes">
-        <Panel title="Asset register">
-          <div className="stack">
-            <input
-              aria-label="Search equipment"
-              placeholder="Tag, type or area"
-              value={q}
-              onChange={(e) => search(e.target.value)}
-            />
-            <Select
-              label="Criticality"
-              options={[
-                'All classes',
-                ...new Set(assets.data?.map((a) => a.criticality)),
-              ]}
-              value={level}
-              onChange={filter}
-            />
+      <div className={'inventory panes ' + (expanded ? '' : 'registerClosed')}>
+        <section className="plate register">
+          <button
+            className="registerToggle"
+            aria-label={
+              expanded ? 'Collapse asset register' : 'Expand asset register'
+            }
+            aria-expanded={expanded}
+            aria-controls="assetList"
+            title={
+              expanded ? 'Collapse asset register' : 'Expand asset register'
+            }
+            onClick={() => expand(!expanded)}
+          >
+            <PanelLeft size={18} />
+            <b>Asset register</b>
+            <small>{expanded ? list.length : a?.tagNumber}</small>
+          </button>
+          <div id="assetList" hidden={!expanded}>
+            <div className="stack">
+              <input
+                aria-label="Search equipment"
+                placeholder="Tag, type or area"
+                value={q}
+                onChange={(e) => search(e.target.value)}
+              />
+              <Select
+                label="Criticality"
+                options={[
+                  'All classes',
+                  ...new Set(assets.data?.map((a) => a.criticality)),
+                ]}
+                value={level}
+                onChange={filter}
+              />
+            </div>
+            <State {...assets} />
+            {list.map((x) => (
+              <button
+                className={'row ' + (x === a ? 'active' : '')}
+                key={x.id}
+                aria-current={x === a ? 'true' : undefined}
+                onClick={() => {
+                  pick(x.id);
+                  if (matchMedia('(max-width:960px)').matches) expand(false);
+                  history.replaceState(null, '', link('dashboard', x.id));
+                }}
+              >
+                <EquipmentIcon type={x.assetType} />
+                <span style={{ flex: 1 }}>
+                  <b>{x.tagNumber}</b>
+                  <small>{x.assetType}</small>
+                </span>
+                {pct(x.healthScore)}
+              </button>
+            ))}
+            {id && assets.data && !a && (
+              <p>Asset unavailable. Choose another record.</p>
+            )}
+            {!list.length && !!assets.data?.length && (
+              <p>No matching equipment.</p>
+            )}
           </div>
-          <State {...assets} />
-          {list.map((x) => (
-            <button
-              className={'row ' + (x === a ? 'active' : '')}
-              key={x.id}
-              onClick={() => {
-                pick(x.id);
-                history.replaceState(null, '', link('dashboard', x.id));
-              }}
-            >
-              <EquipmentIcon type={x.assetType} />
-              <span style={{ flex: 1 }}>
-                <b>{x.tagNumber}</b>
-                <small>{x.assetType}</small>
-              </span>
-              {pct(x.healthScore)}
-            </button>
-          ))}
-          {id && assets.data && !a && (
-            <p>Asset unavailable. Choose another record.</p>
-          )}
-          {!list.length && !!assets.data?.length && (
-            <p>No matching equipment.</p>
-          )}
-        </Panel>
+        </section>
         {a && <Detail key={a.id} a={a} />}
       </div>
     </div>

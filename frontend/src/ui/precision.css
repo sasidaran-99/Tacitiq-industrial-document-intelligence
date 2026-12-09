@@ -1574,3 +1574,178 @@ time,
     display: inline-flex;
   }
 }
+.assets .register {
+  padding: 10px;
+}
+.work .registerToggle {
+  width: 100%;
+  justify-content: start;
+  border: none;
+  padding: 8px;
+  background: transparent;
+}
+.registerToggle small {
+  margin-left: auto;
+}
+.register #assetList {
+  padding: 6px;
+}
+.register #assetList[hidden] {
+  display: none;
+}
+.assetReadings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.assetReadings > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  color: var(--cyan);
+}
+.assetReadings > div + div {
+  border-left: 1px solid var(--line);
+  color: var(--blue);
+}
+.assetReadings > div:last-child {
+  color: #f3bd78;
+}
+.assetReadings svg {
+  flex: none;
+}
+.assets .assetReadings .metric {
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+}
+.horizonRisk {
+  padding: 12px 0;
+}
+.horizonRisk > div {
+  display: grid;
+  grid-template-columns: 60px 1fr 65px;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.horizonRisk strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 961px) {
+  .assets .inventory.registerClosed {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  .registerClosed .register {
+    padding: 4px;
+  }
+  .registerClosed .registerToggle {
+    justify-content: center;
+  }
+  .registerClosed .registerToggle :is(b, small) {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .assets .register {
+    padding: 4px;
+  }
+  .assets .inventory > .plate.register {
+    max-height: 42dvh;
+  }
+  .registerToggle {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .work .register .registerToggle {
+    background: var(--paper);
+  }
+  .assetReadings > div {
+    padding: 9px;
+    gap: 5px;
+  }
+}
+@media (max-width: 650px), (min-width: 961px) and (max-width: 1180px) {
+  .assetReadings > div {
+    flex-direction: column;
+    align-items: start;
+    padding: 8px;
+  }
+  .assetReadings svg {
+    width: 23px;
+    height: 23px;
+  }
+  .assets .assetReadings .metric strong {
+    font-size: 18px;
+  }
+  .assetReadings small {
+    font-size: 11px;
+  }
+}
+.entitySearch {
+  position: relative;
+  flex: 1;
+  max-width: 440px;
+  margin-left: auto;
+}
+.entitySearch > svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.work .entitySearch input {
+  padding-left: 36px;
+}
+.searchMatches {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: min(45dvh, 360px);
+  overflow: auto;
+  background: var(--paper);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 14px 30px #0006;
+}
+.searchMatches small {
+  flex: none;
+}
+.searchMatches p {
+  padding: 6px;
+}
+.atlas aside > .plate:first-child {
+  border-top: 2px solid var(--blue);
+}
+@media (max-width: 760px) {
+  .entitySearch {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .atlas > .line {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 650px), (min-width: 961px) and (max-width: 1180px) {
+  .assets .assetReadings .metric {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+  }
+  .assets .assetReadings .metric strong {
+    margin-top: auto;
+  }
+}

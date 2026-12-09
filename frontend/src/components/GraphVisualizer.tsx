@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Search,
   Box,
   FileText,
   AlertTriangle,
@@ -213,6 +214,76 @@ export default function GraphVisualizer() {
           {trace ? 'Traversal / ' + trace : 'Relationship explorer'} ·{' '}
           {shown.length} entities
         </span>
+        <div
+          className="entitySearch"
+          onBlur={(e) => {
+            if (
+              !e.currentTarget.contains(e.relatedTarget as HTMLElement | null)
+            )
+              search('');
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && q) {
+              e.stopPropagation();
+              search('');
+              e.currentTarget.querySelector('input')?.focus();
+            }
+          }}
+        >
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search entities"
+            placeholder="Find an entity or identifier"
+            value={q}
+            onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && matches[0]) focus(matches[0].id);
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                e.currentTarget.parentElement?.querySelector('button')?.focus();
+              }
+            }}
+          />
+          {q && (
+            <div
+              className="searchMatches"
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  const el = e.target as HTMLButtonElement;
+                  const next =
+                    e.key === 'ArrowDown'
+                      ? el.nextElementSibling
+                      : el.previousElementSibling;
+                  (next as HTMLElement | null)?.focus();
+                  if (!next && e.key === 'ArrowUp')
+                    e.currentTarget.parentElement
+                      ?.querySelector('input')
+                      ?.focus();
+                }
+              }}
+            >
+              {matches.map((n) => (
+                <button
+                  className="row"
+                  key={n.id}
+                  onClick={(e) => {
+                    e.currentTarget
+                      .closest('.entitySearch')
+                      ?.querySelector('input')
+                      ?.focus();
+                    focus(n.id);
+                  }}
+                >
+                  <span>{n.label}</span>
+                  <small>{n.type}</small>
+                </button>
+              ))}
+              {!matches.length && <p>No matching entities.</p>}
+            </div>
+          )}
+        </div>
         <button onClick={() => expand(!full)}>
           <Maximize size={16} />
           {full ? 'Exit fullscreen' : 'Fullscreen'}
@@ -489,31 +560,6 @@ export default function GraphVisualizer() {
           </details>
         </div>
         <aside className="stack">
-          <Panel title="Find an entity">
-            <input
-              aria-label="Search entities"
-              value={q}
-              placeholder="Name or identifier"
-              onChange={(e) => search(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && matches[0]) focus(matches[0].id);
-              }}
-            />
-            {q && (
-              <div className="scroll">
-                {matches.map((n) => (
-                  <button
-                    className="row"
-                    key={n.id}
-                    onClick={() => focus(n.id)}
-                  >
-                    {n.label}
-                  </button>
-                ))}
-                {!matches.length && <p>No matches.</p>}
-              </div>
-            )}
-          </Panel>
           {trace && (
             <Panel title="Investigation path">
               {routes.length > 1 && (
