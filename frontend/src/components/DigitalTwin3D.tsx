@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Maximize, RotateCcw, Pause, Play } from 'lucide-react';
+import {
+  Battery,
+  Layers,
+  Focus,
+  Thermometer,
+  Boxes,
+  Maximize,
+  RotateCcw,
+  Pause,
+  Play,
+} from 'lucide-react';
 import Scene from './Scene';
 import { parts, descriptions, type Part } from './pumpModel';
 import { target, link } from '../api/data';
@@ -19,6 +29,7 @@ export default function DigitalTwin3D() {
     [rpm, speed] = useState(1480),
     [vibration, shake] = useState(1.8),
     [temp, warm] = useState(45),
+    [panel, setPanel] = useState('Component'),
     [full, expand] = useState(false);
   function camera(v: string) {
     orient(v);
@@ -26,7 +37,7 @@ export default function DigitalTwin3D() {
   }
   return (
     <div
-      className={'work ' + (full ? 'expanded' : '')}
+      className={'work instrument twin ' + (full ? 'expanded' : '')}
       onKeyDown={(e) => {
         if (e.key === 'Escape') expand(false);
       }}
@@ -36,15 +47,23 @@ export default function DigitalTwin3D() {
         {target() && (
           <a href={link('dashboard', target())}>Return to {target()} ↗</a>
         )}
-        <button onClick={() => expand(!full)}>
-          <Maximize size={16} />
-          {full ? 'Exit fullscreen' : 'Fullscreen'}
-        </button>
+        <div className="tools">
+          {' '}
+          <button aria-pressed={low} onClick={() => quality(!low)}>
+            <Battery size={16} />
+            Low power · {low ? 'On' : 'Off'}
+          </button>
+          <button onClick={() => expand(!full)}>
+            <Maximize size={16} />
+            {full ? 'Exit fullscreen' : 'Fullscreen'}
+          </button>
+        </div>
       </div>
       <div className="split">
         <div className="stack">
           <div className="plate gridfield">
             <div className="tools">
+              <small>Camera</small>
               {['Iso', 'Front', 'Side', 'Top'].map((v) => (
                 <button
                   key={v}
@@ -83,6 +102,7 @@ export default function DigitalTwin3D() {
                   solo(false);
                 }}
               >
+                <Boxes size={16} />
                 {explode ? 'Assemble' : 'Explode assembly'}
               </button>
               <button
@@ -93,6 +113,7 @@ export default function DigitalTwin3D() {
                   solo(false);
                 }}
               >
+                <Layers size={16} />
                 Transparent housing
               </button>
               <button
@@ -103,9 +124,11 @@ export default function DigitalTwin3D() {
                   spread(false);
                 }}
               >
+                <Focus size={16} />
                 Isolate part
               </button>
               <button aria-pressed={thermal} onClick={() => heat(!thermal)}>
+                <Thermometer size={16} />
                 Bearing heat
               </button>
             </div>
@@ -120,7 +143,18 @@ export default function DigitalTwin3D() {
             simulation input only.
           </p>
         </div>
-        <aside className="stack">
+        <aside className={'stack twinPanels ' + panel}>
+          <div className="mobilePanels tools">
+            {['Component', 'Simulation'].map((name) => (
+              <button
+                key={name}
+                aria-pressed={panel === name}
+                onClick={() => setPanel(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
           <Panel title="Component inspector">
             <Select
               label="Component"
@@ -128,6 +162,31 @@ export default function DigitalTwin3D() {
               value={part ?? 'Motor'}
               onChange={(v) => select(v as Part)}
             />
+            <details>
+              <summary>Assembly index · {parts.length} parts</summary>
+              {(
+                [
+                  ['Drive', ['Motor', 'Coupling', 'Shaft', 'Bearings']],
+                  ['Hydraulics', ['Impeller', 'Volute', 'Pipework']],
+                  ['Support', ['Base']],
+                ] as const
+              ).map(([group, names]) => (
+                <section key={group}>
+                  <small>{group}</small>
+                  <div className="tools">
+                    {names.map((n) => (
+                      <button
+                        key={n}
+                        aria-pressed={part === n}
+                        onClick={() => select(n)}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </details>
             <p>{part && descriptions[part]}</p>
             <code>
               {part === 'Bearings'
@@ -174,7 +233,7 @@ export default function DigitalTwin3D() {
                 step: 1,
               },
             ].map((x) => (
-              <label key={x.name}>
+              <label className="setpoint" key={x.name}>
                 <span className="line">
                   {x.name}
                   <code>
@@ -183,6 +242,7 @@ export default function DigitalTwin3D() {
                 </span>
                 <input
                   type="range"
+                  aria-valuetext={x.value + ' ' + x.unit}
                   aria-label={x.name}
                   min={x.min}
                   max={x.max}
@@ -208,9 +268,6 @@ export default function DigitalTwin3D() {
                 Reset inputs
               </button>
             </div>
-            <button aria-pressed={low} onClick={() => quality(!low)}>
-              Low power · {low ? 'On' : 'Off'}
-            </button>
             {matchMedia('(prefers-reduced-motion: reduce)').matches && (
               <p>Reduced motion suppresses continuous rotation.</p>
             )}

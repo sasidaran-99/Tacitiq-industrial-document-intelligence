@@ -6,6 +6,10 @@ import {
   GitBranch,
   Wrench,
   Maximize,
+  Scan,
+  Minus,
+  Plus,
+  RotateCcw,
 } from 'lucide-react';
 import { useData, target, link, type Asset, type Doc } from '../api/data';
 import { Panel, Select, State } from '../ui/parts';
@@ -47,7 +51,11 @@ export default function GraphVisualizer() {
     [full, expand] = useState(false),
     [branch, choose] = useState(0),
     [step, advance] = useState(0),
-    [zoom, scale] = useState(1),
+    [playing, play] = useState(true),
+    [hint, describe] = useState(''),
+    [center, aim] = useState(''),
+    [size, measure] = useState([760, 460]),
+    [zoom, scale] = useState(0),
     [pan, move] = useState([0, 0]);
   const graph = useData<Graph>(
       trace
@@ -60,14 +68,19 @@ export default function GraphVisualizer() {
     nodes = data.filter((x): x is Node => 'type' in x),
     edges = data.filter((x): x is Edge => 'source' in x),
     byId = new Map(nodes.map((n) => [n.id, n])),
-    selected =
-      byId.get(id) ?? nodes.find((n) => n.type === 'Asset') ?? nodes[0],
-    sid = selected?.id;
+    selected = id
+      ? byId.get(id)
+      : (nodes.find((n) => n.type === 'Asset') ?? nodes[0]),
+    sid = selected?.id ?? '';
+  const degrees = new Map<string, number>();
+  for (const e of edges)
+    for (const id of new Set([e.source, e.target]))
+      degrees.set(id, (degrees.get(id) ?? 0) + 1);
   const routes = paths(trace, edges),
     path = routes[branch] ?? [],
     length = path.length;
   useEffect(() => {
-    if (step >= length) return;
+    if (!playing || step >= length) return;
     const timer = setTimeout(
       () =>
         advance(
@@ -75,10 +88,10 @@ export default function GraphVisualizer() {
             ? length
             : step + 1,
         ),
-      600,
+      1350,
     );
     return () => clearTimeout(timer);
-  }, [step, length]);
+  }, [step, length, playing]);
   const active = new Set(path.slice(0, step).map((e) => e.id)),
     links = edges.filter((e) => rel === 'All relationships' || e.label === rel),
     adjacent = links.filter((e) => e.source === sid || e.target === sid),
@@ -105,36 +118,66 @@ export default function GraphVisualizer() {
       ]),
     ),
   );
-  const [narrow, narrowSet] = useState(matchMedia('(max-width:850px)').matches);
-  useEffect(() => {
-    const m = matchMedia('(max-width:850px)');
-    const change = () => {
-      narrowSet(m.matches);
-      scale(1);
-      move([0, 0]);
-    };
-    m.addEventListener('change', change);
-    return () => m.removeEventListener('change', change);
-  }, []);
-  const ci = pos.get(sid) ?? [width / 2, height / 2];
-  const mobileFocus =
-    narrow && zoom === 1 && pan[0] === 0 && pan[1] === 0 && near === false;
   const drag = useRef<number[] | null>(null),
     svg = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const el = svg.current!;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width: w, height: h } = entry.contentRect;
+      if (w && h) measure([w, h]);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const narrow = size[0] < 560,
+    fitScale = Math.min(size[0] / width, size[1] / height, 1.45);
+  // Frame whole columns at normal reading size. Fit remains available for the full graph.
+  const visibleColumns = Math.max(
+    1,
+    Math.min(columns.length, Math.round(size[0] / 244)),
+  );
+  const readingScale = Math.max(
+    0.91,
+    Math.min(1.18, size[0] / (244 * visibleColumns)),
+  );
+  const k = zoom < 0 ? fitScale : zoom || Math.max(readingScale, fitScale);
+  const current = trace && step ? path[step - 1]?.target : undefined;
+  const anchor = pos.get(center || current || id) ||
+    pos.get(sid) ||
+    pos.values().next().value || [width / 2, height / 2];
+  const w = size[0] / k,
+    h = size[1] / k;
+  const origin = (extent: number, span: number, point: number) =>
+    span >= extent
+      ? (extent - span) / 2
+      : Math.max(0, Math.min(extent - span, point - span / 2));
+  const box = [
+    origin(width, w, anchor[0]) - pan[0],
+    origin(height, h, anchor[1]) - pan[1],
+    w,
+    h,
+  ];
   function fit() {
-    scale(0.999);
+    scale(-1);
     move([0, 0]);
+  }
+  function resetView() {
+    scale(0);
+    move([0, 0]);
+    aim('');
   }
   function focus(n: string) {
     pick(n);
     filter('All types');
     local(false);
     search('');
-    const p = pos.get(n);
-    if (p) {
-      move([width / 2 - p[0], height / 2 - p[1]]);
-      scale(Math.max(1.4, width / (narrow ? 340 : 620)));
-    } else fit();
+    resetView();
+    aim(n);
+  }
+  function seek(i: number) {
+    play(false);
+    advance(i);
+    resetView();
   }
   function start(tag: string) {
     run(tag);
@@ -144,16 +187,23 @@ export default function GraphVisualizer() {
     relation('All relationships');
     filter('All types');
     local(false);
-    fit();
+    resetView();
+    play(true);
+    search('');
+    describe('');
   }
   const matches = nodes.filter((n) =>
     (n.label + ' ' + n.id).toLowerCase().includes(q.toLowerCase()),
   );
   const asset = assets.data?.find((a) => a.tagNumber === sid),
-    doc = docs.data?.find((d) => d.title === sid);
+    doc =
+      docs.data?.find((d) => d.id === sid) ??
+      (docs.data?.filter((d) => d.title === sid).length === 1
+        ? docs.data.find((d) => d.title === sid)
+        : undefined);
   return (
     <div
-      className={'work ' + (full ? 'expanded' : '')}
+      className={'work instrument atlas ' + (full ? 'expanded' : '')}
       onKeyDown={(e) => {
         if (e.key === 'Escape') expand(false);
       }}
@@ -177,7 +227,7 @@ export default function GraphVisualizer() {
               value={type}
               onChange={(v) => {
                 filter(v);
-                fit();
+                resetView();
               }}
             />
             <Select
@@ -193,34 +243,41 @@ export default function GraphVisualizer() {
               aria-pressed={near}
               onClick={() => {
                 local(!near);
-                fit();
+                resetView();
               }}
             >
               Neighbors
             </button>
-            <button onClick={() => start('')}>Reset graph</button>
+            <button onClick={() => start('')}>
+              <RotateCcw size={15} />
+              Reset graph
+            </button>
           </div>
           <div className="plate gridfield">
             <div className="tools">
               <button
+                title="Zoom out"
                 aria-label="Zoom out"
-                onClick={() => scale((z) => Math.max(0.35, z / 1.35))}
+                onClick={() =>
+                  scale(Math.max(Math.min(0.3, fitScale), k / 1.25))
+                }
               >
-                −
+                <Minus size={16} />
               </button>
+              <small>{Math.round(k * 100)}%</small>
               <button
+                title="Zoom in"
                 aria-label="Zoom in"
-                onClick={() => {
-                  if (mobileFocus) {
-                    move([width / 2 - ci[0], height / 2 - ci[1]]);
-                    scale(width / 260);
-                  } else scale((z) => z * 1.35);
-                }}
+                onClick={() => scale(Math.min(3, k * 1.25))}
               >
-                +
+                <Plus size={16} />
               </button>
-              <button onClick={fit}>Fit view</button>
-              <small>Drag to pan · Select an entity</small>
+              <button onClick={fit}>
+                <Scan size={15} />
+                Fit view
+              </button>
+              <button onClick={resetView}>Focus</button>
+              <small>Drag to pan</small>
             </div>
             {narrow && (
               <Select
@@ -231,34 +288,21 @@ export default function GraphVisualizer() {
               />
             )}
             <State {...graph} />
+            {graph.data && !shown.length && (
+              <p>No matching entities. Try resetting the graph.</p>
+            )}
+            {graph.data && id && !selected && (
+              <p>Entity unavailable. Select another node.</p>
+            )}
             <svg
               ref={svg}
               className="network"
               aria-label="Knowledge relationships"
-              viewBox={
-                mobileFocus
-                  ? [ci[0] - 180, ci[1] - 195, 360, 390].join(' ')
-                  : [
-                      -pan[0] + width / 2 - width / (2 * zoom),
-                      -pan[1] + height / 2 - height / (2 * zoom),
-                      width / zoom,
-                      height / zoom,
-                    ].join(' ')
-              }
+              viewBox={box.join(' ')}
               onPointerDown={(e) => {
                 if ((e.target as Element).closest('[role=button]')) return;
                 e.currentTarget.setPointerCapture(e.pointerId);
-                if (mobileFocus) {
-                  scale(width / 360);
-                  move([width / 2 - ci[0], height / 2 - ci[1]]);
-                }
-                drag.current = [
-                  e.clientX,
-                  e.clientY,
-                  ...(mobileFocus
-                    ? [width / 2 - ci[0], height / 2 - ci[1]]
-                    : pan),
-                ];
+                drag.current = [e.clientX, e.clientY, ...pan];
               }}
               onPointerMove={(e) => {
                 const d = drag.current;
@@ -299,6 +343,10 @@ export default function GraphVisualizer() {
                 return (
                   <path
                     key={e.id}
+                    onPointerEnter={() =>
+                      describe(e.source + ' → ' + e.label + ' → ' + e.target)
+                    }
+                    onPointerLeave={() => describe('')}
                     className={hot ? 'flow' : ''}
                     strokeDasharray={hot ? '9 4' : undefined}
                     d={
@@ -345,8 +393,19 @@ export default function GraphVisualizer() {
                     aria-label={'Inspect ' + n.label}
                     tabIndex={0}
                     transform={'translate(' + x + ' ' + y + ')'}
-                    opacity={lit ? 1 : 0.67}
-                    onClick={() => pick(n.id)}
+                    opacity={lit ? 1 : 0.85}
+                    aria-pressed={sid === n.id}
+                    onFocus={(e) => {
+                      if (e.currentTarget.matches(':focus-visible')) {
+                        aim(n.id);
+                        move([0, 0]);
+                      }
+                    }}
+                    onClick={() => {
+                      pick(n.id);
+                      aim(n.id);
+                      move([0, 0]);
+                    }}
                     onKeyDown={(e) => {
                       if (['Enter', ' '].includes(e.key)) {
                         e.preventDefault();
@@ -361,7 +420,13 @@ export default function GraphVisualizer() {
                       width="176"
                       height="62"
                       rx="7"
-                      fill={sid === n.id ? '#203f64' : '#111e30'}
+                      fill={
+                        current === n.id
+                          ? '#105c60'
+                          : sid === n.id
+                            ? '#203f64'
+                            : '#111e30'
+                      }
                       stroke={color}
                       strokeWidth={sid === n.id ? 3 : 1}
                     />
@@ -369,15 +434,46 @@ export default function GraphVisualizer() {
                     <text x="-52" y="-7" fill={color} fontSize="13">
                       {n.type}
                     </text>
-                    <text x="-76" y="17" fill="white" fontSize="14">
-                      {n.label.length > 18
-                        ? n.label.slice(0, 17) + '…'
-                        : n.label}
-                    </text>
+                    <foreignObject
+                      x="-76"
+                      y="-5"
+                      width="152"
+                      height="35"
+                      pointerEvents="none"
+                    >
+                      <div
+                        className="nodeLabel"
+                        style={{
+                          fontSize: k > 1.3 ? 12 : 14,
+                          whiteSpace:
+                            n.type === 'Document' && k <= 1.3
+                              ? 'nowrap'
+                              : undefined,
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {k < 0.75 && n.label.length > 16
+                          ? n.label.slice(0, 15) + '…'
+                          : n.label}
+                        {k > 1.3 && (
+                          <small> · {degrees.get(n.id) ?? 0} links</small>
+                        )}
+                      </div>
+                    </foreignObject>
                   </g>
                 );
               })}
             </svg>
+            <div className="edgeHint">
+              {hint ||
+                (step && path[step - 1]
+                  ? path[step - 1].source +
+                    ' → ' +
+                    path[step - 1].label +
+                    ' → ' +
+                    current
+                  : 'Hover a connection or select an entity to inspect its relationships.')}
+            </div>
             <div className="tools">
               {types.map((t) => (
                 <small key={t} style={{ color: style(t)[0] }}>
@@ -386,10 +482,11 @@ export default function GraphVisualizer() {
               ))}
             </div>
           </div>
-          <p className="warn">
-            Treat paths as illustrative until verified. Both graph endpoints can
-            substitute sample relationships without identifying them.
-          </p>
+          <details className="warn">
+            <summary>Paths may include sample data. Check provenance</summary>
+            Both graph endpoints can substitute examples without marking them.
+            Confirm each link against the original record.
+          </details>
         </div>
         <aside className="stack">
           <Panel title="Find an entity">
@@ -426,6 +523,8 @@ export default function GraphVisualizer() {
                   value={String(branch + 1)}
                   onChange={(v) => {
                     choose(+v - 1);
+                    resetView();
+                    play(true);
                     advance(0);
                   }}
                 />
@@ -435,7 +534,10 @@ export default function GraphVisualizer() {
                 <button
                   key={e.id}
                   className={'row ' + (i < step ? 'active' : '')}
-                  onClick={() => focus(e.target)}
+                  onClick={() => {
+                    seek(i + 1);
+                    pick(e.target);
+                  }}
                 >
                   <span>
                     <small>
@@ -445,15 +547,55 @@ export default function GraphVisualizer() {
                   </span>
                 </button>
               ))}
-              <button onClick={() => advance(0)}>Replay</button>{' '}
+              <div className="tools">
+                <small>
+                  Step {step} of {length}
+                </small>
+                <button disabled={!step} onClick={() => seek(step - 1)}>
+                  Previous
+                </button>
+                <button
+                  disabled={step >= length}
+                  onClick={() => play(!playing)}
+                >
+                  {playing && step < length ? 'Pause path' : 'Play path'}
+                </button>
+                <button
+                  disabled={step >= length}
+                  onClick={() => seek(step + 1)}
+                >
+                  Next
+                </button>
+                <button
+                  disabled={!length}
+                  onClick={() => {
+                    seek(0);
+                    play(true);
+                  }}
+                >
+                  Replay
+                </button>
+              </div>{' '}
               <button onClick={() => start('')}>End trace</button>
             </Panel>
           )}
           {selected && (
-            <Panel title="Entity inspector">
+            <Panel key={sid} title="Entity inspector">
+              <div className="reveal">
+                {asset && (
+                  <small>
+                    {asset.assetType} · {asset.plantArea}
+                  </small>
+                )}
+                {doc && (
+                  <small>
+                    {doc.docType} · {doc.embeddingStatus}
+                  </small>
+                )}
+              </div>
               <span className="eyebrow">{selected.type}</span>
               <h3>{selected.label}</h3>
-              <p className="mono">{sid}</p>
+              {sid !== selected.label && <p>{sid}</p>}
               {selected.type === 'Asset' && !trace && (
                 <button className="primary" onClick={() => start(sid)}>
                   Trace relationships

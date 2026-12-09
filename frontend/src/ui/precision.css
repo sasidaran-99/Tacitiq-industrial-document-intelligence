@@ -1135,3 +1135,442 @@ time,
     font-size: 16px;
   }
 }
+.instrument .split {
+  gap: 14px;
+}
+.instrument .gridfield {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.instrument .gridfield > .tools {
+  background: var(--paper);
+  padding: 9px 12px;
+  border-block: 1px solid var(--line);
+  gap: 6px;
+}
+.instrument .gridfield > .tools:first-child {
+  border-top: 0;
+}
+.instrument .gridfield > .tools:last-child {
+  border-bottom: 0;
+}
+.instrument .gridfield > .tools small {
+  margin-inline: 4px;
+}
+.instrument .stack {
+  gap: 10px;
+}
+.instrument aside > .plate {
+  padding: 14px;
+}
+.instrument aside header {
+  margin-bottom: 10px;
+}
+.instrument .gridfield :is(.network, .scene) {
+  flex: 1;
+  min-height: 300px;
+  width: 100%;
+}
+.instrument .gridfield .scene {
+  min-height: 330px;
+}
+.instrument .gridfield > label {
+  padding: 8px;
+}
+.instrument .gridfield > label select {
+  width: 100%;
+}
+.instrument .network {
+  touch-action: none;
+}
+.nodeLabel {
+  font:
+    550 14px/17px Inter,
+    sans-serif;
+  color: white;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.edgeHint {
+  background: var(--rail);
+  padding: 7px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atlas .warn,
+.twin .stack > p {
+  font-size: 12px;
+  margin: 0;
+}
+.atlas .stack > .tools,
+.consoleFeed .tools {
+  align-items: end;
+}
+.instrument aside .row span {
+  white-space: normal;
+}
+.twin .setpoint {
+  margin: 9px 0;
+}
+.setpoint code {
+  color: var(--cyan);
+  font-size: 13px;
+}
+.work .setpoint input[type='range'] {
+  padding: 0;
+  border: none;
+  min-height: 24px;
+  height: 24px;
+  background: none;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+.twin details {
+  margin: 8px 0;
+}
+.twin details section {
+  padding: 6px;
+  border-left: 1px solid var(--line);
+}
+.twin .axis {
+  font-size: 12px;
+  background: var(--rail);
+  padding: 4px 7px;
+}
+.twin .pin {
+  transform: translate(-50%, -235%);
+}
+.twin .pin:after {
+  height: 135%;
+}
+@media (min-width: 961px) {
+  .iq .work.instrument {
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .instrument .split {
+    min-height: 0;
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr) clamp(274px, 26%, 360px);
+  }
+  .instrument .split > .stack {
+    overflow: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .instrument .gridfield {
+    flex: 1;
+    min-height: 436px;
+  }
+  .instrument aside > .plate {
+    flex: none;
+  }
+  .instrument .gridfield :is(.network, .scene) {
+    height: 0;
+    min-height: 180px;
+  }
+  .instrument.expanded .split {
+    grid-template-columns: minmax(0, 1fr) 285px;
+  }
+}
+@media (max-width: 960px) {
+  .instrument .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .instrument .gridfield :is(.scene, .network) {
+    flex: none;
+    height: 48svh;
+  }
+  .instrument .tools label {
+    flex: 1;
+    min-width: 125px;
+  }
+  .instrument select {
+    max-width: 100%;
+  }
+  .twin .gridfield > .tools:last-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .twin .gridfield button {
+    padding: 7px;
+    font-size: 12px;
+  }
+}
+:is(.consoleFeed, .workforce) .metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+:is(.consoleFeed, .workforce) .metric {
+  flex: 1 1 145px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  padding: 10px 16px;
+}
+:is(.consoleFeed, .workforce) .metric strong {
+  font-size: 22px;
+}
+.horizon {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 14px 0;
+}
+.horizon section {
+  border-top: 2px solid var(--blue);
+  padding: 10px;
+  background: var(--rail);
+}
+.horizon section:first-child {
+  border-color: #ffac69;
+}
+.horizon strong {
+  display: block;
+  font-size: 21px;
+}
+.work .horizon button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  margin-top: 5px;
+  padding: 6px;
+}
+.profileRisk {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.eventRows {
+  max-height: 55dvh;
+  overflow: auto;
+}
+.consoleFeed .eventRows .row,
+.eventColumns {
+  display: grid;
+  grid-template-columns: 110px 1fr 1fr 100px;
+  gap: 10px;
+  padding: 12px;
+}
+.eventColumns {
+  background: var(--rail);
+}
+.eventRows time {
+  color: var(--muted);
+  font-size: 13px;
+}
+.eventRows code {
+  text-align: right;
+}
+.consoleFeed .tools select {
+  max-width: 100%;
+}
+@media (max-width: 620px) {
+  .horizon {
+    grid-template-columns: 1fr;
+  }
+  .eventColumns {
+    display: none;
+  }
+  .consoleFeed .eventRows .row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .consoleFeed .tools label {
+    width: 100%;
+  }
+  .consoleFeed .tools select {
+    width: 100%;
+  }
+}
+.public .hero h1 {
+  font-size: clamp(40px, 4.4vw, 77px);
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+}
+.public em {
+  color: #80d9db;
+}
+.public .exhibit {
+  padding: 14px;
+  background-color: #0d1826;
+  box-shadow: 0 18px 70px #0003;
+}
+.public .annotation {
+  border-left: 2px solid #61cbc9;
+  padding: 10px 14px;
+  background: #0c1521;
+}
+.public .auth {
+  padding: clamp(18px, 3vw, 38px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.public .auth h1 {
+  font-size: clamp(24px, 2.1vw, 34px);
+  letter-spacing: -0.04em;
+  margin: 12px 0 24px;
+}
+.passwordField {
+  position: relative;
+}
+.public .passwordField input {
+  padding-right: 74px;
+}
+.public .passwordField button {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 4px 10px;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+}
+.public .chapterNav {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.public .chapterNav button {
+  padding: 5px;
+  min-width: 34px;
+}
+.public .chapterNav [aria-current='true'] {
+  color: var(--cyan);
+  border-color: currentColor;
+}
+.atlas .network g[role='button']:hover rect {
+  stroke: white;
+  stroke-width: 2;
+}
+.atlas .warn summary {
+  cursor: pointer;
+}
+.twin .mobilePanels {
+  display: none;
+}
+.twin .pin {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 550;
+}
+.passwordField {
+  display: grid;
+}
+.public .passwordField button {
+  bottom: 4px;
+}
+.public .hero h1 {
+  text-wrap: balance;
+}
+@media (max-width: 960px) {
+  .twin .mobilePanels {
+    display: flex;
+  }
+  .twinPanels.Component > .plate:last-child,
+  .twinPanels.Simulation > .plate:first-of-type {
+    display: none;
+  }
+  .twinPanels.Simulation > .plate:nth-child(2) {
+    display: none;
+  }
+  .twinPanels.Simulation > .plate:last-child {
+    display: block;
+  }
+  .mobilePanels button {
+    flex: 1;
+  }
+  .twin .split > .stack:first-child > p {
+    font-size: 12px;
+  }
+  .twin .gridfield .scene {
+    min-height: 245px;
+    height: 35svh;
+  }
+  .twin .gridfield > .tools {
+    padding: 6px;
+  }
+  .twin .gridfield > .tools:first-child small {
+    display: none;
+  }
+}
+
+.work .thread .composer {
+  align-self: stretch;
+  width: 100%;
+  position: static;
+  flex: none;
+}
+.twinPanels select {
+  width: 100%;
+}
+.nodeLabel[style*='nowrap'] {
+  display: block;
+}
+@media (max-width: 960px) {
+  .twin .split > .stack:first-child > p {
+    display: block;
+  }
+  .thread {
+    height: calc(100dvh - 128px);
+    min-height: 420px;
+    max-height: none;
+  }
+  .thread .messages {
+    min-height: 100px;
+  }
+  .readerBody .valueGrid:first-of-type:has(> div:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .readerBody
+    .valueGrid:first-of-type:has(> div:nth-child(3):last-child)
+    > div {
+    padding-left: 5px;
+  }
+}
+
+.valueGrid .longField {
+  grid-column: 1/-1;
+}
+.valueGrid .longField dd {
+  font-weight: 400;
+  line-height: 1.6;
+  max-width: 74ch;
+}
+.recordIdentity {
+  padding: 0;
+  border: 0;
+  max-width: 100%;
+}
+.recordIdentity p {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.reader .recordIdentity summary {
+  font-size: 12px;
+  color: var(--blue);
+}
+
+.reader .compactAsk {
+  display: none;
+}
+@media (max-width: 1190px) {
+  .reader .compactAsk {
+    display: inline-flex;
+  }
+}

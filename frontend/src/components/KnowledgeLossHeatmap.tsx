@@ -50,7 +50,7 @@ export default function KnowledgeLossHeatmap() {
     }
   }
   return (
-    <div className="work">
+    <div className="work workforce">
       <div className="line">
         <span className="eyebrow">Knowledge retention / risk register</span>
         <button className="primary" onClick={() => start()}>
@@ -88,10 +88,41 @@ export default function KnowledgeLossHeatmap() {
             }
           >
             <State {...risks} />
+            <p>
+              Ordered by time to retirement. Select an expert below to plan
+              capture.
+            </p>
+            <div className="horizon">
+              {[0, 12, 24].map((m) => {
+                const group = people.filter(
+                  (p) =>
+                    p.monthsToRetirement >= m &&
+                    (m === 24 || p.monthsToRetirement < m + 12),
+                );
+                return (
+                  <section key={m}>
+                    <small>
+                      {m === 24 ? '24+ months' : m + '–' + (m + 11) + ' months'}
+                    </small>
+                    <strong>{group.length}</strong>
+                    {group.map((p) => (
+                      <button
+                        key={p.engineerId}
+                        title={p.email}
+                        onClick={() => start(p)}
+                      >
+                        {p.email.split('@')[0]} · {p.monthsToRetirement} mo
+                      </button>
+                    ))}
+                  </section>
+                );
+              })}
+            </div>
             {people
-              .filter((p) => !skill || p.expertiseAreas.includes(skill))
+              .filter((p) => !skill || p.expertiseAreas?.includes(skill))
+              .sort((a, b) => a.monthsToRetirement - b.monthsToRetirement)
               .map((p) => (
-                <article className="well" key={p.engineerId}>
+                <article className="well profileRisk" key={p.engineerId}>
                   <div className="line">
                     <h3>{p.email}</h3>
                     <span
@@ -147,23 +178,25 @@ export default function KnowledgeLossHeatmap() {
         </div>
         <Panel title="Expertise concentration">
           <p>
-            Number of assessed experts per skill. Select a skill to filter
-            profiles.
+            Skills with the fewest assessed experts appear first. Select a skill
+            to filter profiles.
           </p>
-          {[...skills].map(([s, n]) => (
-            <button
-              className="row"
-              aria-pressed={skill === s}
-              key={s}
-              onClick={() => filter(skill === s ? '' : s)}
-            >
-              <span style={{ flex: 1 }}>
-                {s}
-                <Bar value={n / people.length} />
-              </span>
-              {n} / {people.length}
-            </button>
-          ))}
+          {[...skills]
+            .sort((a, b) => a[1] - b[1])
+            .map(([s, n]) => (
+              <button
+                className="row"
+                aria-pressed={skill === s}
+                key={s}
+                onClick={() => filter(skill === s ? '' : s)}
+              >
+                <span style={{ flex: 1 }}>
+                  {s}
+                  <Bar value={n / people.length} />
+                </span>
+                {n} / {people.length}
+              </button>
+            ))}
         </Panel>
       </div>
       {draft && (

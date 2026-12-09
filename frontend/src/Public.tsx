@@ -266,6 +266,23 @@ export default function Public({ form }: { form: ReactNode }) {
                 </text>
               </svg>
               <h2>{chapters[step][1]}</h2>
+              <nav className="chapterNav" aria-label="Platform chapters">
+                {chapters.map(([, title], i) => (
+                  <button
+                    key={title}
+                    title={title}
+                    aria-label={title}
+                    aria-current={step === i}
+                    onClick={() =>
+                      document
+                        .querySelector('[data-step="' + i + '"]')
+                        ?.scrollIntoView({ block: 'center' })
+                    }
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </nav>
             </div>
             <div>
               {chapters.map(([Icon, title, body], i) => (

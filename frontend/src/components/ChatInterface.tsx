@@ -42,6 +42,17 @@ export default function ChatInterface() {
     box = useRef<HTMLTextAreaElement>(null);
   const last = messages.at(-1),
     busy = !!last && !last.answer && !last.error;
+  useEffect(() => {
+    const prompt = target();
+    if (prompt.startsWith('Investigate ')) select(prompt.slice(12));
+    else if (prompt.includes('findings in')) select('');
+  }, [select]);
+  useEffect(() => {
+    const compact = matchMedia('(max-width:960px)');
+    const resize = () => toggle(!compact.matches);
+    compact.addEventListener('change', resize);
+    return () => compact.removeEventListener('change', resize);
+  }, []);
   const tag = selected || assets.data?.[0]?.tagNumber;
   const combined = messages.map((m) => m.answer ?? '').join('\n');
   const evidence = (docs.data ?? []).filter((d) => combined.includes(d.title));

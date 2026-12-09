@@ -87,7 +87,7 @@ export default function LiveEventFeed() {
         JSON.stringify(x).toLowerCase().includes(q.toLowerCase()),
     );
   return (
-    <div className="work">
+    <div className="work consoleFeed">
       <div className="line">
         <span
           role="status"
@@ -160,22 +160,50 @@ export default function LiveEventFeed() {
                   ? 'Waiting for the next event'
                   : 'No events received'}
             </h3>
-            <p>Only messages delivered by the broker appear here.</p>
+            <p>
+              {shown.length
+                ? 'Clear the search or change the category and severity filters.'
+                : 'New broker messages appear here. Open a row to inspect its payload and related records.'}
+            </p>
           </div>
         )}
-        {list.map((x) => (
-          <button key={x.id} className="row reveal" onClick={() => inspect(x)}>
-            <span>
-              <small>{x.time}</small>
-              {x.type}
-            </span>
-            <code
-              className={/critical|error|p1/i.test(x.severity) ? 'bad' : 'blue'}
+        {!!list.length && (
+          <div className="eventColumns">
+            <small>Received</small>
+            <small>Event</small>
+            <small>Record</small>
+            <small>Severity</small>
+          </div>
+        )}
+        <div className="eventRows">
+          {list.map((x) => (
+            <button
+              key={x.id}
+              className="row reveal"
+              onClick={() => inspect(x)}
             >
-              {x.severity} ↗
-            </code>
-          </button>
-        ))}
+              <time>{x.time}</time>
+              <b>{x.type}</b>
+              <span>
+                {String(
+                  x.payload.tagNumber ??
+                    x.payload.assetTag ??
+                    x.payload.title ??
+                    x.payload.documentId ??
+                    x.payload.assetId ??
+                    '—',
+                )}
+              </span>
+              <code
+                className={
+                  /critical|error|p1/i.test(x.severity) ? 'bad' : 'blue'
+                }
+              >
+                {x.severity} ↗
+              </code>
+            </button>
+          ))}
+        </div>
       </Panel>
       {item && (
         <Dialog

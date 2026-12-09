@@ -259,24 +259,27 @@ export default function App() {
                 onChange={(e) => setEmailInput(e.target.value)}
               />
             </label>
-            <label>
-              Password
-              <input
-                aria-label="Password"
-                type={visible ? 'text' : 'password'}
-                autoComplete="current-password"
-                required
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              aria-pressed={visible}
-              onClick={() => show(!visible)}
-            >
-              {visible ? 'Hide' : 'Show'} password
-            </button>
+            <div className="passwordField">
+              <label>
+                Password
+                <input
+                  aria-label="Password"
+                  type={visible ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                aria-label="Show password"
+                aria-pressed={visible}
+                onClick={() => show(!visible)}
+              >
+                {visible ? 'Hide' : 'Show'}
+              </button>
+            </div>
             {loginError && <p role="alert">{loginError}</p>}
             <button
               className="primary"

@@ -29,7 +29,14 @@ function Fields({ rows }: { rows: [string, unknown][] }) {
   return (
     <dl className="valueGrid">
       {rows.map(([k, v]) => (
-        <div key={k}>
+        <div
+          key={k}
+          className={
+            typeof v === 'object' || String(v).length > 64
+              ? 'longField'
+              : undefined
+          }
+        >
           <dt>{label(k)}</dt>
           <dd>
             {Array.isArray(v) ? (
@@ -103,7 +110,9 @@ export default function DocumentReader({
       ? 'Heuristic confidence'
       : (groups.find(([, re]) => re.test(k))?.[0] ?? 'Other fields');
   const linked = assets.filter((a) => d.relatedAssets?.includes(a.id)),
-    node = entities.find((n) => n.type === 'Document' && n.id === d.title),
+    node = entities.find(
+      (n) => n.type === 'Document' && (n.id === d.id || n.id === d.title),
+    ),
     edges = node
       ? entities.filter((e) => e.source === node.id || e.target === node.id)
       : [];
@@ -131,12 +140,25 @@ export default function DocumentReader({
             <Network size={16} />
             Inspect graph links ↗
           </a>
+          {edges.some((e) =>
+            absent(
+              entities.find(
+                (n) => n.id === (e.target === node.id ? e.source : e.target),
+              )?.label,
+            ),
+          ) && (
+            <p>
+              Some connected entities have no usable label. Inspect the graph
+              for the returned records.
+            </p>
+          )}
           {edges.map((e) => {
             const n = entities.find(
               (n) => n.id === (e.target === node.id ? e.source : e.target),
             );
             return (
-              n && (
+              n &&
+              !absent(n.label) && (
                 <a key={e.id} className="row" href={link('graph', n.id)}>
                   <span>
                     {n.label || n.id}
@@ -200,7 +222,7 @@ export default function DocumentReader({
               </h2>
               <small>
                 {d.docType} · Version {d.version ?? '—'} · {d.chunkCount ?? '—'}{' '}
-                chunks
+                {d.chunkCount === 1 ? 'chunk' : 'chunks'}
               </small>
             </div>
             <span role="status">
@@ -208,9 +230,11 @@ export default function DocumentReader({
             </span>
           </div>
           <div className="line fine">
-            <span className="filename" title={d.id}>
-              ID {d.id}
-            </span>
+            <details className="recordIdentity">
+              <summary>Full filename and ID</summary>
+              <p>{d.title}</p>
+              <small>{d.id}</small>
+            </details>
             <span>Processed {date(d.processedAt)}</span>
           </div>
         </header>
@@ -299,7 +323,17 @@ export default function DocumentReader({
               {unavailable}
             </>
           )}
-          {tab === 'Relationships' && relations}
+          {tab === 'Relationships' && (
+            <>
+              {relations}
+              <a
+                className="compactAsk more"
+                href={link('chat', 'Review the findings in ' + d.title)}
+              >
+                Ask about this document ↗
+              </a>
+            </>
+          )}
           {tab === 'Processing' && stages}
         </div>
       </section>
