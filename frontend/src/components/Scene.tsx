@@ -18,6 +18,9 @@ type Props = {
   reset?: number;
   low?: boolean;
   hero?: boolean;
+  onInspect?: () => void;
+  onFailure?: () => void;
+  still?: boolean;
 };
 const offsets: Record<Part, number[]> = {
   Motor: [-2, 0, 0],
@@ -41,6 +44,7 @@ export default function Scene(props: Props) {
     try {
       renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
     } catch {
+      latest.current.onFailure?.();
       fail(true);
       return;
     }
@@ -53,6 +57,14 @@ export default function Scene(props: Props) {
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(33, 1, 0.05, 160),
       controls = new OrbitControls(camera, canvas);
+    const exhibit = !!latest.current.hero;
+    if (exhibit) {
+      canvas.setAttribute(
+        'aria-label',
+        'Illustrative pump. Drag to orbit or select a component. Equivalent controls follow the model.',
+      );
+      controls.enablePan = false;
+    }
     controls.enableDamping = true;
     controls.enableZoom = !latest.current.hero;
     controls.minDistance = 3;
@@ -71,6 +83,13 @@ export default function Scene(props: Props) {
     const pump = buildPump(),
       grid = new T.GridHelper(34, 34, 0x32506a, 0x21354b);
     grid.position.y = -1.82;
+    if (exhibit) {
+      grid.visible = false;
+      rim.color.setHex(0x9bdcff);
+      rim.intensity = 4.2;
+      scene.environmentIntensity = 0.78;
+      scene.add(new T.HemisphereLight(0xb9dfff, 0x182232, 0.65));
+    }
     scene.add(pump.root, key, rim, grid);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -149,27 +168,39 @@ export default function Scene(props: Props) {
             ),
         )?.object.userData.part as Part | undefined;
     }
-    canvas.onpointerdown = (e) => start.set(e.clientX, e.clientY);
+    canvas.onpointerdown = (e) => {
+      latest.current.onInspect?.();
+      start.set(e.clientX, e.clientY);
+    };
     canvas.onpointermove = (e) => {
       dirty = true;
       hover = hit(e) ?? null;
       canvas.style.cursor = hover ? 'pointer' : 'grab';
       canvas.title = hover ?? 'Drag to orbit';
-      if (latest.current.hero && !e.buttons && !reduce.matches)
-        pump.root.rotation.y = pointer.x * 0.09;
     };
     canvas.onpointerleave = () => {
       hover = null;
+      dirty = true;
     };
     canvas.onpointerup = (e) => {
       const p = hit(e);
       if (p && start.distanceTo(new T.Vector2(e.clientX, e.clientY)) < 5)
         latest.current.select(p);
     };
-    const lost = () => fail(true);
+    const lost = () => {
+      latest.current.onFailure?.();
+      fail(true);
+    };
     canvas.addEventListener('webglcontextlost', lost);
     const v = new T.Vector3(),
       dir = new T.Vector3();
+    const destination = new T.Vector3(),
+      aim = new T.Vector3(),
+      bounds = new T.Box3();
+    let traveling = false;
+    controls.addEventListener('start', () => {
+      traveling = false;
+    });
     function draw(now: number) {
       frame = requestAnimationFrame(draw);
       if (!visible || document.hidden) return;
@@ -193,19 +224,39 @@ export default function Scene(props: Props) {
           Top: [0, 1, 0.001],
           Iso: [0.82, 0.48, 1.25],
         };
+        const first = camera.position.length() === 0;
         const distance =
-          (p.isolate ? 9 : p.explode ? 19 : 12.5) *
-          Math.max(1, 1.38 / camera.aspect);
-        controls.target.set(p.explode ? 0.7 : 0, 0, 0);
+          (p.isolate
+            ? 9
+            : p.explode
+              ? exhibit
+                ? 17.6
+                : 19
+              : exhibit
+                ? 10.8
+                : 12.5) * Math.max(1, (exhibit ? 1.55 : 1.38) / camera.aspect);
+        aim.set(p.explode ? 0.7 : 0, exhibit ? -0.14 : 0, 0);
         if (p.isolate && p.selected)
-          new T.Box3()
-            .setFromObject(pump.groups[p.selected])
-            .getCenter(controls.target);
-        camera.position
-          .fromArray(views[p.view ?? 'Iso'])
+          bounds.setFromObject(pump.groups[p.selected]).getCenter(aim);
+        const viewsForTour: Record<string, number[]> = {
+          Drive: [-0.52, 0.35, 1.32],
+          Bearing: [0.12, 0.26, 1.5],
+          Inside: [0.57, 0.62, 1.24],
+          Iso: [0.72, 0.38, 1.32],
+        };
+        destination
+          .fromArray(
+            (exhibit ? viewsForTour[p.view ?? 'Iso'] : undefined) ??
+              views[p.view ?? 'Iso'],
+          )
           .normalize()
           .multiplyScalar(distance)
-          .add(controls.target);
+          .add(aim);
+        traveling = exhibit && !first && !reduce.matches && !p.still;
+        if (!traveling) {
+          controls.target.copy(aim);
+          camera.position.copy(destination);
+        }
         controls.update();
       }
       const nextStyle = [
@@ -249,6 +300,13 @@ export default function Scene(props: Props) {
           });
         }
       }
+      if (traveling) {
+        const t = reduce.matches || p.still ? 1 : 1 - Math.exp(-7 * dt);
+        controls.target.lerp(aim, t);
+        camera.position.lerp(destination, t);
+        dirty = true;
+        traveling = camera.position.distanceTo(destination) > 0.002;
+      }
       const refreshShadow = dirty;
       controls.update();
       if (
@@ -261,7 +319,7 @@ export default function Scene(props: Props) {
       spread = T.MathUtils.damp(
         spread,
         p.explode ? 1 : 0,
-        reduce.matches ? 10000 : 6,
+        reduce.matches || p.still ? 10000 : 6,
         dt,
       );
       for (const name of parts)
@@ -282,6 +340,16 @@ export default function Scene(props: Props) {
       )
         renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
+      if (exhibit)
+        for (const marker of Array.from(
+          el.querySelectorAll<HTMLButtonElement>('[data-part]'),
+        )) {
+          const part = marker.dataset.part as Part;
+          bounds.setFromObject(pump.groups[part]).getCenter(v).project(camera);
+          marker.style.left = (v.x + 1) * 50 + '%';
+          marker.style.top = (1 - v.y) * 50 + '%';
+          marker.hidden = Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.95;
+        }
       const label = el.querySelector<HTMLElement>('.pin'),
         axis = el.querySelector<HTMLElement>('.axis');
       if (label && p.selected) {
@@ -326,7 +394,30 @@ export default function Scene(props: Props) {
         </p>
       ) : (
         <>
-          {props.selected && <span className="pin">{props.selected}</span>}
+          {props.hero &&
+            (
+              [
+                'Motor',
+                'Bearings',
+                props.explode ? 'Impeller' : 'Volute',
+              ] as Part[]
+            ).map((name) => (
+              <button
+                type="button"
+                className="hotspot"
+                key={name}
+                data-part={name}
+                title={'Inspect ' + name}
+                aria-label={'Inspect ' + name}
+                aria-pressed={props.selected === name}
+                onClick={() => props.select(name)}
+              >
+                <span>{name}</span>
+              </button>
+            ))}
+          {!props.hero && props.selected && (
+            <span className="pin">{props.selected}</span>
+          )}
           <small className="axis" />
         </>
       )}
