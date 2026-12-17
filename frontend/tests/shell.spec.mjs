@@ -122,7 +122,7 @@ test('all module mounts, compact preference, account and logout', async ({
     page.waitForURL((url) => !url.hash, { waitUntil: 'domcontentloaded' }),
     page.getByRole('button', { name: 'Sign out' }).click(),
   ]);
-  await page.getByRole('link', { name: 'Sign in' }).click();
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click({ timeout: 30000 });
   await expect(page.getByLabel('Email Address')).toBeVisible();
   expect(
     await page.evaluate(() => localStorage.getItem('tacitiq_token')),

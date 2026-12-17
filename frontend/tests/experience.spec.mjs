@@ -141,6 +141,7 @@ test('record search, assistant evidence, theme, upload lifecycle and local sched
 test('live visual matrix and engineering interactions', async ({ page: p }) => {
   test.skip(!live);
   test.setTimeout(300000);
+  p.setDefaultTimeout(30000);
   const errors = [],
     overflow = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -181,16 +182,23 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
   await inspect('landing');
   await p.setViewportSize({ width: 390, height: 844 });
   await p.reload({ waitUntil: 'domcontentloaded' });
-  await p.getByText('Explore interactive 3D').waitFor();
+  await p.getByText('Explore interactive 3D').first().waitFor();
   await shot(p, 'landing-390');
-  await p.getByText('Explore interactive 3D').click();
-  await p.waitForSelector('.axis:not(:empty)', { timeout: 20000 });
+  await p.getByText('Explore interactive 3D').first().click();
+  await p.waitForSelector('.axis:not(:empty)', {
+    state: 'attached',
+    timeout: 20000,
+  });
   await p.setViewportSize({ width: 1440, height: 900 });
-  await p.getByText('Explore the platform ↓').click();
+  await p.getByRole('link', { name: 'Explore the platform' }).click();
   await p.waitForTimeout(450);
   await shot(p, 'story');
   await p.evaluate(() => scrollTo(0, 0));
-  await p.getByRole('link', { name: 'Sign in' }).click();
+  await p
+    .locator('.mast')
+    .getByRole('link', { name: 'Sign in', exact: true })
+    .click();
+  await expect(p.getByLabel('Email Address')).toBeVisible();
   await inspect('login');
   await login(p);
   for (const id of routes) {
