@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { arrange } from './arrange';
+import { Origin } from '../ui/precision';
+import './atlas.css';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Box,
@@ -43,12 +46,16 @@ function paths(start: string, edges: Edge[]) {
   return out;
 }
 export default function GraphVisualizer() {
+  const [mode,setMode]=useState('Network'),[hops,setHops]=useState(1),[inspector,inspect]=useState(true);
+  const [sort,order]=useState('source' as 'label'|'source'|'target'),[desc,reverse]=useState(false);
+  const [hidden, hide]=useState<string[]>([]);
+  const [edge,highlight]=useState('');
   const [trace, run] = useState(''),
     [id, pick] = useState(target()),
     [q, search] = useState(''),
     [type, filter] = useState('All types'),
     [rel, relation] = useState('All relationships'),
-    [near, local] = useState(false),
+
     [full, expand] = useState(false),
     [branch, choose] = useState(0),
     [step, advance] = useState(0),
@@ -65,10 +72,15 @@ export default function GraphVisualizer() {
     ),
     assets = useData<Asset[]>('assets'),
     docs = useData<Doc[]>('documents');
-  const data = graph.data?.elements.map((e) => e.data) ?? [],
-    nodes = data.filter((x): x is Node => 'type' in x),
-    edges = data.filter((x): x is Edge => 'source' in x),
-    byId = new Map(nodes.map((n) => [n.id, n])),
+  const {nodes,edges,types,byId,pos,height,width}=useMemo(()=>{
+    const data=graph.data?.elements.map(e=>e.data)??[];
+    const byId=new Map(data.filter((x):x is Node=>'type' in x).map(n=>[n.id,n]));
+    const nodes=[...byId.values()];
+    const edges=data.filter((x):x is Edge=>'source' in x);
+    const types=[...new Set(nodes.map(n=>n.type))].sort((a,b)=>Object.keys(kinds).indexOf(a)-Object.keys(kinds).indexOf(b));
+    return {nodes,edges,types,byId,...arrange(nodes,edges,types)};
+  },[graph.data]);
+  const
     selected = id
       ? byId.get(id)
       : (nodes.find((n) => n.type === 'Asset') ?? nodes[0]),
@@ -97,28 +109,15 @@ export default function GraphVisualizer() {
     links = edges.filter((e) => rel === 'All relationships' || e.label === rel),
     adjacent = links.filter((e) => e.source === sid || e.target === sid),
     related = new Set([sid, ...adjacent.flatMap((e) => [e.source, e.target])]);
-  const shown = nodes.filter(
-      (n) =>
-        (type === 'All types' || n.type === type) &&
-        (!near || related.has(n.id)),
-    ),
-    types = [...new Set(nodes.map((n) => n.type))].sort(
-      (a, b) => Object.keys(kinds).indexOf(a) - Object.keys(kinds).indexOf(b),
-    );
-  const columns = types
-    .map((t) => shown.filter((n) => n.type === t))
-    .filter((c) => c.length);
-  const height = Math.max(340, ...columns.map((c) => c.length * 104 + 60)),
-    width = Math.max(250, columns.length * 244);
-  const pos = new Map<string, [number, number]>();
-  columns.forEach((col, i) =>
-    col.forEach((n, j) =>
-      pos.set(n.id, [
-        122 + i * 244,
-        height / 2 + (j - (col.length - 1) / 2) * 104,
-      ]),
-    ),
-  );
+  const cause=mode==='Root cause';
+  const causal=links.filter(e=>e.label==='CAUSED_BY'&&byId.get(e.source)?.type==='Incident'&&byId.get(e.target)?.type==='FailureMode');
+  const family=new Set(causal.flatMap(e=>[e.source,e.target]));
+  const scope=new Set(related);
+  if(hops===2) for(const e of links)if(related.has(e.source)||related.has(e.target)){scope.add(e.source);scope.add(e.target)}
+  const endpoints=new Set(links.flatMap(e=>[e.source,e.target]));
+  const shown=nodes.filter(n=>!hidden.includes(n.type)&&(type==='All types'||n.type===type)&&(mode!=='Focus'||scope.has(n.id))&&(!cause||family.has(n.id))&&(rel==='All relationships'||endpoints.has(n.id)));
+  const visible=new Set(shown.map(n=>n.id));
+  const drawn=(cause?causal:links).filter(e=>visible.has(e.source)&&visible.has(e.target));
   const drag = useRef<number[] | null>(null),
     svg = useRef<SVGSVGElement>(null);
   useEffect(() => {
@@ -132,16 +131,7 @@ export default function GraphVisualizer() {
   }, []);
   const narrow = size[0] < 560,
     fitScale = Math.min(size[0] / width, size[1] / height, 1.45);
-  // Frame whole columns at normal reading size. Fit remains available for the full graph.
-  const visibleColumns = Math.max(
-    1,
-    Math.min(columns.length, Math.round(size[0] / 244)),
-  );
-  const readingScale = Math.max(
-    0.91,
-    Math.min(1.18, size[0] / (244 * visibleColumns)),
-  );
-  const k = zoom < 0 ? fitScale : zoom || Math.max(readingScale, fitScale);
+  const k=zoom<0?fitScale:zoom||Math.max(narrow?.86:.76,fitScale);
   const current = trace && step ? path[step - 1]?.target : undefined;
   const anchor = pos.get(center || current || id) ||
     pos.get(sid) ||
@@ -153,8 +143,8 @@ export default function GraphVisualizer() {
       ? (extent - span) / 2
       : Math.max(0, Math.min(extent - span, point - span / 2));
   const box = [
-    origin(width, w, anchor[0]) - pan[0],
-    origin(height, h, anchor[1]) - pan[1],
+    (mode==='Focus'?anchor[0]-w/2:origin(width,w,anchor[0])) - pan[0],
+    (mode==='Focus'?anchor[1]-h/2:origin(height,h,anchor[1])) - pan[1],
     w,
     h,
   ];
@@ -168,12 +158,16 @@ export default function GraphVisualizer() {
     aim('');
   }
   function focus(n: string) {
-    pick(n);
+    hide([]);highlight('');pick(n);
     filter('All types');
-    local(false);
+    setMode('Network');inspect(true);
     search('');
     resetView();
-    aim(n);
+    selectNode(n);setMode('Focus');setHops(1);
+  }
+  function selectNode(n:string){
+    highlight('');pick(n);aim(n);move([0,0]);inspect(true);
+    if(!trace)history.replaceState(null,'',link('graph',n));
   }
   function seek(i: number) {
     play(false);
@@ -181,13 +175,13 @@ export default function GraphVisualizer() {
     resetView();
   }
   function start(tag: string) {
-    run(tag);
+    hide([]);highlight('');run(tag);history.replaceState(null,'',link('graph',tag));
     pick(tag);
     choose(0);
     advance(0);
     relation('All relationships');
     filter('All types');
-    local(false);
+    setMode('Network');inspect(true);
     resetView();
     play(true);
     search('');
@@ -210,7 +204,11 @@ export default function GraphVisualizer() {
       }}
     >
       <div className="line">
-        <span className="eyebrow">
+        <div className="tools modes">{['Network','Focus','Root cause','List'].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{
+          setMode(m);setHops(1);hide([]);resetView();highlight('');
+          if(m==='Root cause'){filter('All types');relation('All relationships');const first=edges.find(e=>e.label==='CAUSED_BY'&&byId.get(e.source)?.type==='Incident');if(first)selectNode(first.source)}
+        }}>{m}</button>)}</div>
+        <span className="eyebrow"><Origin kind="sample" /> Possible ·
           {trace ? 'Traversal / ' + trace : 'Relationship explorer'} ·{' '}
           {shown.length} entities
         </span>
@@ -289,7 +287,7 @@ export default function GraphVisualizer() {
           {full ? 'Exit fullscreen' : 'Fullscreen'}
         </button>
       </div>
-      <div className="split">
+      <div className={'split '+(inspector?'':'wideAtlas')}>
         <div className="stack">
           <div className="tools">
             <Select
@@ -310,21 +308,19 @@ export default function GraphVisualizer() {
               value={rel}
               onChange={relation}
             />
-            <button
-              aria-pressed={near}
-              onClick={() => {
-                local(!near);
-                resetView();
-              }}
-            >
-              Neighbors
-            </button>
+            {mode==='Focus'&&<button onClick={()=>setHops(hops===1?2:1)}>{hops===1?'Expand two hops':'One hop'}</button>}
+            <button aria-expanded={inspector} onClick={()=>inspect(!inspector)}>{inspector?'Hide':'Show'} inspector</button>
             <button onClick={() => start('')}>
               <RotateCcw size={15} />
               Reset graph
             </button>
           </div>
-          <div className="plate gridfield">
+          {mode==='List'&&<div className="edgeTable"><table><caption>Directed relationships · {drawn.length}</caption><thead><tr>
+            {(['source','label','target'] as const).map(field=><th key={field} aria-sort={sort!==field?'none':desc?'descending':'ascending'}><button onClick={()=>{order(field);reverse(field===sort?!desc:false)}}>{field==='label'?'Relationship':field==='source'?'Source':'Target'} {sort===field?(desc?'↓':'↑'):''}</button></th>)}
+            </tr></thead><tbody>{[...drawn].sort((a,b)=>a[sort].localeCompare(b[sort])*(desc?-1:1)).map((e,i)=><tr key={i}>
+            <td><button onClick={()=>focus(e.source)}>{e.source}</button></td><td>{e.label} →</td><td><button onClick={()=>focus(e.target)}>{e.target}</button></td></tr>)}</tbody></table>
+            {!drawn.length&&<p>No matching relationships.</p>}<State {...graph}/></div>}
+          <div className="plate gridfield" style={mode==='List'?{display:'none'}:undefined}>
             <div className="tools">
               <button
                 title="Zoom out"
@@ -347,7 +343,7 @@ export default function GraphVisualizer() {
                 <Scan size={15} />
                 Fit view
               </button>
-              <button onClick={resetView}>Focus</button>
+              <button onClick={resetView}>Center</button>
               <small>Drag to pan</small>
             </div>
             {narrow && (
@@ -360,7 +356,7 @@ export default function GraphVisualizer() {
             )}
             <State {...graph} />
             {graph.data && !shown.length && (
-              <p>No matching entities. Try resetting the graph.</p>
+              <p>{cause?'No explicit incident-to-failure links match this view.':'No matching entities. Try resetting the graph.'}</p>
             )}
             {graph.data && id && !selected && (
               <p>Entity unavailable. Select another node.</p>
@@ -399,55 +395,18 @@ export default function GraphVisualizer() {
                   <path d="M0 0L6 3L0 6Z" fill="var(--secondary)" />
                 </marker>
               </defs>
-              {links.map((e) => {
-                const a = pos.get(e.source),
-                  b = pos.get(e.target);
-                if (!a || !b) return null;
-                const same = a[0] === b[0],
-                  sign = b[0] > a[0] ? 1 : -1,
-                  x = a[0] + (same ? 0 : sign * 88),
-                  y = a[1] + (same ? 31 : 0),
-                  u = b[0] - (same ? 0 : sign * 88),
-                  v = b[1] - (same ? 31 : 0),
-                  hot = active.has(e.id),
-                  lit = hot || adjacent.includes(e);
-                return (
-                  <path
-                    key={e.id}
-                    onPointerEnter={() =>
-                      describe(e.source + ' → ' + e.label + ' → ' + e.target)
-                    }
-                    onPointerLeave={() => describe('')}
-                    className={hot ? 'flow' : ''}
-                    strokeDasharray={hot ? '9 4' : undefined}
-                    d={
-                      same
-                        ? 'M' + x + ' ' + y + ' L' + u + ' ' + v
-                        : 'M' +
-                          x +
-                          ' ' +
-                          y +
-                          ' C' +
-                          (x + u) / 2 +
-                          ' ' +
-                          y +
-                          ' ' +
-                          (x + u) / 2 +
-                          ' ' +
-                          v +
-                          ' ' +
-                          u +
-                          ' ' +
-                          v
-                    }
-                    fill="none"
-                    stroke={hot ? 'var(--interactive)' : lit ? 'var(--asset)' : 'var(--line)'}
-                    strokeWidth={lit ? 3 : 1.5}
-                    markerEnd="url(#arrow)"
-                  >
-                    <title>{e.label}</title>
-                  </path>
-                );
+              {drawn.map((e,i)=>{
+                const [x,y]=pos.get(e.source)!, [u,v]=pos.get(e.target)!;
+                const d=Math.max(1,Math.hypot(u-x,v-y)),dx=(u-x)/d,dy=(v-y)/d;
+                const key=JSON.stringify([e.id,e.source,e.target,i]), hot=active.has(e.id)||edge===key;
+                const label=e.source+' → '+e.label+' → '+e.target;
+                const lit=hot||(!edge&&adjacent.includes(e));
+                const bend=(i%3-1)*12;
+                return <path key={key} className={hot?'flow':''}
+                  d={d===1?'M'+x+' '+(y-18)+'c45 -60 70 25 21 18':'M'+(x+dx*20)+' '+(y+dy*20)+' Q'+((x+u)/2-dy*bend)+' '+((y+v)/2+dx*bend)+' '+(u-dx*25)+' '+(v-dy*25)}
+                  stroke={hot?'var(--ai)':lit?'var(--asset)':'var(--secondary)'} opacity={lit?1:.42} strokeWidth={lit?2.5:1.4}
+                  fill="none" markerEnd="url(#arrow)" onPointerEnter={()=>describe(label)} onPointerLeave={()=>describe('')}
+                  onClick={()=>{highlight(key);pick(e.source);inspect(true)}}><title>{label}</title></path>
               })}
               {shown.map((n) => {
                 const [x, y] = pos.get(n.id)!,
@@ -464,7 +423,7 @@ export default function GraphVisualizer() {
                     aria-label={'Inspect ' + n.label}
                     tabIndex={0}
                     transform={'translate(' + x + ' ' + y + ')'}
-                    opacity={lit ? 1 : 0.85}
+                    opacity={lit ? 1 : 0.73}
                     aria-pressed={sid === n.id}
                     onFocus={(e) => {
                       if (e.currentTarget.matches(':focus-visible')) {
@@ -473,70 +432,34 @@ export default function GraphVisualizer() {
                       }
                     }}
                     onClick={() => {
-                      pick(n.id);
+                      selectNode(n.id);
                       aim(n.id);
                       move([0, 0]);
                     }}
                     onKeyDown={(e) => {
                       if (['Enter', ' '].includes(e.key)) {
                         e.preventDefault();
-                        pick(n.id);
+                        selectNode(n.id);
                       }
                     }}
                   >
                     <title>{n.label}</title>
-                    <rect
-                      x="-88"
-                      y="-31"
-                      width="176"
-                      height="62"
-                      rx="7"
-                      fill={
-                        current === n.id
-                          ? 'var(--elevated)'
-                          : sid === n.id
-                            ? 'var(--elevated)'
-                            : 'var(--surface)'
-                      }
-                      stroke={color}
-                      strokeWidth={sid === n.id ? 3 : 1}
-                    />
-                    <Icon x="-77" y="-20" size={17} color={color} />
-                    <text x="-52" y="-7" fill={color} fontSize="13">
-                      {n.type}
-                    </text>
-                    <foreignObject
-                      x="-76"
-                      y="-5"
-                      width="152"
-                      height="35"
-                      pointerEvents="none"
-                    >
-                      <div
-                        className="nodeLabel"
-                        style={{
-                          fontSize: k > 1.3 ? 12 : 14,
-                          whiteSpace:
-                            n.type === 'Document' && k <= 1.3
-                              ? 'nowrap'
-                              : undefined,
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {k < 0.75 && n.label.length > 16
-                          ? n.label.slice(0, 15) + '…'
-                          : n.label}
-                        {k > 1.3 && (
-                          <small> · {degrees.get(n.id) ?? 0} links</small>
-                        )}
-                      </div>
-                    </foreignObject>
+                    <circle r={sid===n.id?23:19} fill="var(--elevated)" stroke={color} strokeWidth={sid===n.id?3:1.4}/>
+                    <Icon x="-10" y="-10" size={20} color={color}/>
+                    {k>=.62&&<foreignObject x="-82" y="26" width="164" height="65" pointerEvents="none">
+                      <div className="atlasLabel" style={{fontSize:n.label.length>52?10:13}}>{n.label}
+                      {k>1.18&&<small>{n.type} · {degrees.get(n.id)??0} links</small>}</div>
+                    </foreignObject>}
                   </g>
                 );
               })}
             </svg>
-            <div className="edgeHint">
-              {hint ||
+            <svg className="mini" aria-label="Network overview" viewBox={[0,0,width,height].join(' ')}>
+              {shown.map(n=><circle key={n.id} cx={pos.get(n.id)![0]} cy={pos.get(n.id)![1]} r="15" fill={style(n.type)[0]}/>)}
+              <rect x={box[0]} y={box[1]} width={w} height={h} stroke="var(--text)" strokeWidth="9" fill="none"/>
+            </svg>
+            <div className="edgeHint" aria-live="polite">
+              {hint || (edge && drawn.map((e,i)=>JSON.stringify([e.id,e.source,e.target,i])===edge?e.source+' → '+e.label+' → '+e.target:'').find(Boolean)) ||
                 (step && path[step - 1]
                   ? path[step - 1].source +
                     ' → ' +
@@ -547,9 +470,9 @@ export default function GraphVisualizer() {
             </div>
             <div className="tools">
               {types.map((t) => (
-                <small key={t} style={{ color: style(t)[0] }}>
+                <button key={t} aria-pressed={!hidden.includes(t)} title={'Toggle '+t+' cluster'} onClick={()=>hide(hidden.includes(t)?hidden.filter(x=>x!==t):[...hidden,t])} style={{ color: style(t)[0] }}>
                   ● {t}
-                </small>
+                </button>
               ))}
             </div>
           </div>
@@ -559,7 +482,7 @@ export default function GraphVisualizer() {
             Confirm each link against the original record.
           </details>
         </div>
-        <aside className="stack">
+        {inspector&&<aside className="stack">
           {trace && (
             <Panel title="Investigation path">
               {routes.length > 1 && (
@@ -639,9 +562,12 @@ export default function GraphVisualizer() {
                   </small>
                 )}
               </div>
-              <span className="eyebrow">{selected.type}</span>
+              <span className="eyebrow"><Origin kind="sample" /> Possible · {selected.type}</span>
               <h3>{selected.label}</h3>
-              {sid !== selected.label && <p>{sid}</p>}
+              <code>{sid}</code>
+              <p>{cause?'Reported cause · confirmation unavailable.':'Graph service · possible sample data.'}</p>
+              <a className="row" href={link('chat',asset?'Investigate '+sid:'Review '+selected.type+' '+selected.label+' ('+sid+')')}>Ask Assistant ↗</a>
+
               {selected.type === 'Asset' && !trace && (
                 <button className="primary" onClick={() => start(sid)}>
                   Trace relationships
@@ -658,10 +584,10 @@ export default function GraphVisualizer() {
                 </a>
               )}
               <p>{adjacent.length} matching relationships</p>
-              {adjacent.map((e) => {
+              {adjacent.map((e,index) => {
                 const n = e.source === sid ? e.target : e.source;
                 return (
-                  <button className="row" key={e.id} onClick={() => focus(n)}>
+                  <button className="row" key={e.id+index} onClick={() => focus(n)}>
                     <span>
                       <small>
                         {e.source === sid ? '→' : '←'} {e.label}
@@ -673,7 +599,7 @@ export default function GraphVisualizer() {
               })}
             </Panel>
           )}
-        </aside>
+        </aside>}
       </div>
     </div>
   );

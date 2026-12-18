@@ -7,3 +7,6 @@ Lint, TypeScript, production build and responsive shell Playwright check passed.
 ### Stage 2 · Unify navigation and extend keyboard search
 Added incident and graph record search, arrow navigation, breadcrumbs and section cues.
 Lint, TypeScript, production build and responsive shell Playwright check passed.
+### Stage 3 · Rebuild graph canvas and investigation tools
+Pass A added semantic nodes, layer ordering and minimap. Pass B added focus, causal and sortable list modes.
+Lint, TypeScript, build and cross-module graph identity test passed.

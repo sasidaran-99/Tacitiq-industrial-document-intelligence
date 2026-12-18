@@ -1,0 +1,32 @@
+.atlas .gridfield{position:relative;background:radial-gradient(circle,#243d54 1px,transparent 1px) 0 0/22px 22px,var(--bg)!important}
+.atlas .mini{position:absolute;right:10px;bottom:85px;width:100px;height:66px;background:var(--surface);border:1px solid var(--line);border-radius:6px;pointer-events:none}
+.atlas .gridfield>.tools{padding:5px 9px;gap:4px}
+.atlas .gridfield>.tools button{min-height:30px;font-size:12px;padding:4px 7px}
+.atlas .gridfield>.tools:last-child button{background:none;border:0}
+.atlas .gridfield>.tools:last-child button[aria-pressed=false]{text-decoration:line-through;opacity:.65}
+.atlasLabel{text-align:center;line-height:1.18;font-weight:570;overflow-wrap:anywhere;color:var(--text);text-shadow:0 1px 4px var(--bg);background:var(--bg);width:fit-content;max-width:100%;margin:auto}
+.atlasLabel small{display:block}
+.atlas .network g:is(:hover,:focus-visible){opacity:1}
+.atlas .network g:is(:hover,:focus-visible) circle{stroke:var(--text);stroke-width:4}
+.atlas .network>path:hover{stroke:var(--ai);opacity:1;cursor:pointer;stroke-width:4}
+.atlas .network g{transition:opacity var(--speed)}
+.atlas .stack>.tools select{max-width:180px}
+.atlas .network{background:none}
+.atlas .edgeHint{min-height:30px}
+.atlas .gridfield .edgeHint{color:var(--text)}
+.atlas .stack>.tools{align-items:center;gap:6px}
+.atlas .stack>.tools button,.atlas .stack>.tools select{padding:6px 9px;min-height:34px}
+@media(min-width:961px){.atlas.instrument .gridfield{min-height:300px}.atlas .split{gap:10px}.atlas .stack>.tools select{max-width:155px}}
+@media(max-width:740px){.atlas .mini{display:none}.atlas .line{flex-wrap:wrap}.atlas .stack>.tools select{max-width:100%}}
+
+.atlas .split.wideAtlas{grid-template-columns:minmax(0,1fr)}
+.atlas .modes{gap:3px}
+.atlas .modes button[aria-pressed=true]{background:var(--graph);color:var(--bg)}
+.atlas>.line{flex-wrap:wrap;gap:8px}
+.atlas .entitySearch{flex:1;min-width:min(200px,100%)}
+.atlas .edgeTable{overflow:auto;background:var(--surface);padding:12px}
+.edgeTable table{width:100%;table-layout:fixed;text-align:left;overflow-wrap:anywhere}
+.edgeTable :is(td,th){border-bottom:1px solid var(--line);padding:8px}
+.edgeTable button{overflow-wrap:anywhere;max-width:100%;white-space:normal}
+.atlas aside{overflow-wrap:anywhere}
+@media(max-width:640px){.edgeTable :is(td,th){padding:2px;font-size:11px}.edgeTable button{font-size:11px!important;padding:4px!important}.atlas .modes button{padding:6px;font-size:12px}}
