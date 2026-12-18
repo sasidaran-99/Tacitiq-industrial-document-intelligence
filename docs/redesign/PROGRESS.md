@@ -10,3 +10,6 @@ Lint, TypeScript, production build and responsive shell Playwright check passed.
 ### Stage 3 · Rebuild graph canvas and investigation tools
 Pass A added semantic nodes, layer ordering and minimap. Pass B added focus, causal and sortable list modes.
 Lint, TypeScript, build and cross-module graph identity test passed.
+### Stage 4 · Connect fleet priorities and asset evidence
+Implemented contextual rankings, priority records, incident links and telemetry attribution.
+Lint, TypeScript, production build and cross-module asset identity test passed.

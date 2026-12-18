@@ -487,6 +487,7 @@ test('non-default record identity survives module links, mobile reader and broke
       .locator('#workspace a[href="' + href + '"]')
       .first()
       .click();
+  await p.getByRole('button',{name:/TEST-42 Centrifugal/}).click();
   await click('#dashboard/asset-2');
   await expect(p.locator('.big')).toContainText(asset.tagNumber);
   await click('#twin/TEST-42');

@@ -1,3 +1,4 @@
+import {Origin} from '../ui/precision';
 import { useState } from 'react';
 import {
   Boxes,
@@ -34,16 +35,18 @@ export default function Overview() {
     s = useData<{ averageHealthScore: string; activeIncidentsCount: number }>(
       'dashboard/summary',
     );
+  const [chosen,choose]=useState('');
   const [view, set] = useState('All activity'),
     [incident, inspect] = useState<Incident>(),
     [query, search] = useState('');
   const fleet = (a.data ?? [])
       .slice()
       .sort((x, y) => x.healthScore - y.healthScore),
+    selected=fleet.find(x=>x.id===chosen)??fleet[0],
     pump = fleet.find((x) => /centrifugal pump/i.test(x.assetType)),
     mean = Number(s.data?.averageHealthScore),
     indexed = d.data?.filter((x) => x.embeddingStatus === 'DONE').length;
-  const graph = useData<{ elements: { data: { id: string; type: string } }[] }>(
+  const graph = useData<{ elements: { data: { id: string; type: string; source?:string; target?:string; label?:string } }[] }>(
     'graph/nodes',
   );
   const items = [
@@ -86,16 +89,16 @@ export default function Overview() {
     },
     {
       label: 'Mean health',
-      value: pct(mean),
+      value: fleet.length?pct(mean):'—',
       icon: Activity,
       note: 'Across registered assets',
       href: '#dashboard',
     },
     {
       label: 'Active incidents',
-      value: s.data?.activeIncidentsCount,
+      value: i.data?.filter(x=>!x.closedAt).length,
       icon: TriangleAlert,
-      note: 'Dashboard summary',
+      note: 'No closure recorded',
       href: '',
     },
     {
@@ -107,7 +110,10 @@ export default function Overview() {
         : 'Document library',
       href: '#documents',
     },
+    {label:'Alerts',value:'—',icon:CircleAlert,note:'No alert count · Events',href:'#events'},
   ];
+  const open=i.data?.filter(x=>!x.closedAt).sort((a,b)=>Number(b.severity==='CRITICAL')-Number(a.severity==='CRITICAL'));
+  const connected=graph.data?.elements.filter(({data:e})=>selected&&(e.source===selected.tagNumber||e.target===selected.tagNumber));
   return (
     <div className="work command">
       <section className="strip" aria-label="Operational summary">
@@ -167,17 +173,17 @@ export default function Overview() {
                 .includes(query.toLowerCase()),
             )
             .map((x) => (
-              <a
+              <button aria-pressed={x===selected}
                 className="fleetLine"
                 key={x.id}
-                href={link('dashboard', x.id)}
+                onClick={()=>choose(x.id)}
                 title={x.plantArea + ' · Inspect ' + x.tagNumber}
               >
                 <span className="tools">
                   <EquipmentIcon type={x.assetType} />
                   <span className="grow">
                     <b className="mono">{x.tagNumber}</b>
-                    <small>{x.assetType}</small>
+                    <small>{x.assetType}{i.data&&' · '+i.data.filter(r=>r.assetId===x.id&&!r.closedAt).length+' open'}</small>
                   </span>
                 </span>
                 <b>{x.criticality}</b>
@@ -190,12 +196,23 @@ export default function Overview() {
                   )}
                 </span>
                 <code>{pct(x.healthScore)}</code>
-              </a>
+              </button>
             ))}
-          <a className="more" href="#dashboard">
+          <a className="more" href={link('dashboard',selected?.id)}>
             Explore telemetry <ArrowRight size={15} />
           </a>
         </section>
+        <section className="contextRack">
+          {selected&&<div className="selectionRack">
+            <Origin kind="registered"/> <b className="mono">{selected.tagNumber}</b>
+            <h2>{selected.assetType}</h2><p>{selected.plantArea} · {selected.oemModel}</p>
+            <div className="tools">
+              <a href={link('dashboard',selected.id)}>Asset dashboard ↗</a>
+              <a href={link('chat','Investigate '+selected.tagNumber)}>Ask assistant ↗</a>
+            </div>
+            {!!connected?.length&&<details><summary>{connected.length} graph links · possible samples</summary>
+              {connected.map(({data:e},j)=><a className="row" key={j} href={link('graph',selected.tagNumber)}>{e.source} → {e.label} → {e.target}</a>)}</details>}
+          </div>}
         <section className="engineering">
           <div className="line">
             <span className="tools">
@@ -234,6 +251,12 @@ export default function Overview() {
               )}
           </div>
         </section>
+        </section>
+        <section className="priorities"><h2>Priority incidents</h2>
+        <State {...i}/>{!!i.data?.length&&!open?.length&&<p>No open incidents.</p>}
+        {open?.slice(0,4).map(x=><button className="row" key={x.id} onClick={()=>inspect(x)}><b>{x.severity}</b> {x.incidentType} · {fleet.find(a=>a.id===x.assetId)?.tagNumber??x.assetId}</button>)}</section>
+        <section><h2>Recently processed</h2>
+        <State {...d}/>{d.data?.filter(x=>x.processedAt).sort((a,b)=>b.processedAt.localeCompare(a.processedAt)).slice(0,3).map(x=><a key={x.id} href={link('documents',x.id)} className="row"><FileText size={15}/><Filename name={x.title}/></a>)}</section>
         <section id="activity" tabIndex={-1}>
           <div className="line">
             <h2 className="subhead">Operational activity</h2>

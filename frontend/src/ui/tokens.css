@@ -43,3 +43,29 @@
 .iq .finder button{height:auto;text-align:left;min-width:0}
 .iq .finder small{margin-block:10px}
 @media(max-width:720px){.iq .iq-path{display:none}.iq .iq-heading h1:before{display:none}.iq .iq-heading{gap:6px}.iq .iq-heading h1{font-size:18px}}
+
+.command .strip{background:linear-gradient(105deg,var(--elevated),var(--surface));border:none}
+@media(min-width:1050px){.work.command .strip{grid-template-columns:repeat(5,minmax(0,1fr))}.command .strip button{padding-inline:14px}}
+.command .strip button:nth-child(3) strong,.priorities b{color:var(--incident)}
+.command .strip button:last-child strong{color:var(--secondary)}
+.command .strip strong{font-family:var(--mono);font-size:26px}
+.commandGrid .contextRack{display:grid;gap:12px}
+.commandGrid .selectionRack{background:linear-gradient(125deg,var(--surface),var(--bg));padding:16px;border-left:3px solid var(--interactive);overflow-wrap:anywhere}
+.selectionRack h2,.selectionRack details{margin-top:10px}
+.selectionRack .tools{gap:16px}
+.commandGrid .engineering .machine img{max-height:140px;object-fit:contain}
+.commandGrid .fleet button.fleetLine{width:100%;background:none;text-align:left;border:none;padding:11px 6px}
+.commandGrid .fleet button.fleetLine[aria-pressed=true]{background:var(--surface);box-shadow:inset 3px 0 var(--interactive)}
+.fleetLine .plot{height:7px;border-radius:6px;background:var(--elevated)}
+.fleetLine .plot b{height:7px;top:0;background:linear-gradient(90deg,var(--interactive),var(--ai));border-radius:5px}
+.fleetLine .plot b:after,.fleetLine .plot:before{display:none}
+.commandGrid>section:not(.contextRack){border-top:1px solid var(--line);padding-top:16px}
+.iq .assets .register{background:var(--rail);border:0}
+.iq .assets .assetHead{padding:16px;background:linear-gradient(110deg,var(--elevated),var(--bg));border-left:3px solid var(--asset)}
+.assets .series button[aria-pressed=true]{background:var(--elevated);box-shadow:inset 0 2px var(--asset)}
+.assets .series strong,.assets .register b{font-family:var(--mono)}
+.assets .chartBox{min-width:0;padding-bottom:21px}
+.assets .chartBox>small{display:block}
+.assets .analysis :is(.plate,.chartBox,.series,.series button,.line,.tools){min-width:0;max-width:100%}
+.assets .analysis .line{flex-wrap:wrap}
+@media(max-width:650px){.assets .series{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important}.assets .series button{width:100%;padding:6px}.assets .series svg{max-width:100%}.assets .assetReadings strong{font-size:15px}.command .fleet .line{flex-wrap:wrap}.command .fleet input{max-width:100%}.work.command .fleetLine{gap:6px;grid-template-columns:minmax(0,1fr) 20% 46px}.command .fleetLine .tools{flex-wrap:nowrap;min-width:0}}

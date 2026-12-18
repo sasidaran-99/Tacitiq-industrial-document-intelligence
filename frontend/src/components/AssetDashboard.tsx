@@ -1,3 +1,4 @@
+import {Origin} from '../ui/precision';
 import { Switcher, EquipmentIcon, Filename } from '../ui/precision';
 import { useEffect, useState } from 'react';
 import { CalendarDays, PanelLeft } from 'lucide-react';
@@ -100,7 +101,8 @@ function Detail({ a }: { a: Asset }) {
       'maintenance/asset/' + a.id,
     ),
     graph = useData<{ elements: { data: { id: string } }[] }>('graph/nodes');
-  const [tab, change] = useState('Telemetry');
+  const incident=new URLSearchParams(location.hash.split('?')[1]).get('incident');
+  const [tab, change] = useState(incident?'Records':'Telemetry');
   const [key, show] = useState<Key>('vibration'),
     [range, period] = useState('3 hours');
   const points = Array.isArray(t.data)
@@ -115,7 +117,7 @@ function Detail({ a }: { a: Asset }) {
     <div className="stack reveal analysis pane">
       <section className="assetHead">
         <span className="eyebrow">
-          {a.plantArea} / Class {a.criticality}
+          <Origin kind="registered"/> {a.plantArea} / Class {a.criticality}
         </span>
         <h2 className="big">
           {a.tagNumber} · {a.assetType}
@@ -175,7 +177,7 @@ function Detail({ a }: { a: Asset }) {
           action={<button onClick={t.refresh}>Refresh sample</button>}
         >
           <small className="warn">
-            Server simulation · No live sensors or verified thresholds
+            <Origin kind="sample"/> Server simulation · No live sensors or verified thresholds
           </small>
           <State {...t} />
           <div className="series">
@@ -208,6 +210,7 @@ function Detail({ a }: { a: Asset }) {
           </div>
           {!!points.length && (
             <div className="chartBox">
+              <small>{series[key]} / Sample time</small>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   key={key + range}
@@ -235,6 +238,7 @@ function Detail({ a }: { a: Asset }) {
                     fontSize={11}
                   />
                   <Tooltip
+                    formatter={(v:number)=>v.toFixed(2)}
                     labelFormatter={(s) => date(String(s))}
                     contentStyle={{
                       background: 'var(--surface)',
@@ -282,7 +286,7 @@ function Detail({ a }: { a: Asset }) {
         <Panel title="Forecast drivers">
           <State {...f} />
           <p>
-            Rule-based estimates using generated inputs. Driver weights are
+            <Origin kind="estimate"/> Rule-based estimates using generated inputs. No uncertainty interval supplied. Driver weights are
             backend heuristics.
           </p>
           {risk && (
@@ -338,14 +342,17 @@ function Detail({ a }: { a: Asset }) {
                 <Filename name={d.title} /> ↗
               </a>
             ))}
+          <h3>Incidents</h3>
+          {incident&&inc.data&&!inc.data.some(i=>i.id===incident&&i.assetId===a.id)&&<p>Incident unavailable for this asset.</p>}
           {inc.data
             ?.filter((i) => i.assetId === a.id)
             .map((i) => (
-              <details key={i.id}>
+              <details key={i.id} open={incident===i.id}>
                 <summary>
                   {i.incidentType} · {i.severity}
                 </summary>
-                {i.rootCause}
+                <p>{i.rootCause||'Cause unreported'}</p>
+                {graph.data?.elements.some(n=>n.data.id===i.id)?<a href={link('graph',i.id)}>Investigate incident ↗</a>:<><small>Incident ID not matched in graph. </small><a href={link('graph',a.tagNumber)}>Explore equipment ↗</a></>}
               </details>
             ))}
           <h3>Maintenance</h3>
