@@ -8,7 +8,7 @@ import {
   Clock3,
 } from 'lucide-react';
 import { type Doc, type Asset, date, link } from '../api/data';
-import { Badge, Filename, Switcher, EquipmentIcon } from '../ui/precision';
+import { Origin, Badge, Filename, Switcher, EquipmentIcon } from '../ui/precision';
 type Entity = {
   id: string;
   type?: string;
@@ -50,7 +50,7 @@ function Fields({ rows }: { rows: [string, unknown][] }) {
             ) : typeof v === 'object' ? (
               <pre>{JSON.stringify(v, null, 2)}</pre>
             ) : /confidence/i.test(k) && typeof v === 'number' ? (
-              v + '%'
+              String(v)
             ) : (
               String(v)
             )}
@@ -152,14 +152,14 @@ export default function DocumentReader({
               for the returned records.
             </p>
           )}
-          {edges.map((e) => {
+          {edges.map((e,index) => {
             const n = entities.find(
               (n) => n.id === (e.target === node.id ? e.source : e.target),
             );
             return (
               n &&
               !absent(n.label) && (
-                <a key={e.id} className="row" href={link('graph', n.id)}>
+                <a key={e.id+index} className="row" href={link('graph', n.id)}>
                   <span>
                     {n.label || n.id}
                     <small>
@@ -188,6 +188,10 @@ export default function DocumentReader({
         <Clock3 size={17} />
         Reported state <Badge value={d.embeddingStatus} />
       </div>
+      <div>Extraction · {present.length?'Fields returned':'No fields reported'}</div>
+      <div>Entity identification · {linked.length?linked.length+' related assets':'Not reported separately'}</div>
+      <div>Graph linking · {edges.length?edges.length+' matching links, possibly sample':'No matching links reported'}</div>
+      <div>Index · {d.embeddingStatus==='DONE'?'Available':'Availability unconfirmed'}</div>
       {d.processedAt && (
         <div>
           <CheckCircle2 size={17} />
@@ -266,7 +270,7 @@ export default function DocumentReader({
                   ['graphReferences', edges.length],
                 ]}
               />
-              <h3>Record highlights</h3>
+              <h3>Record highlights</h3><Origin kind="heuristic"/>
               {present.length ? (
                 <Fields
                   rows={present

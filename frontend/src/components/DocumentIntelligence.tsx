@@ -1,3 +1,5 @@
+import {getApiUrl} from '../api/config';
+import {FileImage,FileSpreadsheet} from 'lucide-react';
 import { useEffect } from 'react';
 import DocumentReader from './DocumentReader';
 import { Badge, Filename } from '../ui/precision';
@@ -22,6 +24,7 @@ export default function DocumentIntelligence() {
         };
       }[];
     }>('graph/nodes');
+  const [grid,layout]=useState(false), [progress,report]=useState<number>();
   const [id, pick] = useState(target()),
     [q, search] = useState(''),
     [cat, category] = useState('All categories'),
@@ -97,9 +100,23 @@ export default function DocumentIntelligence() {
     data.append('file', file);
     data.append('docType', kind);
     try {
-      const result = await api<Doc>('documents/upload', {
-        method: 'POST',
-        body: data,
+      report(undefined);
+      const result=await new Promise<Doc>((resolve,reject)=>{
+        const xhr=new XMLHttpRequest();
+        xhr.open('POST',getApiUrl('/api/documents/upload'));
+        xhr.setRequestHeader('Authorization','Bearer '+localStorage.tacitiq_token);
+        xhr.responseType='json';
+        xhr.timeout=120000;
+        xhr.upload.onprogress=e=>{if(e.lengthComputable)report(Math.round(100*e.loaded/e.total))};
+        xhr.onload=()=>{
+          if(xhr.status===401){
+            // Re-enter the application's normal token refresh pathway on rejected auth only.
+            api<Doc>('documents/upload',{method:'POST',body:data}).then(resolve,reject);
+          }else if(xhr.status>=200&&xhr.status<300&&xhr.response?.id)resolve(xhr.response);
+          else reject();
+        };
+        xhr.onerror=xhr.ontimeout=xhr.onabort=()=>reject();
+        xhr.send(data);
       });
       pick(result.id);
       search('');
@@ -153,7 +170,7 @@ export default function DocumentIntelligence() {
             />
           </div>
           <div className="line">
-            <small>{list.length} matching</small>
+            <button aria-pressed={grid} onClick={()=>{layout(!grid);showLibrary(true)}}>{grid?'List':'Grid'}</button><small>{list.length} matching</small>
             <Select
               label="Sort documents"
               options={['Newest', 'Title']}
@@ -162,7 +179,7 @@ export default function DocumentIntelligence() {
             />
           </div>
           <details
-            className="libraryList scrollArea"
+            className={'libraryList scrollArea '+(grid?'fileGrid':'')}
             open={library}
             onToggle={(e) => showLibrary(e.currentTarget.open)}
           >
@@ -184,7 +201,7 @@ export default function DocumentIntelligence() {
                     showLibrary(false);
                 }}
               >
-                <FileText size={17} />
+                {{image:<FileImage size={17}/>,sheet:<FileSpreadsheet size={17}/>,text:<FileText size={17}/> }[/[.](jpg|png|tiff?|jpeg)$/i.test(x.title)?'image':/[.]xlsx?$/i.test(x.title)?'sheet':'text']}
                 <span>
                   <Filename name={x.title} />
                   <small>
@@ -254,6 +271,7 @@ export default function DocumentIntelligence() {
                 onChange={type}
               />
             </label>
+            {busy&&<label>Transfer {progress==null?'in progress':progress+'%'} <progress value={progress} max={100}/>{progress===100&&' Waiting for server confirmation'}</label>}
             {error && <p role="alert">{error}</p>}
             <button
               className="primary"

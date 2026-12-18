@@ -13,3 +13,6 @@ Lint, TypeScript, build and cross-module graph identity test passed.
 ### Stage 4 · Connect fleet priorities and asset evidence
 Implemented contextual rankings, priority records, incident links and telemetry attribution.
 Lint, TypeScript, production build and cross-module asset identity test passed.
+### Stage 5 · Build an investigation workspace and evidence library
+Grouped questions, adjustable context, grid view, measured upload progress and status reporting.
+Lint, TypeScript, production build and assistant, upload, retry and scheduling checks passed.

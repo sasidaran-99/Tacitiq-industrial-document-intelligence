@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { Session } from '../ui/session';
 import {
   Switcher,
+  Origin,
   EquipmentIcon,
   DocumentRow,
   Filename,
@@ -32,6 +33,7 @@ export default function ChatInterface() {
     equipment: selected,
     select,
   } = useContext(Session)!;
+  const [width,resizePanel]=useState(32);
   const [tab, change] = useState(
       target().includes('findings in') ? 'Documents' : 'Equipment',
     ),
@@ -84,7 +86,7 @@ export default function ChatInterface() {
     box.current?.focus();
   }
   return (
-    <div className="work dock investigation">
+    <div className="work dock investigation" style={{['--context' as string]:width+'%'}}>
       <div className={'panes chatPanes ' + (context ? '' : 'soloChat')}>
         <div className="thread">
           <header className="line">
@@ -135,7 +137,7 @@ export default function ChatInterface() {
                     </button>
                   ))}
                 </div>
-                <h3>Suggested questions</h3>
+                <h3>Start an investigation</h3><div className="questionGrid">
                 {[
                   [
                     Activity,
@@ -147,21 +149,22 @@ export default function ChatInterface() {
                     Network,
                     'Summarize open incidents and their contributing factors',
                   ],
+                  [ScanLine,'Which maintenance records are available'+(tag?' for '+tag:'')+'?'],
                   [
                     FileText,
                     'Which safety procedures are referenced in the indexed documents?',
                   ],
                 ].map(
-                  ([Icon, q]) =>
+                  ([Icon, q],index) =>
                     typeof Icon !== 'string' &&
                     typeof q === 'string' && (
                       <button key={q} className="row" onClick={() => draft(q)}>
-                        <Icon size={20} />
+                        <b><Icon size={18} /> {['Asset health','Incidents','Maintenance','Safety'][index]}</b>
                         <span style={{ flex: 1 }}>{q}</span>↗
                       </button>
                     ),
                 )}
-              </section>
+              </div></section>
             )}
             {messages.map((m, i) => {
               const answer = m.answer ?? '',
@@ -205,6 +208,7 @@ export default function ChatInterface() {
                         </button>
                       }
                     >
+                      {/^### Dynamic offline fallback response generated\./.test(answer)?<Origin kind="offline"/>:<small>Generation method unreported · AI or offline rules. Verify the response against source records.</small>}
                       <div className="prosebox">
                         <Markdown
                           remarkPlugins={[gfm]}
@@ -308,6 +312,7 @@ export default function ChatInterface() {
         </div>
         {context && (
           <aside className="chatContext pane reveal">
+            <label className="panelWidth">Context width <input type="range" min="27" max="46" value={width} onChange={e=>resizePanel(+e.target.value)}/></label>
             <Switcher
               label="Investigation context"
               items={['Equipment', 'Documents', 'Evidence']}
