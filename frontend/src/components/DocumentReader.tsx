@@ -8,7 +8,13 @@ import {
   Clock3,
 } from 'lucide-react';
 import { type Doc, type Asset, date, link } from '../api/data';
-import { Origin, Badge, Filename, Switcher, EquipmentIcon } from '../ui/precision';
+import {
+  Origin,
+  Badge,
+  Filename,
+  Switcher,
+  EquipmentIcon,
+} from '../ui/precision';
 type Entity = {
   id: string;
   type?: string;
@@ -152,14 +158,18 @@ export default function DocumentReader({
               for the returned records.
             </p>
           )}
-          {edges.map((e,index) => {
+          {edges.map((e, index) => {
             const n = entities.find(
               (n) => n.id === (e.target === node.id ? e.source : e.target),
             );
             return (
               n &&
               !absent(n.label) && (
-                <a key={e.id+index} className="row" href={link('graph', n.id)}>
+                <a
+                  key={e.id + index}
+                  className="row"
+                  href={link('graph', n.id)}
+                >
                   <span>
                     {n.label || n.id}
                     <small>
@@ -188,10 +198,27 @@ export default function DocumentReader({
         <Clock3 size={17} />
         Reported state <Badge value={d.embeddingStatus} />
       </div>
-      <div>Extraction · {present.length?'Fields returned':'No fields reported'}</div>
-      <div>Entity identification · {linked.length?linked.length+' related assets':'Not reported separately'}</div>
-      <div>Graph linking · {edges.length?edges.length+' matching links, possibly sample':'No matching links reported'}</div>
-      <div>Index · {d.embeddingStatus==='DONE'?'Available':'Availability unconfirmed'}</div>
+      <div>
+        Extraction · {present.length ? 'Fields returned' : 'No fields reported'}
+      </div>
+      <div>
+        Entity identification ·{' '}
+        {linked.length
+          ? linked.length + ' related assets'
+          : 'Not reported separately'}
+      </div>
+      <div>
+        Graph linking ·{' '}
+        {edges.length
+          ? edges.length + ' matching links, possibly sample'
+          : 'No matching links reported'}
+      </div>
+      <div>
+        Index ·{' '}
+        {d.embeddingStatus === 'DONE'
+          ? 'Available'
+          : 'Availability unconfirmed'}
+      </div>
       {d.processedAt && (
         <div>
           <CheckCircle2 size={17} />
@@ -258,6 +285,7 @@ export default function DocumentReader({
           {tab === 'Overview' && (
             <>
               <h3>Extraction summary</h3>
+              <Origin kind="heuristic" />
               <p>
                 Original file preview is unavailable. These fields come from the
                 extraction service and can include heuristic defaults or mock
@@ -270,7 +298,7 @@ export default function DocumentReader({
                   ['graphReferences', edges.length],
                 ]}
               />
-              <h3>Record highlights</h3><Origin kind="heuristic"/>
+              <h3>Record highlights</h3>
               {present.length ? (
                 <Fields
                   rows={present
@@ -300,7 +328,7 @@ export default function DocumentReader({
                       {n} · {rows.length}
                     </summary>
                     {n === 'Heuristic confidence' && (
-                      <p>These percentages may include backend defaults.</p>
+                      <p>These values may include backend defaults.</p>
                     )}
                     <Fields rows={rows} />
                   </details>

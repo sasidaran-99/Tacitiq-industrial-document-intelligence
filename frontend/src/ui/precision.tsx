@@ -112,5 +112,9 @@ const origins = {
   estimate: 'Predictive estimate',
 };
 export function Origin({ kind }: { kind: keyof typeof origins }) {
-  return <span className="origin" data-kind={kind}>{origins[kind]}</span>;
+  return (
+    <span className="origin" data-kind={kind}>
+      {origins[kind]}
+    </span>
+  );
 }

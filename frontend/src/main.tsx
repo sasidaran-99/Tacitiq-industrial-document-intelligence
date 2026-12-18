@@ -1,11 +1,11 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { GoogleOAuthProvider } from '@react-oauth/google'
-import App from './App.tsx'
-import './index.css'
-import './ui/precision.css'
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import App from './App.tsx';
+import './index.css';
+import './ui/precision.css';
 
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "mock_client_id";
+const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'mock_client_id';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -13,7 +13,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <App />
     </GoogleOAuthProvider>
   </React.StrictMode>,
-)
+);
 
-
-import './ui/tokens.css'
+import './ui/tokens.css';

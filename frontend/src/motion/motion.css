@@ -1455,13 +1455,59 @@
   }
 }
 
-.motionSite{--ice:var(--ai);--sky:var(--asset);--quiet:var(--secondary);background:var(--bg);color:var(--text)}
-.motionSite .opening{background:radial-gradient(ellipse at 50% 62%,#1b4361,var(--surface) 37%,var(--bg) 72%)}
-.motionSite .introM h1{letter-spacing:-.065em}
-.motionSite .introM h1 em{color:var(--interactive)}
-.motionSite .mast .ctaM,.motionSite .launchM .ctaM{background:var(--interactive);color:var(--bg)}
-.processGuide{display:grid;gap:18px;max-width:720px;padding:24px;margin-top:24px;background:var(--surface);border-left:3px solid var(--ai);border-radius:var(--radius)}
-.processGuide .switcher{display:flex;flex-wrap:wrap;gap:8px;background:none}
-.processGuide p{font-size:clamp(18px,2vw,25px);color:var(--text);margin:0}
-.processGuide a{color:var(--ai);width:fit-content}
-@media(prefers-reduced-motion:no-preference){.motionSite:not(.still) .processGuide p{animation:riseM var(--enter) both}}
+.motionSite {
+  --ice: var(--ai);
+  --sky: var(--asset);
+  --quiet: var(--secondary);
+  background: var(--bg);
+  color: var(--text);
+}
+.motionSite .opening {
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    #1b4361,
+    var(--surface) 37%,
+    var(--bg) 72%
+  );
+}
+.motionSite .introM h1 {
+  letter-spacing: -0.065em;
+}
+.motionSite .introM h1 em {
+  color: var(--interactive);
+}
+.motionSite .mast .ctaM,
+.motionSite .launchM .ctaM {
+  background: var(--interactive);
+  color: var(--bg);
+}
+.processGuide {
+  display: grid;
+  gap: 18px;
+  max-width: 720px;
+  padding: 24px;
+  margin-top: 24px;
+  background: var(--surface);
+  border-left: 3px solid var(--ai);
+  border-radius: var(--radius);
+}
+.processGuide .switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: none;
+}
+.processGuide p {
+  font-size: clamp(18px, 2vw, 25px);
+  color: var(--text);
+  margin: 0;
+}
+.processGuide a {
+  color: var(--ai);
+  width: fit-content;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motionSite:not(.still) .processGuide p {
+    animation: riseM var(--enter) both;
+  }
+}

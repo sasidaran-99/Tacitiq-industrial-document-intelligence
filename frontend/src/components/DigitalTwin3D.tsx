@@ -1,3 +1,4 @@
+import { trapInstrument } from '../ui/trap';
 import { Origin } from '../ui/precision';
 import { useState } from 'react';
 import {
@@ -16,8 +17,10 @@ import { parts, descriptions, type Part } from './pumpModel';
 import { target, link, useData, pct, type Asset } from '../api/data';
 import { Panel, Select } from '../ui/parts';
 export default function DigitalTwin3D() {
-  const registry=useData<Asset[]>('assets');
-  const asset=registry.data?.find(a=>target()?a.tagNumber===target():/centrifugal pump/i.test(a.assetType));
+  const registry = useData<Asset[]>('assets');
+  const asset = registry.data?.find((a) =>
+    target() ? a.tagNumber === target() : /centrifugal pump/i.test(a.assetType),
+  );
   const [part, select] = useState<Part | null>('Motor'),
     [view, orient] = useState('Iso'),
     [reset, turn] = useState(0),
@@ -42,22 +45,36 @@ export default function DigitalTwin3D() {
     <div
       className={'work instrument twin ' + (full ? 'expanded' : '')}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') expand(false);
+        if (full) trapInstrument(e);
+        if (e.key === 'Escape') {
+          expand(false);
+          e.currentTarget
+            .querySelector<HTMLButtonElement>('[data-expand]')
+            ?.focus();
+        }
       }}
     >
       <div className="line">
-        <span className="eyebrow"><Origin kind="sample" /> Assembly / centrifugal pump</span>
-        {asset?<div className="tools">
-          <a href={link('dashboard',asset.tagNumber)}>Asset · {asset.tagNumber} ↗</a>
-          <a href={link('graph',asset.tagNumber)}>Graph ↗</a>
-        </div>:target()&&registry.data?<small>Equipment unavailable · model only</small>:null}
+        <span className="eyebrow">
+          <Origin kind="sample" /> Assembly / centrifugal pump
+        </span>
+        {asset ? (
+          <div className="tools">
+            <a href={link('dashboard', asset.tagNumber)}>
+              Asset · {asset.tagNumber} ↗
+            </a>
+            <a href={link('graph', asset.tagNumber)}>Graph ↗</a>
+          </div>
+        ) : target() && registry.data ? (
+          <small>Equipment unavailable · model only</small>
+        ) : null}
         <div className="tools">
           {' '}
           <button aria-pressed={low} onClick={() => quality(!low)}>
             <Battery size={16} />
             Low power · {low ? 'On' : 'Off'}
           </button>
-          <button onClick={() => expand(!full)}>
+          <button data-expand onClick={() => expand(!full)}>
             <Maximize size={16} />
             {full ? 'Exit fullscreen' : 'Fullscreen'}
           </button>
@@ -192,7 +209,12 @@ export default function DigitalTwin3D() {
               ))}
             </details>
             <p>{part && descriptions[part]}</p>
-            {asset&&<small className="healthNote">Registry · {asset.tagNumber} · {pct(asset.healthScore)} overall health. Component health unavailable.</small>}
+            {asset && (
+              <small className="healthNote">
+                Registry · {asset.tagNumber} · {pct(asset.healthScore)} overall
+                health. Component health unavailable.
+              </small>
+            )}
             <code>
               {part === 'Bearings'
                 ? temp + ' °C / ' + vibration + ' mm/s'

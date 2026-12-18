@@ -22,3 +22,6 @@ Lint, TypeScript, build, asset/twin navigation, broker and local scheduling chec
 ### Stage 7 · Replace scripted samples with interactive workflow guides
 Preserved the real pump exhibit and auth, added session equipment continuity and reduced-motion-aware transitions.
 Lint, TypeScript, build, phone navigation, fallback and reduced motion passed.
+### Stage 8 · Verify responsive investigation paths and publish local design evidence
+Added accessible SVG signal inspection, shareable filters, keyboard traversal and an offline gallery of 80 verified captures.
+Lint, TypeScript, build and budget passed. Playwright passed 11, skipped one persistent upload, and passed the expanded journey rerun.

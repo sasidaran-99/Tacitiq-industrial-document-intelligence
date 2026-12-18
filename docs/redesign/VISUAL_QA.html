@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TacitIQ | Visual QA</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui;background:#090f1b;color:#e8eff8}
+body{max-width:1800px;margin:auto;padding:3vw}
+small,a{color:#38bdf8}
+h1{font-size:clamp(32px,5vw,74px);line-height:1;margin:16px 0;letter-spacing:-.06em}
+p,figcaption{color:#b6c9df}
+nav,div{display:flex;gap:12px;flex-wrap:wrap}
+nav{position:sticky;top:0;padding:12px 0;background:#090f1b;align-items:center}
+select,button{color:inherit;background:#111c2e;padding:10px 14px;border:1px solid #3e5066;border-radius:7px;font:inherit}
+button{cursor:pointer}button[aria-pressed=true]{color:#090f1b;background:#38bdf8}
+figure{flex:1 1 420px;margin:0;min-width:0}
+img{max-width:100%;border-radius:8px;display:block;margin-top:8px;border:1px solid #293c54}
+</style>
+<small>TACITIQ / FRONTEND REVIEW</small><h1>Industrial intelligence</h1>
+<p>Choose a module and width. Open a frame for its native resolution. Baselines were recorded at 1440 and 390 pixels on revision 7b7e7ea. Other sizes show the current page.</p>
+<nav><select aria-label="Module" id="page"></select><span id="sizes"></span></nav>
+<h2 id="name"></h2>
+<div id="view"></div>
+<p><a href="README.md">Handover</a> · <a href="LIMITATIONS.md">Data boundaries</a> · <a href="GRAPH_ARCHITECTURE.md">Graph guide</a></p>
+<script>
+const pages={graph:'Knowledge Graph',overview:'Command Center',dashboard:'Asset Dashboard',documents:'Document Intelligence',chat:'Operations Assistant',twin:'Digital Twin',events:'Event Console',heatmap:'Workforce Planning',landing:'Landing',login:'Sign in'};
+const page=document.querySelector('select'),view=document.querySelector('#view');
+let width=1440;
+for(const [id,label] of Object.entries(pages))page.add(new Option(label,id));
+function render(){
+ document.querySelector('h2').textContent=pages[page.value];
+ view.replaceChildren();
+ for(const el of document.querySelectorAll('button'))el.setAttribute('aria-pressed',+el.textContent===width);
+ for(const phase of [1440,390].includes(width)?['before','after']:['after']){
+  const name=phase+'/'+page.value+'-'+width+'.png';
+  const f=document.createElement('figure');
+  f.innerHTML='<figcaption>'+phase.toUpperCase()+' / '+width+' px</figcaption><a href="'+name+'"><img alt="'+phase+' '+pages[page.value]+'" src="'+name+'"></a>';
+  view.append(f);
+ }
+}
+for(const w of [1920,1440,1280,1024,768,390]){const b=document.createElement('button');b.textContent=w;b.onclick=()=>{width=w;render()};document.querySelector('#sizes').append(b)}
+page.onchange=render;render();
+</script></html>

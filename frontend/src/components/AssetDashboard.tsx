@@ -1,19 +1,10 @@
-import {useContext} from 'react';
-import {Session} from '../ui/session';
-import {Origin} from '../ui/precision';
+import { useContext } from 'react';
+import { Session } from '../ui/session';
+import { Origin } from '../ui/precision';
 import { Switcher, EquipmentIcon, Filename } from '../ui/precision';
 import { useEffect, useState } from 'react';
 import { CalendarDays, PanelLeft } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Brush,
-} from 'recharts';
+import Signal from './Signal';
 import {
   useData,
   link,
@@ -95,8 +86,8 @@ function Gauge({ value }: { value?: number }) {
   );
 }
 function Detail({ a }: { a: Asset }) {
-  const {select}=useContext(Session)!;
-  useEffect(()=>select(a.tagNumber),[a.tagNumber,select]);
+  const { select } = useContext(Session)!;
+  useEffect(() => select(a.tagNumber), [a.tagNumber, select]);
   const t = useData<Sample[]>('assets/' + a.id + '/telemetry?points=72'),
     f = useData<Forecast>('agents/predict/' + a.id),
     docs = useData<Doc[]>('documents'),
@@ -105,15 +96,22 @@ function Detail({ a }: { a: Asset }) {
       'maintenance/asset/' + a.id,
     ),
     graph = useData<{ elements: { data: { id: string } }[] }>('graph/nodes');
-  const incident=new URLSearchParams(location.hash.split('?')[1]).get('incident');
-  const [tab, change] = useState(incident?'Records':'Telemetry');
+  const incident = new URLSearchParams(location.hash.split('?')[1]).get(
+    'incident',
+  );
+  const [tab, change] = useState(incident ? 'Records' : 'Telemetry');
   const [key, show] = useState<Key>('vibration'),
     [range, period] = useState('3 hours');
   const points = Array.isArray(t.data)
       ? t.data
           .slice()
           .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
-          .slice(-12 * parseInt(range))
+          .filter(
+            (p, _, all) =>
+              Date.parse(p.timestamp) >=
+              Date.parse(all[all.length - 1].timestamp) -
+                3600000 * parseInt(range),
+          )
       : [],
     last = points.at(-1),
     risk = f.data;
@@ -121,7 +119,7 @@ function Detail({ a }: { a: Asset }) {
     <div className="stack reveal analysis pane">
       <section className="assetHead">
         <span className="eyebrow">
-          <Origin kind="registered"/> {a.plantArea} / Class {a.criticality}
+          <Origin kind="registered" /> {a.plantArea} / Class {a.criticality}
         </span>
         <h2 className="big">
           {a.tagNumber} · {a.assetType}
@@ -181,7 +179,8 @@ function Detail({ a }: { a: Asset }) {
           action={<button onClick={t.refresh}>Refresh sample</button>}
         >
           <small className="warn">
-            <Origin kind="sample"/> Server simulation · No live sensors or verified thresholds
+            <Origin kind="sample" /> Server simulation · No live sensors or
+            verified thresholds
           </small>
           <State {...t} />
           <div className="series">
@@ -213,68 +212,20 @@ function Detail({ a }: { a: Asset }) {
             />
           </div>
           {!!points.length && (
-            <div className="chartBox">
-              <small>{series[key]} / Sample time</small>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  key={key + range}
-                  data={points}
-                  margin={{ right: 12, top: 16 }}
-                >
-                  <CartesianGrid stroke="var(--line)" vertical={false} />
-                  <XAxis
-                    dataKey="timestamp"
-                    tickFormatter={(s) =>
-                      new Date(s).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })
-                    }
-                    minTickGap={34}
-                    stroke="var(--secondary)"
-                    fontSize={11}
-                  />
-                  <YAxis
-                    width={54}
-                    domain={['auto', 'auto']}
-                    tickFormatter={(n) => Number(n).toFixed(1)}
-                    stroke="var(--secondary)"
-                    fontSize={11}
-                  />
-                  <Tooltip
-                    formatter={(v:number)=>v.toFixed(2)}
-                    labelFormatter={(s) => date(String(s))}
-                    contentStyle={{
-                      background: 'var(--surface)',
-                      borderColor: 'var(--line)',
-                    }}
-                    cursor={{ stroke: 'var(--text)' }}
-                  />
-                  <Area
-                    dataKey={key}
-                    name={series[key]}
-                    stroke="var(--interactive)"
-                    strokeWidth={2}
-                    fill="var(--interactive)"
-                    fillOpacity={0.22}
-                    animationDuration={280}
-                    isAnimationActive={
-                      !matchMedia('(prefers-reduced-motion: reduce)').matches
-                    }
-                  />
-                  <Brush
-                    height={23}
-                    travellerWidth={10}
-                    fill="var(--elevated)"
-                    stroke="var(--asset)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+            <Signal
+              key={key + range + points.length + last?.timestamp}
+              label={series[key]}
+              points={points
+                .filter(
+                  (p) =>
+                    Number.isFinite(p[key]) &&
+                    Number.isFinite(Date.parse(p.timestamp)),
+                )
+                .map((p) => ({ time: p.timestamp, value: p[key] }))}
+            />
           )}
           <small>
-            Drag the lower handles to zoom. Select a measurement to change
-            units.
+            Use Start and End to zoom. Select a measurement to change units.
           </small>
           <details>
             <summary>Sample table</summary>
@@ -290,8 +241,9 @@ function Detail({ a }: { a: Asset }) {
         <Panel title="Forecast drivers">
           <State {...f} />
           <p>
-            <Origin kind="estimate"/> Rule-based estimates using generated inputs. No uncertainty interval supplied. Driver weights are
-            backend heuristics.
+            <Origin kind="estimate" /> Rule-based estimates using generated
+            inputs. No uncertainty interval supplied. Driver weights are backend
+            heuristics.
           </p>
           {risk && (
             <>
@@ -347,16 +299,29 @@ function Detail({ a }: { a: Asset }) {
               </a>
             ))}
           <h3>Incidents</h3>
-          {incident&&inc.data&&!inc.data.some(i=>i.id===incident&&i.assetId===a.id)&&<p>Incident unavailable for this asset.</p>}
+          {incident &&
+            inc.data &&
+            !inc.data.some((i) => i.id === incident && i.assetId === a.id) && (
+              <p>Incident unavailable for this asset.</p>
+            )}
           {inc.data
             ?.filter((i) => i.assetId === a.id)
             .map((i) => (
-              <details key={i.id} open={incident===i.id}>
+              <details key={i.id} open={incident === i.id}>
                 <summary>
                   {i.incidentType} · {i.severity}
                 </summary>
-                <p>{i.rootCause||'Cause unreported'}</p>
-                {graph.data?.elements.some(n=>n.data.id===i.id)?<a href={link('graph',i.id)}>Investigate incident ↗</a>:<><small>Incident ID not matched in graph. </small><a href={link('graph',a.tagNumber)}>Explore equipment ↗</a></>}
+                <p>{i.rootCause || 'Cause unreported'}</p>
+                {graph.data?.elements.some((n) => n.data.id === i.id) ? (
+                  <a href={link('graph', i.id)}>Investigate incident ↗</a>
+                ) : (
+                  <>
+                    <small>Incident ID not matched in graph. </small>
+                    <a href={link('graph', a.tagNumber)}>
+                      Explore equipment ↗
+                    </a>
+                  </>
+                )}
               </details>
             ))}
           <h3>Maintenance</h3>

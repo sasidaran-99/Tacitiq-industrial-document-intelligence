@@ -189,7 +189,35 @@
   }
 }
 
-.public .login .auth{border-top:3px solid var(--interactive);background:var(--surface);box-shadow:var(--shadow);border-radius:var(--round)}
-.public .auth h1{letter-spacing:-.055em;font-size:clamp(26px,3vw,40px)}
-.public .exhibit{border:none;background:radial-gradient(ellipse,#203f5a,var(--bg) 70%)}
-.public .auth button[type=submit]{background:var(--interactive);color:var(--bg)}
+.public .login .auth {
+  border-top: 3px solid var(--interactive);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: var(--round);
+}
+.public .auth h1 {
+  letter-spacing: -0.055em;
+  font-size: clamp(26px, 3vw, 40px);
+}
+.public .exhibit {
+  border: none;
+  background: radial-gradient(ellipse, #203f5a, var(--bg) 70%);
+}
+.public .auth button[type='submit'] {
+  background: var(--interactive);
+  color: var(--bg);
+}
+
+@media (min-width: 960px) {
+  .public .login {
+    grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+    gap: 6vw;
+  }
+  .public .login .exhibit {
+    order: 2;
+  }
+  .public .login .auth {
+    margin: auto;
+    width: 100%;
+  }
+}

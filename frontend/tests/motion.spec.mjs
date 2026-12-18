@@ -75,11 +75,15 @@ test('public investigation, responsive composition and guided assembly', async (
   await shot(p, 'problem');
   await jump(p, 'document');
   await button(p, 'Connect').click();
-  await expect(p.locator('#document .processGuide p')).toContainText('asset records');
+  await expect(p.locator('#document .processGuide p')).toContainText(
+    'asset records',
+  );
   await shot(p, 'document');
   await jump(p, 'relationships');
   await button(p, 'Root cause').click();
-  await expect(p.locator('#relationships .processGuide p')).toContainText('incident-to-failure');
+  await expect(p.locator('#relationships .processGuide p')).toContainText(
+    'incident-to-failure',
+  );
   await shot(p, 'graph');
   await jump(p, 'digital-twin');
   await p.waitForSelector('.tourStage .axis:not(:empty)', {
@@ -96,11 +100,15 @@ test('public investigation, responsive composition and guided assembly', async (
   await button(p, 'Resume guided scroll').click();
   await jump(p, 'condition');
   await button(p, 'Forecast').click();
-  await expect(p.locator('#condition .processGuide p')).toContainText('rule-based');
+  await expect(p.locator('#condition .processGuide p')).toContainText(
+    'rule-based',
+  );
   await shot(p, 'condition');
   await jump(p, 'assistant');
   await button(p, 'Safety').click();
-  await expect(p.locator('#assistant .processGuide p')).toContainText('safety procedures');
+  await expect(p.locator('#assistant .processGuide p')).toContainText(
+    'safety procedures',
+  );
   await shot(p, 'assistant');
   await jump(p, 'people');
   await p.getByRole('button', { name: /Maintenance specialist/ }).click();

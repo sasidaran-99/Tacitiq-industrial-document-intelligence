@@ -222,7 +222,7 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
       await shot(p, 'fields');
       await p.getByRole('button', { name: 'Overview', exact: true }).click();
     }
-    if (id === 'dashboard') await p.waitForSelector('.recharts-surface');
+    if (id === 'dashboard') await p.waitForSelector('.signal svg');
     if (id === 'twin') await p.waitForSelector('.axis:not(:empty)');
     if (id === 'events')
       await expect(p.getByText('● Connected')).toBeVisible({ timeout: 15000 });
@@ -487,7 +487,7 @@ test('non-default record identity survives module links, mobile reader and broke
       .locator('#workspace a[href="' + href + '"]')
       .first()
       .click();
-  await p.getByRole('button',{name:/TEST-42 Centrifugal/}).click();
+  await p.getByRole('button', { name: /TEST-42 Centrifugal/ }).click();
   await click('#dashboard/asset-2');
   await expect(p.locator('.big')).toContainText(asset.tagNumber);
   await click('#twin/TEST-42');

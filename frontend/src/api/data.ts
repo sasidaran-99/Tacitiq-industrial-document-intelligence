@@ -54,7 +54,9 @@ export const pct = (v: unknown) =>
 export const date = (s: string) => (s ? new Date(s).toLocaleString() : '—');
 export function target() {
   try {
-    return decodeURIComponent(location.hash.split('?')[0].split('/').slice(1).join('/'));
+    return decodeURIComponent(
+      location.hash.split('?')[0].split('/').slice(1).join('/'),
+    );
   } catch {
     return '';
   }

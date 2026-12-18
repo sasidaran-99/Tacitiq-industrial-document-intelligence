@@ -14,7 +14,7 @@ type EventRow = {
   payload: Record<string, unknown>;
 };
 export default function LiveEventFeed() {
-  const [follow,track]=useState(false);
+  const [follow, track] = useState(false);
   const [rows, set] = useState<EventRow[]>([]),
     [frozen, pause] = useState<EventRow[] | null>(null),
     [status, state] = useState('Connecting'),
@@ -23,9 +23,12 @@ export default function LiveEventFeed() {
     [severity, level] = useState('All severities'),
     [item, inspect] = useState<EventRow | null>(null),
     [invalid, count] = useState(0);
-  useEffect(()=>{
-    if(follow&&!frozen&&rows.length&&!item)document.querySelector('.eventRows')?.scrollIntoView({block:'nearest'});
-  },[follow,frozen,rows,item]);
+  useEffect(() => {
+    if (follow && !frozen && rows.length && !item)
+      document
+        .querySelector('.eventRows button')
+        ?.scrollIntoView({ block: 'nearest' });
+  }, [follow, frozen, rows, item]);
   const { report } = useContext(Session)!;
   useEffect(() => {
     report(status);
@@ -100,13 +103,20 @@ export default function LiveEventFeed() {
           ● {status}
         </span>
         <div className="tools">
-          <button aria-pressed={follow} onClick={()=>track(!follow)}>Follow newest · {follow?'On':'Off'}</button>
+          <button
+            disabled={!!frozen}
+            aria-pressed={follow}
+            onClick={() => track(!follow)}
+          >
+            Follow newest · {follow ? 'On' : 'Off'}
+          </button>
           <button onClick={() => pause(frozen ? null : rows)}>
             {frozen ? 'Resume display' : 'Pause display'}
           </button>
           <button
             onClick={() => {
               set([]);
+              search('');
               pause(null);
               filter('All categories');
               level('All severities');
@@ -118,9 +128,22 @@ export default function LiveEventFeed() {
         </div>
       </div>
       <div className="metrics">
-        <Metric label="Buffered / 300" value={rows.length} />
+        <div className="bufferStat">
+          <Metric label="Buffered / 300" value={rows.length} />
+          <meter
+            min={0}
+            max={300}
+            value={rows.length}
+            aria-label="Event buffer usage"
+          />
+        </div>
         <Metric label="Visible events" value={list.length} />
         <Metric label="Unreadable messages" value={invalid} />
+        <small>
+          Last received
+          <br />
+          <time>{rows[0]?.time ?? 'No messages yet'}</time>
+        </small>
       </div>
       <Panel title="Event stream" action={<small>STOMP /topic/events</small>}>
         <div className="tools">
@@ -157,7 +180,10 @@ export default function LiveEventFeed() {
             className="plate gridfield"
             style={{ padding: '4vh 20px', textAlign: 'center' }}
           >
-            <Radio size={42} style={{ margin: 'auto', color: 'var(--asset)' }} />
+            <Radio
+              size={42}
+              style={{ margin: 'auto', color: 'var(--asset)' }}
+            />
             <h3>
               {shown.length
                 ? 'No matching events'
@@ -180,7 +206,11 @@ export default function LiveEventFeed() {
             <small>Severity</small>
           </div>
         )}
-        <div className="eventRows" role="log" aria-live={frozen?"off":"polite"}>
+        <div
+          className="eventRows"
+          role="log"
+          aria-live={frozen ? 'off' : 'polite'}
+        >
           {list.map((x) => (
             <button
               key={x.id}

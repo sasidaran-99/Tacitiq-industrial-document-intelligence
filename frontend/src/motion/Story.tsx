@@ -43,8 +43,7 @@ function People() {
         ))}
       </div>
       <blockquote key={i}>
-        <small>Interview prompt</small>“{roles[i][1]}”
-        <p>{roles[i][2]}</p>
+        <small>Interview prompt</small>“{roles[i][1]}”<p>{roles[i][2]}</p>
       </blockquote>
     </div>
   );
@@ -121,7 +120,9 @@ function Capabilities() {
             <small>Module guide</small>
             <h3>{title}</h3>
             <p>{copy}</p>
-            {i===1&&<img loading="lazy" src="/pump-preview.jpg" alt="Pump assembly"/>}
+            {i === 1 && (
+              <img loading="lazy" src="/pump-preview.jpg" alt="Pump assembly" />
+            )}
             <a className="textM" href={i === 7 ? '#login' : '#' + id}>
               {i === 7 ? 'Sign in to inspect events' : 'Explore this workflow'}{' '}
               <ArrowRight />
@@ -147,9 +148,7 @@ export default function Story(props: Display) {
   return (
     <>
       <section id="explore" data-chapter className="wrapM bandM centerM">
-        <span className="kicker">
-          Investigation workflow
-        </span>
+        <span className="kicker">Investigation workflow</span>
         <h2>One pump. Six places to look.</h2>
         <p>
           A shift note mentions vibration. The inspection lives in a file. The
@@ -163,20 +162,20 @@ export default function Story(props: Display) {
           <span className="kicker">Document intelligence</span>
           <h2>From a line in a report to a searchable asset.</h2>
           <p>
-            Explore the workflow before uploading a file.
-            Workspace results can include heuristic fields or mock OCR.
+            Explore the workflow before uploading a file. Workspace results can
+            include heuristic fields or mock OCR.
           </p>
-          <Guide page="document"/>
+          <Guide page="document" />
         </div>
       </section>
       <section id="relationships" data-chapter className="wrapM bandM">
         <span className="kicker">Knowledge graph</span>
         <h2>Follow the evidence. Question the cause.</h2>
         <p>
-          Choose an investigation mode. A connection suggests where
-          to look next. Confirm it against the original record.
+          Choose an investigation mode. A connection suggests where to look
+          next. Confirm it against the original record.
         </p>
-        <Guide page="graph"/>
+        <Guide page="graph" />
       </section>
       <section id="digital-twin" data-chapter className="twinM">
         <Exhibit {...props} tour />
@@ -185,10 +184,10 @@ export default function Story(props: Display) {
         <span className="kicker">Asset intelligence</span>
         <h2>What changed around the same time?</h2>
         <p>
-          Explore the asset dashboard workflow. The workspace
-          uses generated telemetry and rule-based estimates.
+          Explore the asset dashboard workflow. The workspace uses generated
+          telemetry and rule-based estimates.
         </p>
-        <Guide page="condition"/>
+        <Guide page="condition" />
       </section>
       <section id="assistant" data-chapter className="lightBand bandM">
         <div className="wrapM pairM">
@@ -197,11 +196,11 @@ export default function Story(props: Display) {
             <h2>Ask a better question.</h2>
             <p>
               Bring the inspection and its possible explanations into one
-              conversation. Choose a starter question below.
-              Workspace responses can use offline rules.
+              conversation. Choose a starter question below. Workspace responses
+              can use offline rules.
             </p>
           </div>
-          <Guide page="assistant"/>
+          <Guide page="assistant" />
         </div>
       </section>
       <section id="people" data-chapter className="wrapM bandM">

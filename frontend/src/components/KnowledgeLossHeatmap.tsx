@@ -24,7 +24,7 @@ export default function KnowledgeLossHeatmap() {
   const [items, save] = useState(() => read(key)),
     [draft, edit] = useState<Session | null>(null),
     [error, fail] = useState(''),
-    [query,search]=useState(''),
+    [query, search] = useState(''),
     [skill, filter] = useState('');
   const skills = new Map<string, number>();
   people.forEach((p) =>
@@ -147,15 +147,53 @@ export default function KnowledgeLossHeatmap() {
                 </article>
               ))}
           </Panel>
+        </div>
+        <div className="stack">
           <Panel title="Skills matrix">
-            <input type="search" value={query} aria-label="Find assessed expert" placeholder="Search expertise or email" onChange={e=>search(e.target.value)}/>
+            <input
+              type="search"
+              value={query}
+              aria-label="Find assessed expert"
+              placeholder="Search expertise or email"
+              onChange={(e) => search(e.target.value)}
+            />
+            {query &&
+              !people.some((p) =>
+                [p.email, ...(p.expertiseAreas ?? [])]
+                  .join(' ')
+                  .toLowerCase()
+                  .includes(query.toLowerCase()),
+              ) && <p>No assessed experts match.</p>}
             <div className="skillMatrix">
-              {people.filter(p=>[p.email,...p.expertiseAreas??[]].join(' ').toLowerCase().includes(query.toLowerCase())).map(p=>
-                <div key={p.engineerId}><strong>{p.email}</strong><div className="tools">
-                  {[...skills.keys()].map(s=><button key={s} disabled={!p.expertiseAreas?.includes(s)} aria-pressed={skill===s} onClick={()=>filter(skill===s?'':s)}>{p.expertiseAreas?.includes(s)?'✓':'—'} {s}</button>)}
-                </div></div>)}
+              {people
+                .filter((p) =>
+                  [p.email, ...(p.expertiseAreas ?? [])]
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(query.toLowerCase()),
+                )
+                .map((p) => (
+                  <div key={p.engineerId}>
+                    <strong>{p.email}</strong>
+                    <div className="tools">
+                      {[...skills.keys()].map((s) => (
+                        <button
+                          key={s}
+                          disabled={!p.expertiseAreas?.includes(s)}
+                          aria-pressed={skill === s}
+                          onClick={() => filter(skill === s ? '' : s)}
+                        >
+                          {p.expertiseAreas?.includes(s) ? '✓' : '—'} {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
             </div>
-            <small>Only reported expertise is marked. Certification, shifts and availability are not supplied.</small>
+            <small>
+              Only reported expertise is marked. Certification, shifts and
+              availability are not supplied.
+            </small>
           </Panel>
           <Panel title="Capture calendar">
             <p>
@@ -186,29 +224,29 @@ export default function KnowledgeLossHeatmap() {
               ))}
             {error && !draft && <p role="alert">{error}</p>}
           </Panel>
+          <Panel title="Expertise concentration">
+            <p>
+              Skills with the fewest assessed experts appear first. Select a
+              skill to filter profiles.
+            </p>
+            {[...skills]
+              .sort((a, b) => a[1] - b[1])
+              .map(([s, n]) => (
+                <button
+                  className="row"
+                  aria-pressed={skill === s}
+                  key={s}
+                  onClick={() => filter(skill === s ? '' : s)}
+                >
+                  <span style={{ flex: 1 }}>
+                    {s}
+                    <Bar value={n / people.length} />
+                  </span>
+                  {n} / {people.length}
+                </button>
+              ))}
+          </Panel>
         </div>
-        <Panel title="Expertise concentration">
-          <p>
-            Skills with the fewest assessed experts appear first. Select a skill
-            to filter profiles.
-          </p>
-          {[...skills]
-            .sort((a, b) => a[1] - b[1])
-            .map(([s, n]) => (
-              <button
-                className="row"
-                aria-pressed={skill === s}
-                key={s}
-                onClick={() => filter(skill === s ? '' : s)}
-              >
-                <span style={{ flex: 1 }}>
-                  {s}
-                  <Bar value={n / people.length} />
-                </span>
-                {n} / {people.length}
-              </button>
-            ))}
-        </Panel>
       </div>
       {draft && (
         <Dialog title="Schedule knowledge capture" close={() => edit(null)}>

@@ -14,3 +14,5 @@ The baseline graph returned about twenty entities. Use the fourth option for thi
 ## Operation
 
 Network groups nodes by entity family. Toggle a family in the legend to collapse or expand it. Drag to pan, use fit for an overview and zoom to reveal details. Search by label or ID, use arrows then Enter. Focus centers the selected entity and limits the view to one or two hops. Root cause follows only explicit Incident → CAUSED_BY → FailureMode links. List offers sortable directional rows. Select an endpoint to continue. The inspector exposes the exact ID, adjacent relations and links to matching records. Trace relationships requests a directed asset traversal. The path player bounds enumeration to 100 paths and 30 steps.
+
+The URL keeps the graph ID, mode, hop depth and active type filters. Document URLs retain category, processing state and sort order. Selection changes replace the current history entry. Navigation between modules uses browser history. A new trace requests the traversal endpoint and starts a fresh view.

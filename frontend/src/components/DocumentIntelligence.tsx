@@ -1,5 +1,5 @@
-import {getApiUrl} from '../api/config';
-import {FileImage,FileSpreadsheet} from 'lucide-react';
+import { getApiUrl } from '../api/config';
+import { FileImage, FileSpreadsheet } from 'lucide-react';
 import { useEffect } from 'react';
 import DocumentReader from './DocumentReader';
 import { Badge, Filename } from '../ui/precision';
@@ -24,17 +24,38 @@ export default function DocumentIntelligence() {
         };
       }[];
     }>('graph/nodes');
-  const [grid,layout]=useState(false), [progress,report]=useState<number>();
+  const [grid, layout] = useState(
+      localStorage.getItem('iq.library') === 'grid',
+    ),
+    [progress, report] = useState<number>();
+  const [initial] = useState(
+    () => new URLSearchParams(location.hash.split('?')[1]),
+  );
   const [id, pick] = useState(target()),
     [q, search] = useState(''),
-    [cat, category] = useState('All categories'),
-    [status, filter] = useState('All states'),
-    [sort, order] = useState('Newest'),
+    [cat, category] = useState(initial.get('category') || 'All categories'),
+    [status, filter] = useState(initial.get('state') || 'All states'),
+    [sort, order] = useState(
+      initial.get('sort') === 'Title' ? 'Title' : 'Newest',
+    ),
     [open, modal] = useState(target() === 'upload'),
     [file, choose] = useState<File>(),
     [kind, type] = useState('SOP'),
     [busy, set] = useState(false),
     [error, fail] = useState('');
+  useEffect(() => {
+    if (!location.hash.startsWith('#documents') || id === 'upload') return;
+    const params = new URLSearchParams();
+    if (cat !== 'All categories') params.set('category', cat);
+    if (status !== 'All states') params.set('state', status);
+    if (sort === 'Title') params.set('sort', sort);
+    history.replaceState(
+      null,
+      '',
+      link('documents', id) +
+        (params.size ? (id ? '?' : '/?') + params.toString() : ''),
+    );
+  }, [id, cat, status, sort]);
   const all = docs.data ?? [],
     list = all
       .filter(
@@ -101,21 +122,31 @@ export default function DocumentIntelligence() {
     data.append('docType', kind);
     try {
       report(undefined);
-      const result=await new Promise<Doc>((resolve,reject)=>{
-        const xhr=new XMLHttpRequest();
-        xhr.open('POST',getApiUrl('/api/documents/upload'));
-        xhr.setRequestHeader('Authorization','Bearer '+localStorage.tacitiq_token);
-        xhr.responseType='json';
-        xhr.timeout=120000;
-        xhr.upload.onprogress=e=>{if(e.lengthComputable)report(Math.round(100*e.loaded/e.total))};
-        xhr.onload=()=>{
-          if(xhr.status===401){
+      const result = await new Promise<Doc>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', getApiUrl('/api/documents/upload'));
+        xhr.setRequestHeader(
+          'Authorization',
+          'Bearer ' + localStorage.tacitiq_token,
+        );
+        xhr.responseType = 'json';
+        xhr.timeout = 120000;
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable)
+            report(Math.round((100 * e.loaded) / e.total));
+        };
+        xhr.onload = () => {
+          if (xhr.status === 401) {
             // Re-enter the application's normal token refresh pathway on rejected auth only.
-            api<Doc>('documents/upload',{method:'POST',body:data}).then(resolve,reject);
-          }else if(xhr.status>=200&&xhr.status<300&&xhr.response?.id)resolve(xhr.response);
+            api<Doc>('documents/upload', { method: 'POST', body: data }).then(
+              resolve,
+              reject,
+            );
+          } else if (xhr.status >= 200 && xhr.status < 300 && xhr.response?.id)
+            resolve(xhr.response);
           else reject();
         };
-        xhr.onerror=xhr.ontimeout=xhr.onabort=()=>reject();
+        xhr.onerror = xhr.ontimeout = xhr.onabort = () => reject();
         xhr.send(data);
       });
       pick(result.id);
@@ -170,7 +201,17 @@ export default function DocumentIntelligence() {
             />
           </div>
           <div className="line">
-            <button aria-pressed={grid} onClick={()=>{layout(!grid);showLibrary(true)}}>{grid?'List':'Grid'}</button><small>{list.length} matching</small>
+            <button
+              aria-pressed={grid}
+              onClick={() => {
+                localStorage.setItem('iq.library', grid ? 'list' : 'grid');
+                layout(!grid);
+                showLibrary(true);
+              }}
+            >
+              {grid ? 'List' : 'Grid'}
+            </button>
+            <small>{list.length} matching</small>
             <Select
               label="Sort documents"
               options={['Newest', 'Title']}
@@ -179,7 +220,7 @@ export default function DocumentIntelligence() {
             />
           </div>
           <details
-            className={'libraryList scrollArea '+(grid?'fileGrid':'')}
+            className={'libraryList scrollArea ' + (grid ? 'fileGrid' : '')}
             open={library}
             onToggle={(e) => showLibrary(e.currentTarget.open)}
           >
@@ -196,12 +237,24 @@ export default function DocumentIntelligence() {
                 aria-current={d === x ? 'true' : undefined}
                 onClick={() => {
                   pick(x.id);
-                  history.replaceState(null, '', link('documents', x.id));
+
                   if (matchMedia('(max-width:960px)').matches)
                     showLibrary(false);
                 }}
               >
-                {{image:<FileImage size={17}/>,sheet:<FileSpreadsheet size={17}/>,text:<FileText size={17}/> }[/[.](jpg|png|tiff?|jpeg)$/i.test(x.title)?'image':/[.]xlsx?$/i.test(x.title)?'sheet':'text']}
+                {
+                  {
+                    image: <FileImage size={17} />,
+                    sheet: <FileSpreadsheet size={17} />,
+                    text: <FileText size={17} />,
+                  }[
+                    /[.](jpg|png|tiff?|jpeg)$/i.test(x.title)
+                      ? 'image'
+                      : /[.]xlsx?$/i.test(x.title)
+                        ? 'sheet'
+                        : 'text'
+                  ]
+                }
                 <span>
                   <Filename name={x.title} />
                   <small>
@@ -271,7 +324,13 @@ export default function DocumentIntelligence() {
                 onChange={type}
               />
             </label>
-            {busy&&<label>Transfer {progress==null?'in progress':progress+'%'} <progress value={progress} max={100}/>{progress===100&&' Waiting for server confirmation'}</label>}
+            {busy && (
+              <label>
+                Transfer {progress == null ? 'in progress' : progress + '%'}{' '}
+                <progress value={progress} max={100} />
+                {progress === 100 && ' Waiting for server confirmation'}
+              </label>
+            )}
             {error && <p role="alert">{error}</p>}
             <button
               className="primary"

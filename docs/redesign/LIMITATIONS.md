@@ -1,0 +1,17 @@
+# Data and verification boundaries
+
+| Feature | Missing information or constraint | Product behavior |
+|---|---|---|
+| Alerts and incidents | No alert-count endpoint. DashboardController counts every incident as active. | Alerts show an unavailable value and link to events. Active incidents count records without a closure date. The timeline also includes closed cases. |
+| Graph origins | GraphService can silently return examples. No confirmed-cause field or universally reliable join between SQL and Neo4j incidents. | Warn that graph records may be samples. Show only directed CAUSED_BY edges from incident to failure mode in Root cause. Fall back to the equipment graph when the incident ID cannot be matched. Confirm source records independently. |
+| Graph scale | No pagination or clustering endpoint. Display labels and IDs are server values and can contain defaults. | Layout and filtering operate on the returned set. Identical node IDs share one visual slot. List preserves repeated directional rows. Larger sets need load testing. Zoom out simplifies labels. Focus or open the inspector to read the complete name. |
+| Telemetry | Samples come from a generator. No sensor stream, confidence interval or verified thresholds. | Attribute simulation, separate units and draw only returned points. Forecast values are rule-based estimates. No invented confidence, previous-period delta or component health. |
+| Digital Twin | One illustrative centrifugal pump model with local controls. | Model setpoints are simulation inputs only. Show matched asset registry health separately. No equipment actuation. |
+| Assistant | Chat response supplies text without a trustworthy per-answer model or verification flag. | Show unreported origin unless the offline fallback explicitly identifies itself. Expand source lines and matched references without claiming verification. No public scripted answers. |
+| Documents | No original-file endpoint, reliable per-file OCR flag or stage-by-stage timing. | Expose real browser transfer progress and reported indexing status. Show returned fields and matching records separately. Disclose possible heuristic defaults and mock OCR. Never simulate progress or preview an unavailable file. |
+| Events | Broker subscription is active only while the module is mounted. No durable history or notification read state. | Label connection state separately from API health. Hold up to 300 received messages locally, allow display pause, clear, search and follow. |
+| Workforce | Risk API covers assessed experts and reported expertise. No certification register, shift availability or dispatch endpoint. | Matrix includes assessed experts only. Capture calendar is browser-local, scoped to the account. No invitations or staff assignments. |
+| Authentication | Anonymous startup attempts cookie refresh and returns HTTP 401 without a session. | Existing auth recovery remains intact. These expected responses can appear twice in development StrictMode. Google sign-in depends on origin configuration. |
+| Browser coverage | Local Chromium with software WebGL, emulated widths. | No physical device, cross-engine, screen-reader or formal WCAG conformance certification. Persistent upload is opt-in. Fixture tests cover upload without creating permanent server records. |
+
+Before and after captures include development data. Review account and equipment identifiers before sharing outside the project.
