@@ -19,3 +19,6 @@ Lint, TypeScript, production build and assistant, upload, retry and scheduling c
 ### Stage 6 · Refine the twin, event console and workforce views
 Added registry context, camera-stage lighting, latest event following and searchable expertise.
 Lint, TypeScript, build, asset/twin navigation, broker and local scheduling checks passed.
+### Stage 7 · Replace scripted samples with interactive workflow guides
+Preserved the real pump exhibit and auth, added session equipment continuity and reduced-motion-aware transitions.
+Lint, TypeScript, build, phone navigation, fallback and reduced motion passed.

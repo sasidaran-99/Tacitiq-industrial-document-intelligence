@@ -47,7 +47,7 @@ export default function ChatInterface() {
   useEffect(() => {
     const prompt = target();
     if (prompt.startsWith('Investigate ')) select(prompt.slice(12));
-    else if (prompt.includes('findings in')) select('');
+    else if (prompt) select('');
   }, [select]);
   useEffect(() => {
     const compact = matchMedia('(max-width:960px)');

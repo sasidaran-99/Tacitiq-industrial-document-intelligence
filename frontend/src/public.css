@@ -188,3 +188,8 @@
     padding: 10px 12px;
   }
 }
+
+.public .login .auth{border-top:3px solid var(--interactive);background:var(--surface);box-shadow:var(--shadow);border-radius:var(--round)}
+.public .auth h1{letter-spacing:-.055em;font-size:clamp(26px,3vw,40px)}
+.public .exhibit{border:none;background:radial-gradient(ellipse,#203f5a,var(--bg) 70%)}
+.public .auth button[type=submit]{background:var(--interactive);color:var(--bg)}

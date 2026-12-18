@@ -111,3 +111,12 @@
 .skillMatrix button{white-space:normal;text-align:left}
 .workforce .metrics .metric:nth-child(2) strong{color:var(--critical)}
 .workforce .metrics .metric:nth-child(3) strong{color:var(--procedure)}
+
+@media(prefers-reduced-motion:no-preference){
+ .iq .work:not(.expanded){animation:routeIn var(--enter) var(--ease)}
+ .iq .work .row{transition:background var(--fast),color var(--fast)}
+ .iq .work .strip button{animation:routeIn var(--speed) var(--ease) backwards}
+ .iq .work .strip button:nth-child(2){animation-delay:25ms}
+ .iq .work .strip button:nth-child(3){animation-delay:50ms}
+ @keyframes routeIn{from{opacity:.72;transform:translateY(5px)}}
+}

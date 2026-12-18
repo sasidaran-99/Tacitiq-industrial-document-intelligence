@@ -178,10 +178,10 @@ export default function Landing() {
         <section id="home" data-chapter tabIndex={-1} className="opening">
           <div className="wrapM introM">
             <div className="kicker">
-              <i /> Intelligence in motion
+              <i /> TacitIQ / Industrial intelligence
             </div>
             <h1>
-              Industrial knowledge. <em>Connected.</em>
+              From asset to <em>answer.</em>
             </h1>
             <p>
               Trace a machine’s history through the records, relationships and

@@ -75,13 +75,11 @@ test('public investigation, responsive composition and guided assembly', async (
   await shot(p, 'problem');
   await jump(p, 'document');
   await button(p, 'Connect').click();
-  await expect(p.getByText('Trace P-101', { exact: true })).toBeVisible();
+  await expect(p.locator('#document .processGuide p')).toContainText('asset records');
   await shot(p, 'document');
   await jump(p, 'relationships');
-  await button(p, 'Replay path').click();
-  await button(p, 'Next link').click();
-  await p.locator('.mapM button').nth(3).click();
-  await expect(p.locator('.traceInfo h3')).toHaveText('Misalignment');
+  await button(p, 'Root cause').click();
+  await expect(p.locator('#relationships .processGuide p')).toContainText('incident-to-failure');
   await shot(p, 'graph');
   await jump(p, 'digital-twin');
   await p.waitForSelector('.tourStage .axis:not(:empty)', {
@@ -97,17 +95,13 @@ test('public investigation, responsive composition and guided assembly', async (
   await expect(p.locator('.tourStage h3')).toHaveText('Impeller');
   await button(p, 'Resume guided scroll').click();
   await jump(p, 'condition');
-  await button(p, 'Temperature').click();
-  await p.getByLabel('Inspect sample').fill('5');
-  await jump(p, 'condition');
-  await expect(p.locator('.plotM output')).toContainText('°C');
+  await button(p, 'Forecast').click();
+  await expect(p.locator('#condition .processGuide p')).toContainText('rule-based');
   await shot(p, 'condition');
   await jump(p, 'assistant');
-  await button(p, 'Play example').click();
-  await button(p, 'Pause').click();
-  for (let i = 0; i < 3; i++) await button(p, 'Next response').click();
+  await button(p, 'Safety').click();
+  await expect(p.locator('#assistant .processGuide p')).toContainText('safety procedures');
   await shot(p, 'assistant');
-  await button(p, 'Replay').click();
   await jump(p, 'people');
   await p.getByRole('button', { name: /Maintenance specialist/ }).click();
   await shot(p, 'people');

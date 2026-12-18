@@ -47,6 +47,7 @@ export default function App() {
       // ignore
     }
     localStorage.removeItem('tacitiq_token');
+    sessionStorage.removeItem('iq.equipment');
     localStorage.removeItem('tacitiq_user');
     localStorage.removeItem('tacitiq_active_tab');
     setToken(null);

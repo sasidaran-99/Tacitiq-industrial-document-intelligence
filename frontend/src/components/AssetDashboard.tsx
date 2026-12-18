@@ -1,3 +1,5 @@
+import {useContext} from 'react';
+import {Session} from '../ui/session';
 import {Origin} from '../ui/precision';
 import { Switcher, EquipmentIcon, Filename } from '../ui/precision';
 import { useEffect, useState } from 'react';
@@ -93,6 +95,8 @@ function Gauge({ value }: { value?: number }) {
   );
 }
 function Detail({ a }: { a: Asset }) {
+  const {select}=useContext(Session)!;
+  useEffect(()=>select(a.tagNumber),[a.tagNumber,select]);
   const t = useData<Sample[]>('assets/' + a.id + '/telemetry?points=72'),
     f = useData<Forecast>('agents/predict/' + a.id),
     docs = useData<Doc[]>('documents'),

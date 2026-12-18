@@ -134,7 +134,7 @@ export default function Exhibit({
       <div className={'wrapM ' + (tour ? 'tourStage' : 'heroStage')}>
         {tour && (
           <div className="tourTitle">
-            <div className="kicker">Digital twin / P-101</div>
+            <div className="kicker">Digital twin / Pump</div>
             <h2>Look inside the assembly.</h2>
             <p>
               Follow the drive from motor to impeller. This model illustrates
@@ -181,7 +181,7 @@ export default function Exhibit({
         {!tour && (
           <div className="identityM">
             <span className="micro">Equipment study / 01</span>
-            <strong>P-101</strong>
+            <strong>3D</strong>
             <span>Centrifugal pump</span>
             <small>Illustrative assembly</small>
           </div>

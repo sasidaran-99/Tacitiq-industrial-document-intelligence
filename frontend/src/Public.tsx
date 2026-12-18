@@ -32,7 +32,7 @@ export default function Public({ form }: { form: ReactNode }) {
       <div className="login">
         <div className="exhibit gridfield">
           <div className="line">
-            <span className="eyebrow">FIG. 01 / Centrifugal pump</span>
+            <span className="eyebrow">Engineering workspace</span>
             <small>Illustrative model</small>
           </div>
           <img
@@ -42,7 +42,7 @@ export default function Public({ form }: { form: ReactNode }) {
           />
         </div>
         <section className="auth">
-          <span className="eyebrow">Secure workspace</span>
+          <span className="eyebrow">TacitIQ / Operator access</span>
           <h1>Sign in to TacitIQ</h1>
           {form}
         </section>
