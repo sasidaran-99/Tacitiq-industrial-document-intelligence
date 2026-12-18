@@ -92,3 +92,22 @@
 .documents .stage>div{border-left:2px solid var(--document);padding:10px 14px;background:var(--rail)}
 .iq progress{accent-color:var(--ai)}
 @media(max-width:960px){.panelWidth{display:none}}
+
+.twin .healthNote{display:block;border-left:2px solid var(--asset);padding-left:10px;margin:10px 0}
+.twin.instrument .gridfield{position:relative;background:radial-gradient(ellipse at 52% 44%,#214669,var(--bg) 76%);border:none}
+.twin.instrument .gridfield>.tools{background:var(--rail);border-radius:var(--radius);box-shadow:var(--float);border:none}
+@media(min-width:1200px) and (min-height:760px){.twin.instrument .gridfield>.tools{position:absolute;z-index:var(--layer-tools);left:12px;right:12px;justify-content:center}.twin.instrument .gridfield>.tools:first-child{top:12px}.twin.instrument .gridfield>.tools:last-child{bottom:12px}.twin .gridfield .axis{bottom:78px}}
+.twin .twinPanels .plate:first-of-type{border-top:2px solid var(--asset)}
+.consoleFeed .metrics,.workforce .metrics{padding:16px;background:var(--surface);border-radius:var(--radius)}
+.consoleFeed>.line{border-left:3px solid var(--interactive);padding:8px 16px;background:var(--rail);flex-wrap:wrap}
+.consoleFeed .eventRows button{border-left:2px solid var(--asset);margin-block:6px;background:var(--rail)}
+.consoleFeed .eventRows button:has(.bad){border-color:var(--critical)}
+.consoleFeed .eventRows time{color:var(--secondary)}
+.workforce .horizon section{background:var(--elevated);border-radius:var(--corner)}
+.workforce .profileRisk{border:0;border-left:3px solid var(--warning);background:var(--rail)}
+.workforce .profileRisk:has(.bad){border-color:var(--critical)}
+.skillMatrix>div{padding-block:12px;overflow-wrap:anywhere}
+.skillMatrix .tools{margin-top:10px}
+.skillMatrix button{white-space:normal;text-align:left}
+.workforce .metrics .metric:nth-child(2) strong{color:var(--critical)}
+.workforce .metrics .metric:nth-child(3) strong{color:var(--procedure)}

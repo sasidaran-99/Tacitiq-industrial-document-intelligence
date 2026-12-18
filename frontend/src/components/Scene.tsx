@@ -73,12 +73,12 @@ export default function Scene(props: Props) {
       pm = new T.PMREMGenerator(renderer),
       map = pm.fromScene(env, 0.04);
     scene.environment = map.texture;
-    scene.environmentIntensity = 0.68;
+    scene.environmentIntensity = 0.75;
     env.dispose();
     pm.dispose();
     const key = new T.DirectionalLight(0xfff4de, 2.3);
     key.position.set(4, 7, 4);
-    const rim = new T.DirectionalLight(0x80caff, 3);
+    const rim = new T.DirectionalLight(0x80caff, 3.6);
     rim.position.set(-3, 4, -5);
     const pump = buildPump(),
       grid = new T.GridHelper(34, 34, 0x32506a, 0x21354b);

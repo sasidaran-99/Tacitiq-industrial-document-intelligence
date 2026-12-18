@@ -24,6 +24,7 @@ export default function KnowledgeLossHeatmap() {
   const [items, save] = useState(() => read(key)),
     [draft, edit] = useState<Session | null>(null),
     [error, fail] = useState(''),
+    [query,search]=useState(''),
     [skill, filter] = useState('');
   const skills = new Map<string, number>();
   people.forEach((p) =>
@@ -145,6 +146,16 @@ export default function KnowledgeLossHeatmap() {
                   <button onClick={() => start(p)}>Plan interview</button>
                 </article>
               ))}
+          </Panel>
+          <Panel title="Skills matrix">
+            <input type="search" value={query} aria-label="Find assessed expert" placeholder="Search expertise or email" onChange={e=>search(e.target.value)}/>
+            <div className="skillMatrix">
+              {people.filter(p=>[p.email,...p.expertiseAreas??[]].join(' ').toLowerCase().includes(query.toLowerCase())).map(p=>
+                <div key={p.engineerId}><strong>{p.email}</strong><div className="tools">
+                  {[...skills.keys()].map(s=><button key={s} disabled={!p.expertiseAreas?.includes(s)} aria-pressed={skill===s} onClick={()=>filter(skill===s?'':s)}>{p.expertiseAreas?.includes(s)?'✓':'—'} {s}</button>)}
+                </div></div>)}
+            </div>
+            <small>Only reported expertise is marked. Certification, shifts and availability are not supplied.</small>
           </Panel>
           <Panel title="Capture calendar">
             <p>

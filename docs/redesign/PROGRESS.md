@@ -16,3 +16,6 @@ Lint, TypeScript, production build and cross-module asset identity test passed.
 ### Stage 5 · Build an investigation workspace and evidence library
 Grouped questions, adjustable context, grid view, measured upload progress and status reporting.
 Lint, TypeScript, production build and assistant, upload, retry and scheduling checks passed.
+### Stage 6 · Refine the twin, event console and workforce views
+Added registry context, camera-stage lighting, latest event following and searchable expertise.
+Lint, TypeScript, build, asset/twin navigation, broker and local scheduling checks passed.
