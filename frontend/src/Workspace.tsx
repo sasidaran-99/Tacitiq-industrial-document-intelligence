@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { Session, useWorkspaceSession } from './ui/session';
-import { useData, link, type Asset, type Doc } from './api/data';
+import { useData, link, type Asset, type Doc, type Incident } from './api/data';
 import { LayoutDashboard } from 'lucide-react';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
@@ -280,6 +280,8 @@ export default function Workspace({
   );
   const assets = useData<Asset[]>(panel === 'search' ? 'assets' : '');
   const docs = useData<Doc[]>(panel === 'search' ? 'documents' : '');
+  const incidents = useData<Incident[]>(panel==='search'?'incidents':'');
+  const graph = useData<{elements:{data:{id:string;type?:string;label:string}}[]}>(panel==='search'?'graph/nodes':'');
   const hits = [
     ...(assets.data ?? []).map((a) => ({
       name: a.tagNumber + ' · ' + a.assetType,
@@ -288,6 +290,14 @@ export default function Workspace({
     ...(docs.data ?? []).map((d) => ({
       name: d.title,
       url: link('documents', d.id),
+    })),
+    ...(incidents.data ?? []).map(i=>({
+      name:'Incident · '+i.id+' · '+i.incidentType,
+      url:link('dashboard',i.assetId)+'?incident='+encodeURIComponent(i.id),
+    })),
+    ...(graph.data?.elements ?? []).filter(e=>e.data.type).map(({data:n})=>({
+      name:'Graph · '+n.type+' · '+n.label+' · '+n.id,
+      url:link('graph',n.id),
     })),
     { name: 'Upload a document', url: '#documents/upload' },
     { name: 'Inspect pump assembly', url: '#twin' },
@@ -360,7 +370,7 @@ export default function Workspace({
                 d="M2 5h32l-4 7H2zm0 10h12v17H7V22H2zm15 0h11l-4 7v10h-7z"
               />
             </svg>
-            <strong>TacitIQ</strong>
+            <strong>Tacit<span>IQ</span></strong>
           </div>
           {nav}
           <Button
@@ -387,7 +397,7 @@ export default function Workspace({
               <Menu />
             </IconButton>
             <span className="iq-path">
-              {page.group} <ChevronRight />
+              <a href="#overview">Home</a> <ChevronRight /> {page.group} <ChevronRight />
               {page.name}
             </span>
             <Button
@@ -423,7 +433,7 @@ export default function Workspace({
               <ChevronDown />
             </Button>
           </header>
-          <div className="iq-heading">
+          <div className="iq-heading" data-page={page.id}>
             <h1>{page.name}</h1>
             <Button
               className="iq-mode"
@@ -455,10 +465,17 @@ export default function Workspace({
         )}
         {panel === 'search' && (
           <Dialog title="Find a module" close={close}>
+            <div className="finder" onKeyDown={e=>{
+              if(!['ArrowUp','ArrowDown'].includes(e.key)) return;
+              e.preventDefault();
+              const items=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('input,.iq-result'));
+              const i=items.indexOf(e.target as HTMLElement);
+              items[(i+(e.key==='ArrowUp'?-1:1)+items.length)%items.length]?.focus();
+            }}>
             <input
               className="iq-input"
               aria-label="Filter modules"
-              placeholder="Search modules, assets, documents or actions"
+              placeholder="Find equipment, documents, incidents or entities"
               value={query}
               onChange={(e) => filter(e.target.value)}
               onKeyDown={(e) => {
@@ -478,10 +495,10 @@ export default function Workspace({
                 <ArrowUpRight />
               </Button>
             ))}
-            <small>Actions, equipment and documents</small>
-            {hits.map((h) => (
+            <small>Equipment, documents, incidents and graph · may include samples</small>
+            {hits.map((h,index) => (
               <Button
-                key={h.url + h.name}
+                key={h.url + h.name + index}
                 className="iq-result"
                 onClick={() => {
                   location.hash = h.url;
@@ -492,12 +509,13 @@ export default function Workspace({
                 <ArrowUpRight />
               </Button>
             ))}
-            {(assets.error || docs.error) && (
+            {(assets.error || docs.error || graph.error || incidents.error) && (
               <p>Some records are unavailable.</p>
             )}
             {!hits.length && !results.length && (
               <p role="status">No matching modules.</p>
             )}
+            </div>
           </Dialog>
         )}
         {panel === 'info' && (

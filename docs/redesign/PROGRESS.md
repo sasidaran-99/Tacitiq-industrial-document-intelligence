@@ -4,3 +4,6 @@ Lint and build including tsc passed. Playwright passed 9 with live matrix and pe
 ### Stage 1 · Centralize industrial tokens, type and provenance
 Added the local Latin font, semantic palette and typed attribution badges.
 Lint, TypeScript, production build and responsive shell Playwright check passed.
+### Stage 2 · Unify navigation and extend keyboard search
+Added incident and graph record search, arrow navigation, breadcrumbs and section cues.
+Lint, TypeScript, production build and responsive shell Playwright check passed.

@@ -23,3 +23,23 @@
 .origin[data-kind=verified],.origin[data-kind=ai]{--tone:var(--ai)}
 :root[data-theme=contrast] .iq{--surface:#071322;--bg:#030711;--secondary:#d0dcec;--text:white;--line:#8299b7}
 @media(prefers-reduced-motion:reduce){.iq *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.iq .iq-rail{background:linear-gradient(180deg,var(--surface),var(--bg));border-right:1px solid var(--line);transition:width var(--speed) var(--ease)}
+.iq .iq-brand{font-weight:700;letter-spacing:-.06em;background:none}
+.iq-brand strong span,.iq .iq-path a:hover{color:var(--interactive)}
+.iq .iq-bar{background:var(--bg);border-bottom:1px solid var(--line)}
+.iq .iq-search{background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.iq .iq-heading{padding-block:12px;align-items:center}
+.iq .iq-heading h1{font-size:clamp(19px,2vw,28px);font-weight:620}
+.iq .iq-heading h1:before{content:'';display:inline-block;width:7px;height:7px;background:var(--asset);margin:0 11px 4px 0;transform:rotate(45deg)}
+.iq [data-page=graph] h1:before{background:var(--graph)}
+.iq :is([data-page=chat],[data-page=documents]) h1:before{background:var(--ai)}
+.iq .iq-rail nav a[aria-current],.iq nav a[aria-current]{background:linear-gradient(95deg,#38bdf821,transparent);color:var(--asset);box-shadow:inset 3px 0 var(--asset)}
+.iq nav section:nth-child(2) a[aria-current]{color:var(--ai);box-shadow:inset 3px 0 currentColor}
+.iq nav a[href="#graph"][aria-current]{color:var(--graph)}
+.iq nav a:hover,.iq .iq-button:not(.iq-primary):hover,.iq .finder button:focus{background:var(--elevated);color:var(--text)}
+.iq .finder{display:grid;gap:6px;overflow-wrap:anywhere}
+.iq .finder input{position:sticky;top:0;z-index:1;background:var(--surface)}
+.iq .finder button{height:auto;text-align:left;min-width:0}
+.iq .finder small{margin-block:10px}
+@media(max-width:720px){.iq .iq-path{display:none}.iq .iq-heading h1:before{display:none}.iq .iq-heading{gap:6px}.iq .iq-heading h1{font-size:18px}}
