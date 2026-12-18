@@ -1,3 +1,4 @@
+import { Origin } from '../ui/precision';
 import { useState } from 'react';
 import {
   Battery,
@@ -43,7 +44,7 @@ export default function DigitalTwin3D() {
       }}
     >
       <div className="line">
-        <span className="eyebrow">Assembly / centrifugal pump</span>
+        <span className="eyebrow"><Origin kind="sample" /> Assembly / centrifugal pump</span>
         {target() && (
           <a href={link('dashboard', target())}>Return to {target()} ↗</a>
         )}

@@ -356,7 +356,7 @@ export default function Workspace({
           <div className="iq-brand">
             <svg viewBox="0 0 36 36" aria-hidden="true">
               <path
-                fill="#649fff"
+                fill="var(--asset)"
                 d="M2 5h32l-4 7H2zm0 10h12v17H7V22H2zm15 0h11l-4 7v10h-7z"
               />
             </svg>

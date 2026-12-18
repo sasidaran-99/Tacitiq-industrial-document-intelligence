@@ -227,7 +227,7 @@ export function Trace({ paused }: { paused: boolean }) {
               refY="2.5"
               orient="auto"
             >
-              <path d="M0 0L5 2.5L0 5Z" fill="#79dfe8" />
+              <path d="M0 0L5 2.5L0 5Z" fill="var(--interactive)" />
             </marker>
           </defs>
           {edges.map(([a, b, label], i) => {

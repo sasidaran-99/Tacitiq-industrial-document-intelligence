@@ -81,8 +81,8 @@ function Telemetry() {
           >
             <defs>
               <linearGradient id="washM" x2="0" y2="1">
-                <stop stopColor="#53dbe3" stopOpacity=".32" />
-                <stop offset="1" stopColor="#53dbe3" stopOpacity="0" />
+                <stop stopColor="var(--interactive)" stopOpacity=".32" />
+                <stop offset="1" stopColor="var(--interactive)" stopOpacity="0" />
               </linearGradient>
             </defs>
             <polygon points={'0,100 ' + line + ' 600,100'} fill="url(#washM)" />
@@ -91,7 +91,7 @@ function Telemetry() {
               points={line}
               pathLength="1"
               fill="none"
-              stroke="#73e2eb"
+              stroke="var(--interactive)"
               strokeWidth="2.6"
               vectorEffect="non-scaling-stroke"
             />
@@ -99,7 +99,7 @@ function Telemetry() {
               x1={i * 50}
               x2={i * 50}
               y2="100"
-              stroke="#bfeef5"
+              stroke="var(--text)"
               strokeDasharray="2 2"
             />
           </svg>
@@ -338,7 +338,7 @@ function Capabilities() {
                     .map((v, j) => j * 21 + ',' + (79 - v * 20))
                     .join(' ')}
                   fill="none"
-                  stroke="#61dce5"
+                  stroke="var(--interactive)"
                   strokeWidth="2"
                 />
               </svg>

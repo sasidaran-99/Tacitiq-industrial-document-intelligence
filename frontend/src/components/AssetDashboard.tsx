@@ -214,7 +214,7 @@ function Detail({ a }: { a: Asset }) {
                   data={points}
                   margin={{ right: 12, top: 16 }}
                 >
-                  <CartesianGrid stroke="#263649" vertical={false} />
+                  <CartesianGrid stroke="var(--line)" vertical={false} />
                   <XAxis
                     dataKey="timestamp"
                     tickFormatter={(s) =>
@@ -224,30 +224,30 @@ function Detail({ a }: { a: Asset }) {
                       })
                     }
                     minTickGap={34}
-                    stroke="#a3b2c5"
+                    stroke="var(--secondary)"
                     fontSize={11}
                   />
                   <YAxis
                     width={54}
                     domain={['auto', 'auto']}
                     tickFormatter={(n) => Number(n).toFixed(1)}
-                    stroke="#a3b2c5"
+                    stroke="var(--secondary)"
                     fontSize={11}
                   />
                   <Tooltip
                     labelFormatter={(s) => date(String(s))}
                     contentStyle={{
-                      background: '#101824',
-                      borderColor: '#42566e',
+                      background: 'var(--surface)',
+                      borderColor: 'var(--line)',
                     }}
-                    cursor={{ stroke: '#fff' }}
+                    cursor={{ stroke: 'var(--text)' }}
                   />
                   <Area
                     dataKey={key}
                     name={series[key]}
-                    stroke="#4ed6ec"
+                    stroke="var(--interactive)"
                     strokeWidth={2}
-                    fill="#287bc1"
+                    fill="var(--interactive)"
                     fillOpacity={0.22}
                     animationDuration={280}
                     isAnimationActive={
@@ -257,8 +257,8 @@ function Detail({ a }: { a: Asset }) {
                   <Brush
                     height={23}
                     travellerWidth={10}
-                    fill="#152639"
-                    stroke="#89b6ef"
+                    fill="var(--elevated)"
+                    stroke="var(--asset)"
                   />
                 </AreaChart>
               </ResponsiveContainer>

@@ -100,3 +100,17 @@ export function Switcher({
     </div>
   );
 }
+
+const origins = {
+  registered: 'Registered',
+  sample: 'Simulated/Sample',
+  heuristic: 'Heuristic extraction',
+  mock: 'Mock OCR',
+  ai: 'AI-generated',
+  offline: 'Rule-based (offline)',
+  verified: 'Verified source',
+  estimate: 'Predictive estimate',
+};
+export function Origin({ kind }: { kind: keyof typeof origins }) {
+  return <span className="origin" data-kind={kind}>{origins[kind]}</span>;
+}

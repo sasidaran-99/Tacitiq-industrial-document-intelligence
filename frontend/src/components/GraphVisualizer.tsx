@@ -18,13 +18,13 @@ type Node = { id: string; label: string; type: string };
 type Edge = { id: string; label: string; source: string; target: string };
 type Graph = { elements: { data: Node | Edge }[] };
 const kinds: Record<string, [string, typeof Box]> = {
-  Document: ['#50dfc4', FileText],
-  Asset: ['#78acff', Box],
-  Incident: ['#ffba61', AlertTriangle],
-  FailureMode: ['#ff878e', GitBranch],
-  Procedure: ['#56d6f1', Wrench],
+  Document: ['var(--document)', FileText],
+  Asset: ['var(--asset)', Box],
+  Incident: ['var(--incident)', AlertTriangle],
+  FailureMode: ['var(--failure)', GitBranch],
+  Procedure: ['var(--procedure)', Wrench],
 };
-const style = (t: string) => kinds[t] ?? ['#bdcce0', GitBranch];
+const style = (t: string) => kinds[t] ?? ['var(--secondary)', GitBranch];
 function paths(start: string, edges: Edge[]) {
   const out: Edge[][] = [];
   function walk(id: string, path: Edge[], seen: Set<string>) {
@@ -396,7 +396,7 @@ export default function GraphVisualizer() {
                   refY="3"
                   orient="auto"
                 >
-                  <path d="M0 0L6 3L0 6Z" fill="#91bddf" />
+                  <path d="M0 0L6 3L0 6Z" fill="var(--secondary)" />
                 </marker>
               </defs>
               {links.map((e) => {
@@ -441,7 +441,7 @@ export default function GraphVisualizer() {
                           v
                     }
                     fill="none"
-                    stroke={hot ? '#4ee1fa' : lit ? '#82acff' : '#4b627c'}
+                    stroke={hot ? 'var(--interactive)' : lit ? 'var(--asset)' : 'var(--line)'}
                     strokeWidth={lit ? 3 : 1.5}
                     markerEnd="url(#arrow)"
                   >
@@ -493,10 +493,10 @@ export default function GraphVisualizer() {
                       rx="7"
                       fill={
                         current === n.id
-                          ? '#105c60'
+                          ? 'var(--elevated)'
                           : sid === n.id
-                            ? '#203f64'
-                            : '#111e30'
+                            ? 'var(--elevated)'
+                            : 'var(--surface)'
                       }
                       stroke={color}
                       strokeWidth={sid === n.id ? 3 : 1}
