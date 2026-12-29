@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowDown, Menu, X, Pause, Play } from 'lucide-react';
-import Exhibit from './Exhibit';
+import Plant from './Plant';
 import './motion.css';
 const Story = lazy(() => import('./Story'));
 const links = [
@@ -72,9 +72,11 @@ export default function Landing() {
           scrollY / Math.max(1, document.documentElement.scrollHeight - h),
         ),
       );
-      const twin = document.getElementById('digital-twin');
+      const twin = document
+        .getElementById('digital-twin')
+        ?.getBoundingClientRect();
       stage(
-        twin && twin.getBoundingClientRect().top < h * 1.25 && scrollY > h
+        twin && twin.top < h * 1.25 && twin.bottom > -h * 0.25
           ? 'tour'
           : 'hero',
       );
@@ -176,26 +178,26 @@ export default function Landing() {
       </header>
       <main>
         <section id="home" data-chapter tabIndex={-1} className="opening">
-          <div className="wrapM introM">
-            <div className="kicker">
-              <i /> TacitIQ / Industrial intelligence
+          <div className="plantHero">
+            <div className="plantLead">
+              <div className="kicker">Industrial intelligence</div>
+              <h1>
+                Know your <em>plant.</em>
+              </h1>
+              <p>
+                Follow a fault from the workshop to the records, decisions and
+                people behind it.
+              </p>
+              <div className="launchM">
+                <a className="ctaM" href="#login">
+                  Open workspace <ArrowRight />
+                </a>
+                <a href="#explore" className="textM">
+                  Explore the platform <ArrowDown />
+                </a>
+              </div>
             </div>
-            <h1>
-              From asset to <em>answer.</em>
-            </h1>
-            <p>
-              Trace a machine’s history through the records, relationships and
-              people behind it.
-            </p>
-          </div>
-          <Exhibit {...shared} live={zone === 'hero' && active === 'home'} />
-          <div className="wrapM launchM">
-            <a className="ctaM" href="#login">
-              Open workspace <ArrowRight />
-            </a>
-            <a href="#explore" className="textM">
-              Explore the platform <ArrowDown />
-            </a>
+            <Plant />
           </div>
         </section>
         <nav className="chapterM" aria-label="Investigation chapters">

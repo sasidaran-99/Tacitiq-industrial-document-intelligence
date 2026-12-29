@@ -154,8 +154,8 @@ export default function GraphVisualizer() {
   }, [step, length, playing]);
   const active = new Set(path.slice(0, step).map((e) => e.id)),
     links = edges.filter((e) => rel === 'All relationships' || e.label === rel),
-    adjacent = links.filter((e) => e.source === sid || e.target === sid),
-    related = new Set([sid, ...adjacent.flatMap((e) => [e.source, e.target])]);
+    neighbors = links.filter((e) => e.source === sid || e.target === sid),
+    related = new Set([sid, ...neighbors.flatMap((e) => [e.source, e.target])]);
   const cause = mode === 'Root cause';
   const { pos, height, width } = cause ? root : network;
   const causal = links.filter(
@@ -182,9 +182,18 @@ export default function GraphVisualizer() {
       (rel === 'All relationships' || endpoints.has(n.id)),
   );
   const visible = new Set(shown.map((n) => n.id));
-  const drawn = (cause ? causal : links).filter(
-    (e) => visible.has(e.source) && visible.has(e.target),
+  const eligible = (cause ? causal : links).filter(
+    (e) =>
+      ![e.source, e.target].some((key) =>
+        hidden.includes(byId.get(key)?.type ?? ''),
+      ) &&
+      (visible.has(e.source) || visible.has(e.target)),
   );
+  const adjacent = eligible.filter((e) => e.source === sid || e.target === sid);
+  const drawn =
+    mode === 'List'
+      ? eligible
+      : eligible.filter((e) => visible.has(e.source) && visible.has(e.target));
   const drag = useRef<number[] | null>(null),
     svg = useRef<SVGSVGElement>(null);
   useEffect(() => {
@@ -210,16 +219,17 @@ export default function GraphVisualizer() {
       ? (extent - span) / 2
       : Math.max(0, Math.min(extent - span, point - span / 2));
   const box = [
-    (mode === 'Focus' && zoom >= 0
+    ((mode === 'Focus' || center) && zoom >= 0
       ? anchor[0] - w / 2
       : origin(width, w, anchor[0])) - pan[0],
-    (mode === 'Focus' && zoom >= 0
+    ((mode === 'Focus' || center) && zoom >= 0
       ? anchor[1] - h / 2
       : origin(height, h, anchor[1])) - pan[1],
     w,
     h,
   ];
   function fit() {
+    aim('');
     scale(-1);
     move([0, 0]);
   }
@@ -533,7 +543,15 @@ export default function GraphVisualizer() {
                 <Scan size={15} />
                 Fit view
               </button>
-              <button onClick={resetView}>Center</button>
+              <button
+                onClick={() => {
+                  aim(current || sid);
+                  scale(Math.max(1, fitScale));
+                  move([0, 0]);
+                }}
+              >
+                Center
+              </button>
               {!narrow && <small>Drag to pan</small>}
               <svg
                 className="mini"

@@ -104,6 +104,13 @@ test('record search, assistant evidence, theme, upload lifecycle and local sched
   await p.getByLabel('Send message').click();
   await p.getByText('Evidence and mentioned records').click();
   await p.locator('details a[href="#documents/d1"]').click();
+  await p.getByPlaceholder('Search title or tag').fill('no-such-record');
+  await expect(p.getByText('0 matching', { exact: true })).toBeVisible();
+  await expect(p.getByText(/Select a document or upload/)).toBeVisible();
+  await go(p, 'documents/upload');
+  await p.locator('input[type=file]').waitFor({ state: 'attached' });
+  await p.keyboard.press('Escape');
+  await expect(p).toHaveURL(/#documents$/);
   await p.getByRole('button', { name: 'Upload document' }).click();
   await p.locator('input[type=file]').setInputFiles({
     name: 'bad.exe',
@@ -178,18 +185,20 @@ test('live visual matrix and engineering interactions', async ({ page: p }) => {
     await p.setViewportSize({ width: 1440, height: 900 });
   }
   await p.goto('/', { waitUntil: 'domcontentloaded' });
-  await p.waitForSelector('canvas', { timeout: 20000 });
+  await p.locator('.plant .mapPin').first().waitFor();
   await inspect('landing');
   await p.setViewportSize({ width: 390, height: 844 });
   await p.reload({ waitUntil: 'domcontentloaded' });
-  await p.getByText('Explore interactive 3D').first().waitFor();
+  await p.getByRole('button', { name: 'Workshop' }).click();
   await shot(p, 'landing-390');
-  await p.getByText('Explore interactive 3D').first().click();
+  await p.getByRole('link', { name: 'Inspect the twin' }).click();
+  await p.locator('.tourStage .loadM').click();
   await p.waitForSelector('.axis:not(:empty)', {
     state: 'attached',
     timeout: 20000,
   });
   await p.setViewportSize({ width: 1440, height: 900 });
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await p.getByRole('link', { name: 'Explore the platform' }).click();
   await p.waitForTimeout(450);
   await shot(p, 'story');
@@ -489,6 +498,11 @@ test('non-default record identity survives module links, mobile reader and broke
       .click();
   await p.getByRole('button', { name: /TEST-42 Centrifugal/ }).click();
   await click('#dashboard/asset-2');
+  await expect(p.locator('.big')).toContainText(asset.tagNumber);
+  await p.getByLabel('Search equipment').fill('no-such-equipment');
+  await expect(p.getByText('No matching equipment.')).toBeVisible();
+  await expect(p.locator('.big')).toHaveCount(0);
+  await p.getByLabel('Search equipment').clear();
   await expect(p.locator('.big')).toContainText(asset.tagNumber);
   await click('#twin/TEST-42');
   await click('#dashboard/TEST-42');

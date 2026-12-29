@@ -892,7 +892,12 @@
   padding-block: clamp(60px, 9vw, 140px);
   background:
     linear-gradient(90deg, #0a1422 36%, #09152233),
-    url('/pump-preview.jpg') right center/auto 135% no-repeat,
+    repeating-radial-gradient(
+      ellipse at 88% 140%,
+      transparent 0 21px,
+      #27d6bc55 22px,
+      transparent 24px
+    ),
     #0a1422;
 }
 .closingM p {
@@ -1225,9 +1230,7 @@
     min-height: 300px;
   }
   .closingM {
-    background:
-      linear-gradient(90deg, #0a1422fa, #091522ab),
-      url('/pump-preview.jpg') center/cover;
+    background: var(--surface);
   }
   .motionSite button {
     min-height: 44px;
@@ -1509,5 +1512,40 @@
 @media (prefers-reduced-motion: no-preference) {
   .motionSite:not(.still) .processGuide p {
     animation: riseM var(--enter) both;
+  }
+}
+
+.illustratedGuide {
+  max-width: none;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+}
+.schematic {
+  grid-area: 1/2/4/3;
+  width: 100%;
+  color: var(--ice);
+  max-height: 260px;
+  background: radial-gradient(ellipse, #338aff1a, transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motionSite:not(.still) .schematic {
+    animation: riseM 0.42s both;
+  }
+  .onscreen .schematic line {
+    animation: flowGuide 4s linear infinite;
+  }
+  @keyframes flowGuide {
+    to {
+      stroke-dashoffset: -66;
+    }
+  }
+}
+@media (max-width: 850px) {
+  .illustratedGuide {
+    grid-template-columns: 100%;
+  }
+  .schematic {
+    grid-area: 2/1;
+    max-height: 170px;
   }
 }

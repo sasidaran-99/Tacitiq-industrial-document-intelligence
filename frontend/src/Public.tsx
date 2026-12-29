@@ -2,10 +2,14 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import './public.css';
 const Landing = lazy(() => import('./motion/Landing'));
+const requiresLogin = () =>
+  /^#(login|overview|chat|documents|graph|dashboard|twin|events|heatmap)(?:[/?]|$)/.test(
+    location.hash,
+  );
 export default function Public({ form }: { form: ReactNode }) {
-  const [login, set] = useState(location.hash === '#login');
+  const [login, set] = useState(requiresLogin());
   useEffect(() => {
-    const change = () => set(location.hash === '#login');
+    const change = () => set(requiresLogin());
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
@@ -30,16 +34,22 @@ export default function Public({ form }: { form: ReactNode }) {
         </a>
       </header>
       <div className="login">
-        <div className="exhibit gridfield">
-          <div className="line">
-            <span className="eyebrow">Engineering workspace</span>
-            <small>Illustrative model</small>
-          </div>
-          <img
-            className="poster"
-            src="/pump-preview.jpg"
-            alt="Illustrative centrifugal pump and electric drive assembly"
-          />
+        <div className="waveGate" aria-hidden="true">
+          <svg viewBox="0 0 560 480" fill="none">
+            {Array.from({ length: 76 }, (_, i) => (
+              <ellipse
+                key={i}
+                cx="280"
+                cy="240"
+                rx="218"
+                ry={68 + 42 * Math.sin(i * 0.083)}
+                stroke={i % 4 ? 'var(--interactive)' : 'var(--ai)'}
+                transform={'rotate(' + i * 2.37 + ' 280 240)'}
+                opacity={0.3 + i * 0.006}
+              />
+            ))}
+          </svg>
+          <img src="/mark.svg" alt="" />
         </div>
         <section className="auth">
           <span className="eyebrow">TacitIQ / Operator access</span>

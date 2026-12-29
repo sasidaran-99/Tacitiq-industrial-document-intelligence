@@ -41,7 +41,7 @@ try {
       await page.setViewportSize({ width, height });
       if (id === 'landing' && width === 390) {
         await page.reload({ waitUntil: 'domcontentloaded' });
-        await page.locator('.heroStage .poster').waitFor();
+        await page.locator('.siteMap').waitFor();
       }
       await page.waitForTimeout(
         ['graph', 'twin', 'landing'].includes(id) ? 1200 : 450,
@@ -70,7 +70,7 @@ try {
     await page.goto('http://localhost:3001/#login', { waitUntil: 'domcontentloaded' });
   } else {
     await page.goto('http://localhost:3001/', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('.heroStage .axis:not(:empty)', {
+    await page.waitForSelector('.siteMap', {
       state: 'attached',
     });
     await capture('landing');

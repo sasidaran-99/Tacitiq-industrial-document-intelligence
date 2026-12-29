@@ -357,9 +357,26 @@ export default function AssetDashboard() {
             .toLowerCase()
             .includes(q.toLowerCase()),
       ) ?? [],
-    a = id
-      ? assets.data?.find((a) => a.id === id || a.tagNumber === id)
-      : list[0];
+    matches = (item: Asset) => item.id === id || item.tagNumber === id,
+    missing = !!id && !!assets.data && !assets.data.some(matches),
+    a = missing ? undefined : (list.find(matches) ?? list[0]);
+  useEffect(() => {
+    if (missing || assets.error || assets.data?.length === 0) expand(true);
+  }, [missing, assets.error, assets.data?.length]);
+  useEffect(() => {
+    if (
+      !id ||
+      !location.hash.startsWith('#dashboard') ||
+      missing ||
+      !assets.data
+    )
+      return;
+    history.replaceState(
+      null,
+      '',
+      link('dashboard', a && (a.id === id || a.tagNumber === id) ? id : a?.id),
+    );
+  }, [a, id, missing, assets.data]);
   return (
     <div className="work dock assets">
       <div className={'inventory panes ' + (expanded ? '' : 'registerClosed')}>
@@ -407,7 +424,6 @@ export default function AssetDashboard() {
                 onClick={() => {
                   pick(x.id);
                   if (matchMedia('(max-width:960px)').matches) expand(false);
-                  history.replaceState(null, '', link('dashboard', x.id));
                 }}
               >
                 <EquipmentIcon type={x.assetType} />
@@ -418,9 +434,7 @@ export default function AssetDashboard() {
                 {pct(x.healthScore)}
               </button>
             ))}
-            {id && assets.data && !a && (
-              <p>Asset unavailable. Choose another record.</p>
-            )}
+            {missing && <p>Asset unavailable. Choose another record.</p>}
             {!list.length && !!assets.data?.length && (
               <p>No matching equipment.</p>
             )}

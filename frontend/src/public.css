@@ -221,3 +221,43 @@
     width: 100%;
   }
 }
+
+.waveGate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  order: 2;
+  overflow: hidden;
+  background: radial-gradient(ellipse closest-side, #10446366, transparent);
+}
+.waveGate svg {
+  width: 100%;
+  max-height: 70vh;
+}
+.waveGate img {
+  position: absolute;
+  width: 7%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waveGate svg {
+    animation: gate 45s infinite linear;
+  }
+}
+@keyframes gate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 960px) {
+  .waveGate {
+    display: none;
+  }
+  .public .login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .public .auth {
+    max-width: 450px;
+  }
+}
