@@ -34,6 +34,7 @@ POST /api/assets/{id}/telemetry requires a bearer token. The abnormal stage supp
 ## Rehearsal checks and recovery
 
 * Run python release/demo.py verify after review. The script reads the stored evidence, Neo4j links, telemetry identity and operator decision. Re-run after python release/stack.py restart.
+* Run python release/demo.py revision to replace a separate test report and check revision history and graph reconciliation. Use a separate lab for the live conflict test to keep P-936 sources independent.
 * Run python release/demo.py security on the lab only. It adds a restricted user and verifies denied access and keyword search.
 * Run python release/demo.py outage away from the presentation. It stops the rehearsal graph, reindexes the scan, checks a pending retry, restores Neo4j and interrupts backend processing. Allow several minutes for health checks. If interrupted, run python release/stack.py up and verify again. Do not run browser tests concurrently.
 * For browser coverage run npm ci and npx playwright install chromium in frontend, then python release/browser.py from the root. Use default ports. The tests write additional LAB readings and a test document. Static UI and mocked failure cases run alongside authenticated journeys. Run normal before the next demonstration.

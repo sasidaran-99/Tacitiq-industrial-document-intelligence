@@ -129,6 +129,31 @@ if stage in ("review","verify"):
     assert any(i["id"]==investigation and i["decision"]=="needs_evidence" for i in call("agents/investigations"))
     assert any(i["id"]==reading for i in call(p+"history"))
     print("Review and history verified")
+if stage=="revision":
+    import secrets
+    marker=secrets.token_hex(5)
+    def revision(limit,previous=None):
+        files={"file":("revision-"+marker+".txt",
+                       f"Pump P-936 inspection report\nReference {marker}\nTemperature limit: {limit} C\nSymptom: High vibration\nFault code: F99\n".encode()),
+               "docType":(None,"MANUAL")}
+        if previous:
+            files["replaces"]=(None,previous)
+        doc=str(uuid.UUID(call("documents/upload",files=files)["id"]))
+        wait_for(lambda: call("documents/"+doc)["embeddingStatus"]=="DONE")
+        wait_for(lambda: sql(f"select count(*) from work_jobs where kind='graph' and target='{doc}' and due is null and diagnostic is null")=="1")
+        projected=compose("exec","-T","neo4j","sh","-c",
+                          'export NEO4J_PASSWORD="$(printenv NEO4J_AUTH | cut -d/ -f2)"; cypher-shell -u neo4j --format plain',
+                          data=f"MATCH (e:Evidence {{documentId:'{doc}'}}) WHERE e.field='temperature limit' RETURN e.value;",capture=True)
+        assert f"{limit} C" in projected
+        if previous:
+            assert doc==previous and "81 C" not in projected
+        return doc
+    did=revision(81)
+    revision(85,did)
+    assert call("documents/"+did+"/processing")["version"]==2
+    assert call("documents/"+did+"/revisions")[0]["version"]==1
+    print("Version history and graph replacement verified")
+
 if stage=="security":
     call("documents/upload",files={"file":("unsupported.exe",b"MZ\x00\x00"),"docType":(None,"OTHER")},expected=[400,415,422])
     assert call("search",dict(query="ZETA-81",assetTag=tag))[0]["documentId"]==(work/"scan.pdf.id").read_text()
@@ -146,6 +171,8 @@ if stage=="security":
     call("agents/investigations/"+json.loads(record.read_text())[0]+"/review",dict(decision="supported",note="test"),expected=[404])
     call(p+"telemetry",{**sample(52,2,180),"source":"SENSOR"},expected=[403])
     assert not call("search",dict(query="ZETA-81",assetTag=tag))
+    restricted=call("agents/chat",dict(query=question))["response"]
+    assert did not in restricted and "ZETA-81" not in restricted
     print("Unsupported upload, keyword search, private sources, review and gateway checks passed")
 
 if stage=="outage":
@@ -196,5 +223,5 @@ if stage=="live":
                       (result["mode"]=="live" if required!="Insufficient evidence" else result["mode"]=="offline"))
     assert all(passed),"One or more cases not verified"
 
-if stage not in ["security","outage","live","register","documents","normal","abnormal","investigate","review","verify"]:
+if stage not in ["revision","security","outage","live","register","documents","normal","abnormal","investigate","review","verify"]:
     raise SystemExit("Unknown stage")

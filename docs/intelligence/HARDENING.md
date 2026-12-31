@@ -1,5 +1,7 @@
 # Enterprise hardening verification
 
+> Earlier host-lab measurements. See the [release report](../RELEASE.md) for subsequent container verification and current limitations.
+
 **Readiness verdict.** TacitIQ can support a controlled, supervised single-plant evaluation. The local document-to-condition workflow is real. Live model reasoning, physical device trust, multi-tenant authorization and production performance remain unverified. Keep engineering decisions with qualified operators.
 
 [Setup and API changes](OPERATIONS.md) · [Measurements and service evidence](hardening-evidence.json) · [Local change inventory](HARDENING-FILES.md) · [Previous baseline](README.md)
