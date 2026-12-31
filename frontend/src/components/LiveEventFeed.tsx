@@ -3,7 +3,7 @@ import { Session } from '../ui/session';
 import { useEffect, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import { Radio } from 'lucide-react';
-import { useData, link, type Asset, type Doc } from '../api/data';
+import { api, useData, link, type Asset, type Doc } from '../api/data';
 import { Dialog } from '../ui/controls';
 import { Panel, Select, Metric } from '../ui/parts';
 type EventRow = {
@@ -49,13 +49,33 @@ export default function LiveEventFeed() {
       heartbeatOutgoing: 4000,
       debug: () => {},
     });
+    client.beforeConnect = async () => {
+      client.connectHeaders = {
+        Authorization: 'Bearer ' + localStorage.tacitiq_token,
+      };
+    };
     client.onConnect = () => {
       if (!active) return;
-      client.subscribe('/topic/events', (msg) => {
+      client.subscribe('/topic/events', async (msg) => {
         if (!active) return;
         try {
           const b = JSON.parse(msg.body);
           if (typeof b.eventType !== 'string') throw Error();
+          if (
+            b.payload?.docId &&
+            typeof b.payload.docId === 'string' &&
+            !b.payload.title
+          ) {
+            try {
+              const doc = await api<Doc>(
+                'documents/' + encodeURIComponent(b.payload.docId),
+              );
+              if (!active) return;
+              b.payload.title = doc.title;
+            } catch {
+              return;
+            }
+          }
           const row = {
             id: msg.headers['message-id'] || crypto.randomUUID(),
             time: new Date().toLocaleString(),

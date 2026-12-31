@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   useData,
+  useCondition,
   link,
   pct,
   date,
@@ -46,6 +47,7 @@ export default function Overview() {
     pump = fleet.find((x) => /centrifugal pump/i.test(x.assetType)),
     mean = Number(s.data?.averageHealthScore),
     indexed = d.data?.filter((x) => x.embeddingStatus === 'DONE').length;
+  const condition = useCondition(selected?.id);
   const graph = useData<{
     elements: {
       data: {
@@ -245,6 +247,21 @@ export default function Overview() {
               <Origin kind="registered" />{' '}
               <b className="mono">{selected.tagNumber}</b>
               <h2>{selected.assetType}</h2>
+              <small className={condition.data?.alerts.length ? 'warn' : ''}>
+                {condition.error ||
+                  condition.data?.status ||
+                  'Checking measurements'}
+                {condition.data?.latest && (
+                  <>
+                    {' '}
+                    · {condition.data.latest.source} ·{' '}
+                    {condition.data.score == null
+                      ? 'Health unavailable'
+                      : pct(condition.data.score)}{' '}
+                    · {condition.data.alerts.length} active alerts
+                  </>
+                )}
+              </small>
               <p>
                 {selected.plantArea} · {selected.oemModel}
               </p>

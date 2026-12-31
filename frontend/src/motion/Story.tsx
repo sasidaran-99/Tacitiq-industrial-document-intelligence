@@ -100,7 +100,7 @@ const modules = [
 ] as const;
 function Capabilities() {
   const [i, set] = useState(0),
-    [, title, copy, id] = modules[i];
+    [SymbolIcon, title, copy, id] = modules[i];
   return (
     <section id="capabilities" data-chapter className="bandM">
       <div className="wrapM">
@@ -120,9 +120,7 @@ function Capabilities() {
             <small>Module guide</small>
             <h3>{title}</h3>
             <p>{copy}</p>
-            {i === 1 && (
-              <img loading="lazy" src="/pump-preview.jpg" alt="Pump assembly" />
-            )}
+            <SymbolIcon className="capabilityIcon" aria-hidden="true" />
             <a className="textM" href={i === 7 ? '#login' : '#' + id}>
               {i === 7 ? 'Sign in to inspect events' : 'Explore this workflow'}{' '}
               <ArrowRight />
@@ -149,7 +147,7 @@ export default function Story(props: Display) {
     <>
       <section id="explore" data-chapter className="wrapM bandM centerM">
         <span className="kicker">Investigation workflow</span>
-        <h2>One pump. Six places to look.</h2>
+        <h2>Six sources. One investigation.</h2>
         <p>
           A shift note mentions vibration. The inspection lives in a file. The
           person who remembers the last repair is about to change shifts. Start

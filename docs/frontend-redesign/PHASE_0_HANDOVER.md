@@ -3,7 +3,7 @@
 > **Phase:** 0 — Repository Synchronization, Restoration, Runtime Verification & Frontend Architecture Audit  
 > **Handover Target:** Astra 6 (Comprehensive Frontend Redesign)  
 > **Verified On:** 2026-12-08  
-> **Repository Location:** `C:\Users\Sasidaran\Desktop\Sasidaran\Projects\TacitIQ\EconomicTimes`  
+> **Repository Location:** `.`
 > **Remote Repository:** `https://github.com/sasidaran-99/Tacitiq-industrial-document-intelligence.git`
 
 ---
@@ -21,12 +21,12 @@ Phase 0 restored the broken local working tree, synchronized `main` with `origin
 ### Initial Audit Findings (Before Restoration)
 - **Local `main` commit:** `d711d65` (*Prepare application for production deployment*), **1 commit behind** `origin/main` (`cf13ff9` — *Update README.md*).
 - **Unstaged deletions:** **79 tracked files** under `backend/src/` were deleted locally (73 Java source files under `backend/src/main/java/com/tacitiq/...`, 5 Flyway migrations `V1`–`V5`, and 1 test file `TacitIqApplicationTests.java`).
-- **Root-cause determination:** Cross-checking the historical OneDrive directory (`C:\Users\Sasidaran\OneDrive\Desktop\Sasidaran\Projects\TacitIQ\EconomicTimes`) confirmed all 79 files existed there with `2026-10-08` timestamps and **0 diffs against `HEAD` (`d711d65`)**, confirming accidental loss during an incomplete move/OneDrive operation on `2026-10-08`.
+- **Root-cause determination:** Cross-checking the historical OneDrive directory (`.`) confirmed all 79 files existed there with `2026-10-08` timestamps and **0 diffs against `HEAD` (`d711d65`)**, confirming accidental loss during an incomplete move/OneDrive operation on `2026-10-08`.
 - **Modified `README.md`:** Contained a single-line accidental typo (`admin@tacitiq.com` → `tacitiq.cadmin@om`).
 - **Stashes / staged changes / untracked conflicts:** `git stash list` empty, `git diff --cached` empty, 0 untracked tracked-file conflicts.
 
 ### Synchronization Actions Taken (With User Approval)
-1. Backed up the local `README.md` diff to `C:\Users\Sasidaran\.gemini\antigravity\brain\c7b53145-8686-4cc6-8ab0-41f5757aed34\scratch\local_readme_diff_backup.patch`.
+1. Backed up the local `README.md` diff to `[local path omitted]`.
 2. Restored all 79 deleted backend files and `README.md` from `HEAD` (`git restore --source=HEAD -- backend README.md`, normalized LF via `git -c core.autocrlf=false restore --source=HEAD -- backend`).
 3. Fast-forwarded `main` to `origin/main` (`git pull --ff-only origin main`), advancing `main` to `cf13ff9` with a clean working tree.
 4. Created and switched to isolated branch `frontend/tacitiq-experience-redesign` from `cf13ff9`.
@@ -122,12 +122,12 @@ $env:SPRING_PROFILES_ACTIVE = "dev"
 $env:PORT = "8090"
 $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://127.0.0.1:5435/tacitiq"
 $env:SPRING_DATASOURCE_USERNAME = "postgres"
-$env:SPRING_DATASOURCE_PASSWORD = Read-Host "Local service password" -MaskInput
+# Supply SPRING_DATASOURCE_PASSWORD privately
 $env:SPRING_DATA_REDIS_HOST = "127.0.0.1"
 $env:SPRING_DATA_REDIS_PORT = "6380"
 $env:SPRING_NEO4J_URI = "bolt://127.0.0.1:7687"
 $env:SPRING_NEO4J_AUTHENTICATION_USERNAME = "neo4j"
-$env:SPRING_NEO4J_AUTHENTICATION_PASSWORD = Read-Host "Local service password" -MaskInput
+# Supply SPRING_NEO4J_AUTHENTICATION_PASSWORD privately
 cd backend
 java -jar target/backend-0.0.1-SNAPSHOT.jar
 ```
@@ -223,18 +223,18 @@ Verification combined a host webview browser session (`01`–`05b`, `06`) and a 
 
 | File | Lines | Responsibility |
 |------|-------|----------------|
-| [main.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/main.tsx) | 15 | React 18 `StrictMode` root + `GoogleOAuthProvider` |
-| [App.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/App.tsx) | 824 | Monolithic shell: JWT expiry check, global `window.fetch` 401/403 interceptor, Login split page, fixed `w-64` sidebar, header, profile dropdown, tab switcher |
-| [config.ts](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/api/config.ts) | 15 | `getApiUrl(path)` resolving `VITE_API_BASE_URL` or relative paths |
-| [ChatInterface.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/ChatInterface.tsx) | 553 | AI Copilot chat (`react-markdown` + `remark-gfm`), custom markdown blockquotes/badges/action links, mock voice button, hardcoded right context rail |
-| [DigitalTwin3D.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/DigitalTwin3D.tsx) | 373 | Raw Three.js scene (pump geometry, rotating shaft, bearing color health indicator, parameter sliders) |
-| [AssetDashboard.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/AssetDashboard.tsx) | 336 | Asset cards, Recharts `AreaChart`s (vibration & temperature), RUL/failure probability, SHAP bars, document summary |
-| [GraphVisualizer.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/GraphVisualizer.tsx) | 343 | Custom SVG node-link graph, hover attribute card, hardcoded RCA path simulator |
-| [DocumentIntelligence.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/DocumentIntelligence.tsx) | 584 | Multipart upload form, 3s polling document library, structured metadata cards, confidence bars, formatted text report console |
-| [KnowledgeLossHeatmap.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/KnowledgeLossHeatmap.tsx) | 353 | Retiring engineer risk cards + in-memory Interview Scheduler modal |
-| [LiveEventFeed.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/LiveEventFeed.tsx) | 163 | Dark terminal log viewer + `@stomp/stompjs` WebSocket client + client-side mock event fallback interval |
-| [index.css](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/index.css) | 69 | Tailwind directives, radial mesh body bg, `.glass-panel`, `.chat-workspace-bg`, custom scrollbars |
-| [tailwind.config.js](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/tailwind.config.js) | 38 | `brandBg`, `brandText`, `brandEmerald`, `brandAzure`, `brandMint`, `brandSky`, legacy `dark*` tokens, `glass`/`premium`/`hover-glow` shadows, `Inter` font |
+| [main.tsx](../../frontend/src/main.tsx) | 15 | React 18 `StrictMode` root + `GoogleOAuthProvider` |
+| [App.tsx](../../frontend/src/App.tsx) | 824 | Monolithic shell: JWT expiry check, global `window.fetch` 401/403 interceptor, Login split page, fixed `w-64` sidebar, header, profile dropdown, tab switcher |
+| [config.ts](../../frontend/src/api/config.ts) | 15 | `getApiUrl(path)` resolving `VITE_API_BASE_URL` or relative paths |
+| [ChatInterface.tsx](../../frontend/src/components/ChatInterface.tsx) | 553 | AI Copilot chat (`react-markdown` + `remark-gfm`), custom markdown blockquotes/badges/action links, mock voice button, hardcoded right context rail |
+| [DigitalTwin3D.tsx](../../frontend/src/components/DigitalTwin3D.tsx) | 373 | Raw Three.js scene (pump geometry, rotating shaft, bearing color health indicator, parameter sliders) |
+| [AssetDashboard.tsx](../../frontend/src/components/AssetDashboard.tsx) | 336 | Asset cards, Recharts `AreaChart`s (vibration & temperature), RUL/failure probability, SHAP bars, document summary |
+| [GraphVisualizer.tsx](../../frontend/src/components/GraphVisualizer.tsx) | 343 | Custom SVG node-link graph, hover attribute card, hardcoded RCA path simulator |
+| [DocumentIntelligence.tsx](../../frontend/src/components/DocumentIntelligence.tsx) | 584 | Multipart upload form, 3s polling document library, structured metadata cards, confidence bars, formatted text report console |
+| [KnowledgeLossHeatmap.tsx](../../frontend/src/components/KnowledgeLossHeatmap.tsx) | 353 | Retiring engineer risk cards + in-memory Interview Scheduler modal |
+| [LiveEventFeed.tsx](../../frontend/src/components/LiveEventFeed.tsx) | 163 | Dark terminal log viewer + `@stomp/stompjs` WebSocket client + client-side mock event fallback interval |
+| [index.css](../../frontend/src/index.css) | 69 | Tailwind directives, radial mesh body bg, `.glass-panel`, `.chat-workspace-bg`, custom scrollbars |
+| [tailwind.config.js](../../frontend/tailwind.config.js) | 38 | `brandBg`, `brandText`, `brandEmerald`, `brandAzure`, `brandMint`, `brandSky`, legacy `dark*` tokens, `glass`/`premium`/`hover-glow` shadows, `Inter` font |
 
 ---
 
@@ -288,24 +288,24 @@ Verification combined a host webview browser session (`01`–`05b`, `06`) and a 
 ## 15. Screenshots and Screenshot Locations
 
 **Primary Screenshot Directory:** `docs/frontend-redesign/screenshots/`  
-*(Mirrored in artifact scratch dir: `C:\Users\Sasidaran\.gemini\antigravity\brain\c7b53145-8686-4cc6-8ab0-41f5757aed34\scratch\screenshots\`)*
+*(Mirrored in artifact scratch dir: `[local path omitted]`)*
 
 | Screenshot File | View / State Captured |
 |-----------------|-----------------------|
-| [01_login.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/01_login.png) | Split-screen Login page (`1440x900`) |
-| [02_operations_assistant.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/02_operations_assistant.png) | Operations Assistant initial workspace + query chips |
-| [03_operations_assistant_response.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/03_operations_assistant_response.png) | Operations Assistant live backend response for `Pump P-101` |
-| [04a_digital_twin_3d_initial.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/04a_digital_twin_3d_initial.png) | 3D Digital Twin initial baseline state (`61%` health) |
-| [04b_digital_twin_3d_critical.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/04b_digital_twin_3d_critical.png) | 3D Digital Twin critical threshold (`1%` health, red bearing) |
-| [05a_asset_dashboard_p101.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/05a_asset_dashboard_p101.png) | Asset Dashboard (`P-101` selected) |
-| [05b_asset_dashboard_k201.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/05b_asset_dashboard_k201.png) | Asset Dashboard (`K-201` selected, `URGENT` action window) |
-| [06_knowledge_graph.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/06_knowledge_graph.png) | Knowledge Graph initial view |
-| [06b_knowledge_graph_traced.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/06b_knowledge_graph_traced.png) | Knowledge Graph after `Trace P-101 Bearing RCA` + node hover card |
-| [07_document_intelligence.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/07_document_intelligence.png) | Document Intelligence after uploading `sample_p101_sop.txt` (`DONE`) |
-| [08_workforce_planning.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/08_workforce_planning.png) | Workforce Planning with newly registered capture session |
-| [09_live_event_console.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/09_live_event_console.png) | Live Event Feed Console (STOMP `/topic/events`) |
-| [10_profile_menu.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/10_profile_menu.png) | Header Profile dropdown (`Platform Administrator`, `ADMIN`) |
-| [11_mobile_layout.png](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/docs/frontend-redesign/screenshots/11_mobile_layout.png) | Mobile viewport (`390x844`) illustrating fixed-sidebar overflow |
+| [01_login.png](../../docs/frontend-redesign/screenshots/01_login.png) | Split-screen Login page (`1440x900`) |
+| [02_operations_assistant.png](../../docs/frontend-redesign/screenshots/02_operations_assistant.png) | Operations Assistant initial workspace + query chips |
+| [03_operations_assistant_response.png](../../docs/frontend-redesign/screenshots/03_operations_assistant_response.png) | Operations Assistant live backend response for `Pump P-101` |
+| [04a_digital_twin_3d_initial.png](../../docs/frontend-redesign/screenshots/04a_digital_twin_3d_initial.png) | 3D Digital Twin initial baseline state (`61%` health) |
+| [04b_digital_twin_3d_critical.png](../../docs/frontend-redesign/screenshots/04b_digital_twin_3d_critical.png) | 3D Digital Twin critical threshold (`1%` health, red bearing) |
+| [05a_asset_dashboard_p101.png](../../docs/frontend-redesign/screenshots/05a_asset_dashboard_p101.png) | Asset Dashboard (`P-101` selected) |
+| [05b_asset_dashboard_k201.png](../../docs/frontend-redesign/screenshots/05b_asset_dashboard_k201.png) | Asset Dashboard (`K-201` selected, `URGENT` action window) |
+| [06_knowledge_graph.png](../../docs/frontend-redesign/screenshots/06_knowledge_graph.png) | Knowledge Graph initial view |
+| [06b_knowledge_graph_traced.png](../../docs/frontend-redesign/screenshots/06b_knowledge_graph_traced.png) | Knowledge Graph after `Trace P-101 Bearing RCA` + node hover card |
+| [07_document_intelligence.png](../../docs/frontend-redesign/screenshots/07_document_intelligence.png) | Document Intelligence after uploading `sample_p101_sop.txt` (`DONE`) |
+| [08_workforce_planning.png](../../docs/frontend-redesign/screenshots/08_workforce_planning.png) | Workforce Planning with newly registered capture session |
+| [09_live_event_console.png](../../docs/frontend-redesign/screenshots/09_live_event_console.png) | Live Event Feed Console (STOMP `/topic/events`) |
+| [10_profile_menu.png](../../docs/frontend-redesign/screenshots/10_profile_menu.png) | Header Profile dropdown (`Platform Administrator`, `ADMIN`) |
+| [11_mobile_layout.png](../../docs/frontend-redesign/screenshots/11_mobile_layout.png) | Mobile viewport (`390x844`) illustrating fixed-sidebar overflow |
 
 ---
 
@@ -323,9 +323,9 @@ Verification combined a host webview browser session (`01`–`05b`, `06`) and a 
 
 Only 3 tracked files were minimally modified on branch `frontend/tacitiq-experience-redesign` (`+30/-22` lines):
 
-1. [vite.config.ts](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/vite.config.ts): Added `loadEnv` + env support (`VITE_PORT`, `VITE_DEV_PROXY_TARGET`) defaulting to `3000` and `http://localhost:8080`, allowing isolated `:3001 -> :8090` REST & WebSocket proxying without changing default behavior.
-2. [ChatInterface.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/ChatInterface.tsx): Fixed 3 ESLint errors (`no-useless-escape`, `no-misleading-character-class`) in `h4` heading stripping regexes (lines 214–215).
-3. [DocumentIntelligence.tsx](file:///c:/Users/Sasidaran/Desktop/Sasidaran/Projects/TacitIQ/EconomicTimes/frontend/src/components/DocumentIntelligence.tsx): Wrapped `fetchDocs` in `useCallback` with functional `setSelectedDoc` updater to resolve `react-hooks/exhaustive-deps` warning (lines 38–60).
+1. [vite.config.ts](../../frontend/vite.config.ts): Added `loadEnv` + env support (`VITE_PORT`, `VITE_DEV_PROXY_TARGET`) defaulting to `3000` and `http://localhost:8080`, allowing isolated `:3001 -> :8090` REST & WebSocket proxying without changing default behavior.
+2. [ChatInterface.tsx](../../frontend/src/components/ChatInterface.tsx): Fixed 3 ESLint errors (`no-useless-escape`, `no-misleading-character-class`) in `h4` heading stripping regexes (lines 214–215).
+3. [DocumentIntelligence.tsx](../../frontend/src/components/DocumentIntelligence.tsx): Wrapped `fetchDocs` in `useCallback` with functional `setSelectedDoc` updater to resolve `react-hooks/exhaustive-deps` warning (lines 38–60).
 
 *(Plus gitignored `frontend/.env.local` for local port/proxy/`VITE_GOOGLE_CLIENT_ID`, and Phase 0 documentation/screenshots under `docs/frontend-redesign/`.)*
 
@@ -344,7 +344,7 @@ Only 3 tracked files were minimally modified on branch `frontend/tacitiq-experie
 
 ## 19. Instructions for Astra 6 to Resume Development
 
-1. **Confirm active branch & workspace:** Ensure working directory is `C:\Users\Sasidaran\Desktop\Sasidaran\Projects\TacitIQ\EconomicTimes` on branch `frontend/tacitiq-experience-redesign` (do **not** merge to `main` prematurely).
+1. **Confirm active branch & workspace:** Ensure working directory is `.` on branch `frontend/tacitiq-experience-redesign` (do **not** merge to `main` prematurely).
 2. **Verify running local services before UI work:**
    - Frontend dev server: `http://localhost:3001/` (already running via `frontend/.env.local` proxying to `:8090`)
    - Backend API: `http://127.0.0.1:8090` (`/actuator/health` -> `UP`)

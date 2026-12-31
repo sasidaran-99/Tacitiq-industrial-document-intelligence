@@ -1,308 +1,68 @@
-# TacitIQ — Unified Asset & Operations Brain
-
-TacitIQ is an Enterprise AI Knowledge Intelligence Platform designed to preserve critical tribal knowledge, predict mechanical failures, audit safety procedures, and render real-time interactive 3D digital twins.
-
-The platform combines Artificial Intelligence, Knowledge Graphs, Industrial Document Intelligence, Predictive Maintenance, and Digital Twin technologies into a unified operations platform that assists plant engineers, maintenance teams, and industrial operators in making data-driven decisions.
-
----
-
-## 🚀 Live Demo
-
-- 🌐 **Application:** https://tacitiq-industrial-document-intelli.vercel.app
-
-> **Demo Credentials**
->
-> **Email:** `admin@tacitiq.com`  
-> **Password:** `password`
-
----
-
-# ✨ Features
-
-- 🔐 Enterprise Authentication (JWT + Google OAuth + Role-Based Access Control)
-- 🤖 AI-powered Operations Assistant with Enterprise SaaS Workspace
-- 💬 Smart Query Suggestions & Session History
-- 🚨 Live Operational Context (Alerts, Connected AI Agents & Facility Health)
-- 📄 Industrial Document Intelligence with OCR & Metadata Extraction
-- 🕸 Interactive Neo4j Knowledge Graph Visualization
-- 📊 Real-time Asset Health & Telemetry Dashboard
-- ⚙️ Interactive 3D Digital Twin
-- 📈 Predictive Maintenance & Failure Analysis
-- 👷 Workforce Planning & Knowledge Loss Risk Assessment
-- 📡 Live Event Streaming using WebSockets
-- 🗄 PostgreSQL + pgvector for Structured & Vector Data
-- 🔍 AI-assisted Asset Search & Root Cause Analysis
-
----
-
-# 🏗 Project Modules
-
-- Operations Assistant
-- Asset Dashboard
-- Digital Twin
-- Knowledge Graph
-- Document Intelligence
-- Workforce Planning
-- Live Event Console
-- Authentication & Security (Local JWT + Google OAuth Identity Provider)
-- Predictive Maintenance Engine
-
----
-
-# Technical Architecture
-
-## Backend Stack
-
-- **Language & SDK:** Java 21 (Eclipse Temurin)
-- **Framework:** Spring Boot 3.3.0
-  - Spring Web
-  - Spring Security
-  - Spring Data JPA
-  - Spring Data Neo4j
-  - Spring WebSocket
-  - Spring Cache
-- **Token Verification:** Nimbus JOSE JWT Library (JWKS Verification)
-- **AI Engine:** Spring AI with Vertex AI Gemini
-- **Database Migrations:** Flyway
-- **Build Tool:** Maven
-
-## Frontend Stack
-
-- **Runtime:** React 18 + Vite + TypeScript
-- **OAuth Library:** `@react-oauth/google` SDK
-- **Styling:** TailwindCSS
-- **3D Viewer:** Three.js
-- **Knowledge Graph:** SVG Interactive Node-Link Graph
-- **Charts:** Recharts
-
-## Database & Event Stack
-
-- **Primary Database:** PostgreSQL 16 + pgvector
-- **Knowledge Graph:** Neo4j 5.x
-- **Caching:** Redis
-- **Streaming:** Spring ApplicationEventPublisher + STOMP WebSockets (SockJS)
-
----
-
-# System Architecture
-
-```
-                             React + Vite Frontend
-                                      │
-                                      ▼
-                      Enterprise Authentication Layer
-                       (Google OAuth + JWT + RBAC)
-                                      │
-                                      ▼
-                           Spring Boot REST APIs
-                                      │
-          ┌──────────────┬───────────────┬───────────────┬──────────────┐
-          ▼              ▼               ▼               ▼              ▼
-     PostgreSQL      Neo4j         Redis Cache      Spring AI     WebSockets
-     (pgvector)   Knowledge Graph                   Gemini       Live Events
-```
----
-
-# Folder Structure
-
-```text
-tacitiq/
-├── backend/
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/
-│   │   │   │   └── com/tacitiq/
-│   │   │   │       ├── core/                 # Security, Configuration, WebSockets
-│   │   │   │       └── modules/              # Authentication, Assets, AI, Graph, Documents...
-│   │   │   └── resources/
-│   │   │       ├── db/
-│   │   │       │   └── migration/            # Flyway Migrations
-│   │   │       └── application.yml
-│   └── pom.xml
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/                       # Reusable UI Components
-│   │   ├── App.tsx
-│   │   ├── main.tsx
-│   │   ├── index.css
-│   │   └── vite-env.d.ts
-│   ├── public/
-│   ├── Dockerfile
-│   ├── nginx.conf
-│   ├── package.json
-│   ├── tailwind.config.js
-│   ├── vite.config.ts
-│   └── .env.example
-│
-├── docs/
-├── docker-compose.yml
-├── LICENSE
-└── README.md
-```
+# TacitIQ
 
----
+TacitIQ connects industrial equipment records, inspection documents and condition history. An operator investigating a pump can see which measurements crossed configured limits, open the source page behind an inspection recommendation and record what still needs review.
 
-# Installation & Running Locally
+Maintenance information often sits in separate manuals, scans, shift notes and trend displays. This project brings those records together in eight workspaces covering overview, assistant, documents, dashboard, graph, digital twin, heatmap and events.
 
-## Prerequisites
+## How the system works
 
-- Java 21 JDK
-- Maven 3.9+
-- Node.js v20+
-- Docker Desktop
+~~~mermaid
+flowchart LR
+  UI[React and Three.js] -->|Nginx HTTP and STOMP| API[Spring Boot]
+  API --> SQL[(PostgreSQL and pgvector)]
+  API --> R[(Redis)]
+  API --> F[(Upload volume)]
+  SQL -->|Durable work| W[Spring workers]
+  W --> CPU[RapidOCR and MiniLM on CPU]
+  CPU --> SQL
+  W --> G[(Neo4j)]
+  G --> API
+  API -. Optional passage selection .-> AI[Gemini]
+~~~
 
----
+PDF text or image OCR is split into page-linked passages. Local embeddings support semantic retrieval alongside keyword matches. A background projection connects extracted fields to equipment. The condition service evaluates timestamped measurements against configured limits and publishes updates. The assistant renders authorized evidence and citations. The reviewer records a decision separately from the answer.
 
-## Option 1 — Docker Compose (Recommended)
+## Run a local rehearsal
 
-Starts the complete platform:
+Use a **fresh checkout** and Docker Compose v2 or newer with Linux containers. Allow 4 CPUs, 8 GB RAM and 12 GB free disk as a starting budget. Use x86-64 with AVX2, JDK 17 or 21, Maven 3.9, Node 20.19+ or 22.13+ with npm (tested with 22.18.0) and Python 3.12 in a virtual environment. Initial preparation needs access to Maven, npm, PyPI, Docker Hub, Debian and Hugging Face. Run from the repository root. Create the environment with python -m venv .venv and activate it with .\.venv\Scripts\Activate.ps1 in PowerShell or source .venv/bin/activate on Linux.
 
-- PostgreSQL
-- pgvector
-- Neo4j
-- Redis
-- Spring Boot Backend
-- React Frontend
-
-```bash
-docker compose up --build
-```
-
-Application:
+~~~sh
+python -m pip install -r release/requirements.txt
+python release/stack.py init
+python release/build.py
+python release/stack.py up
+python release/stack.py account
+python release/demo.py register
+python release/demo.py documents
+python release/demo.py normal
+~~~
 
-```
-http://localhost:3000
-```
-
----
-
-## Option 2 — Run Services Individually
-
-### Start Databases
-
-```bash
-docker compose up -d postgres neo4j redis
-```
-
-### Backend
-
-```bash
-cd backend
-mvn spring-boot:run
-```
-
-Runs at:
+Open [the local workspace](http://localhost:13001). Sign in with the generated TACITIQ_TEST_EMAIL and TACITIQ_TEST_PASSWORD in the private .release/demo.env file. Keep it off screen. The account command provisions one administrator for this disposable project only. A repeat leaves the existing account unchanged. Use the [five-minute script](docs/DEMO.md) to trigger the fault and review.
 
-```
-http://localhost:8080
-```
+The build runs Maven tests, verifies model checksums, uses npm ci and prepares a static UI without local Vite overrides. The wrapper runs Docker Compose up with build and health checks, a random project name, project-scoped network and fresh named volumes. Only Nginx and the API bind to loopback. Check health at [Actuator](http://127.0.0.1:18091/actuator/health). Run **python release/stack.py ps**, **restart** or **stop** using the same wrapper. Stop preserves all volumes. Keep the private file with its volumes. Use a separate checkout and free ports for another lab. Never point these commands at an existing installation.
 
-### Frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Runs at:
+For local source development see [engineering operations](docs/intelligence/OPERATIONS.md). The current release procedure above supersedes historical lab commands. For a manually managed new Compose project, prepare artifacts first, copy .env.example to .env, supply unique random values and use an unused project name with docker compose -p NAME up -d --build --wait. Provision identities separately. Production mode blocks historical development seed logins. Existing migrations include sample records. Treat the entire rehearsal as synthetic.
 
-```
-http://localhost:3000
-```
+## Configuration and safeguards
 
----
+|Setting|Meaning|
+|---|---|
+|DATABASE_PASSWORD, NEO4J_PASSWORD, REDIS_PASSWORD|Separate private values generated by init|
+|JWT_SECRET|Random signing secret of at least 32 bytes|
+|UI_PORT, API_PORT|Default 13001 and 18091. Use localhost for the UI origin|
+|TACITIQ_MODELS, TACITIQ_PYTHON|Container uses /opt/models and Python on PATH. For host use set both explicitly|
+|TACITIQ_AI_UPLOAD_DIR|Persistent /data/uploads inside backend|
+|AI_PROVIDER, AI_OFFLINE|Compose uses gemini and defaults to offline|
+|GEMINI_MODEL, GEMINI_API_KEY|Authorized model ID and private key for opt-in testing|
 
-# 🔑 Environment Variables
+The backend image includes RapidOCR 1.4.4, ONNX Runtime 1.22.1 and tokenizers 0.21.4. The model installer pins the MiniLM-L6-v2 revision and verifies both artifacts with SHA-256. Inference runs locally. Preserve the original files, database and signing configuration together. Missing weights or an unavailable graph can impair retrieval. Check document processing status before presenting.
 
-Create a `.env` file:
+For an authorized live test, put GEMINI_API_KEY and GEMINI_MODEL in the ignored root .env or the launching environment. Set AI_OFFLINE=false in .release/demo.env and rerun the up command. Only use approved test records. Evidence sent to the provider can include document text. A valid response can select an existing passage. Citations and findings remain constrained by the application. Inspect the authenticated GET /api/agents/provider and each chat response mode. HTTP 403, timeouts, unusable selections and missing credentials do not establish live inference. Restore AI_OFFLINE=true and run up for local fallback.
 
-```env
-# Google OAuth
-GOOGLE_CLIENT_ID=your_google_client_id
-VITE_GOOGLE_CLIENT_ID=your_google_client_id
+Keep secrets out of shell history, browser bundles, logs, screenshots and Compose configuration dumps. Restrict access to Docker and private files. Use TLS and secure cookie handling outside the loopback lab. Do not expose Vite publicly. Never use demo limits for operational decisions.
 
-# Vertex AI / Gemini
-GEMINI_API_KEY=your_gemini_api_key
-```
+## Verification and scope
 
-### Authentication
+Run the [rehearsal and browser tests](docs/DEMO.md). The [hardening report](docs/intelligence/HARDENING.md) documents earlier fault injection, authorization checks and measurement limits. Historical Python capture tests require their original private lab captures. They do not recreate those experiments on a clean checkout.
 
-TacitIQ supports two authentication methods:
-
-- Google OAuth (Recommended)
-- Local JWT Authentication using pre-seeded enterprise accounts
-
-If Google OAuth credentials are not configured, the application automatically falls back to local authentication for development and demonstration purposes.
-
-If no Gemini API key is configured, the AI assistant automatically runs in Offline Mock Mode.
----
-
-# Pre-seeded Credentials
-
-| Role | Email | Password |
-|------|-------|----------|
-| System Admin | admin@tacitiq.com | password |
-| Plant Manager | manager@tacitiq.com | password |
-| Maintenance Engineer | engineer@tacitiq.com | password |
-| HSE Officer | hse@tacitiq.com | password |
-| Reliability Engineer | reliability@tacitiq.com | password |
-
----
-
-# REST Endpoints Overview
-
-| Method | Endpoint | Description | Auth |
-|---------|----------|-------------|------|
-| POST | `/api/auth/login` | Local JWT Authentication | No |
-| POST | `/api/auth/google` | Google OAuth Authentication | No |
-| POST | `/api/auth/refresh` | Refresh JWT Token | No |
-| GET | `/api/assets` | Retrieve Asset Registry | User |
-| GET | `/api/assets/{id}/telemetry` | Live Telemetry | User |
-| POST | `/api/documents/upload` | Upload Industrial Documents | Engineer |
-| POST | `/api/agents/chat` | AI Operations Assistant | User |
-| GET | `/api/agents/predict/{assetId}` | Predictive Maintenance | User |
-| GET | `/api/agents/retirement-risk` | Workforce Planning | User |
-| GET | `/api/graph/nodes` | Knowledge Graph | User |
----
-
-# 📸 Screenshots
-
-
-| Module | Screenshot |
-|---------|------------|
-| Login | `docs/images/login.png` |
-| Asset Dashboard | `docs/images/dashboard.png` |
-| Operations Assistant (Chat 1) | `docs/images/chat1.png` |
-| Operations Assistant (Chat 2) | `docs/images/chat2.png` |
-| Digital Twin | `docs/images/digital-twin.png` |
-| Knowledge Graph | `docs/images/graph.png` |
-| Document Intelligence | `docs/images/document-intelligence.png` |
-| Workforce Planning | `docs/images/workforce.png` |
-
----
-
-# 📄 Project Report
-
-Access the complete project documentation below:
-
-📘 **Project Report (PDF):**  
-[TacitIQ Project Report](docs/TacitIQ_Project_Report.pdf)
-
----
-
-# Future Enhancements
-
-- Real-time IoT Sensor Integration
-- Remaining Useful Life (RUL) Prediction
-- SAP / IBM Maximo Integration
-- Semantic PDF Search
-- Multi-Plant Asset Federation
-- Advanced Failure Mode Detection
-- Streaming AI Responses
-- Voice-enabled Operations Assistant
-- LLM-powered Maintenance Report Generation
-- Predictive Spare Parts Inventory
-
-
+See [release notes](docs/RELEASE.md) for measured results and open issues. Simulated LAB measurements exercise ingestion and health calculations. Physical sensors, diagnostic accuracy, safety certification and production scale remain unverified. Future work includes field calibration, authenticated gateway trials, restore drills and dependency maintenance.

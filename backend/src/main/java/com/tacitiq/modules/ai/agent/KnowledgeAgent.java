@@ -33,7 +33,7 @@ public class KnowledgeAgent {
     }
 
     public String answerQuery(String query, String userContext, Map<String, Object> chatContext) {
-        log.info("Knowledge Agent executing orchestrator pipeline for query: '{}'", query);
+
 
         // 1. Determine intent using QueryRouter
         QueryRouter.RoutingResult routing = queryRouter.route(query, chatContext);
@@ -47,16 +47,21 @@ public class KnowledgeAgent {
                 query
         );
 
-        // 3. Resolve using live LLM or offline template renderer
-        if (!chatService.isMockFallback() && chatService.isChatModelAvailable()) {
-            String systemPrompt = promptBuilder.buildSystemPrompt(data);
-            String response = chatService.generateResponse(systemPrompt, query);
-            if (response != null) {
-                return response;
-            }
-        }
+        if (query.matches("(?is).*\\bserial\\b.*") && data.get("sourceText") instanceof java.util.List<?> sources
+                && sources.stream().noneMatch(s -> s.toString().matches("(?is).*\\bserial(?: number)?\\s*[:=].+")))
+            return "Insufficient evidence. No serial number is established by the retrieved records.";
 
-        // Offline template fallback
+        // The model can select a passage but cannot invent a citation, instruction or diagnosis.
+        if (data.get("targetAsset")!=null && !data.containsKey("rankingType") &&
+                !chatService.isMockFallback() && chatService.isChatModelAvailable()
+                && data.get("snippets") instanceof java.util.List<?> snippets && !snippets.isEmpty()
+                && !ContextBuilder.suspicious(query) && !data.containsKey("invalidAssetTag")) {
+            String selected=chatService.generateResponse(promptBuilder.buildSystemPrompt(data)
+                    +"\nSelect the most relevant excerpt. Return only its one-based integer index in sourceText, or 0 if insufficient.",query);
+            if(selected!=null && selected.trim().matches("[1-4]") && Integer.parseInt(selected.trim())<=snippets.size()){
+                data.put("selectedExcerpt",Integer.parseInt(selected.trim()));
+            }else chatService.begin();
+        }
         return promptBuilder.renderOfflineResponse(data);
     }
 

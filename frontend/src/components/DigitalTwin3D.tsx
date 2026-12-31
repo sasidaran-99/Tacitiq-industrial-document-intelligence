@@ -14,7 +14,15 @@ import {
 } from 'lucide-react';
 import Scene from './Scene';
 import { parts, descriptions, type Part } from './pumpModel';
-import { target, link, useData, pct, type Asset } from '../api/data';
+import {
+  target,
+  link,
+  useCondition,
+  useData,
+  pct,
+  type Asset,
+  type Condition,
+} from '../api/data';
 import { Panel, Select } from '../ui/parts';
 export default function DigitalTwin3D() {
   const registry = useData<Asset[]>('assets');
@@ -37,6 +45,34 @@ export default function DigitalTwin3D() {
     [temp, warm] = useState(45),
     [panel, setPanel] = useState('Component'),
     [full, expand] = useState(false);
+  const condition = useCondition(asset?.id);
+  const [manual, setManual] = useState(false);
+  const [sample, chooseSample] = useState('');
+  const source = condition.data?.latest?.source;
+  const history = useData<Condition[]>(
+    asset && source ? 'assets/' + asset.id + '/playback?source=' + source : '',
+    15000,
+  );
+  const frames = Array.isArray(history.data) ? history.data : [];
+  const past = frames.find((frame) => frame.latest?.id === sample);
+  const state = past ?? condition.data;
+  const reading = state?.latest;
+  const connected =
+    !!reading &&
+    !manual &&
+    state.status !== 'STALE' &&
+    /pump/i.test(asset?.assetType ?? '');
+  const metrics = connected ? reading.values : null;
+  const affected = state?.alerts
+    .map((a) => state.thresholds[a.metric]?.component)
+    .map((c) =>
+      parts.find(
+        (n) =>
+          n.toLowerCase().replace(/s$/, '') ===
+          c?.trim().toLowerCase().replace(/s$/, ''),
+      ),
+    )
+    .filter(Boolean);
   function camera(v: string) {
     orient(v);
     turn((x) => x + 1);
@@ -80,6 +116,70 @@ export default function DigitalTwin3D() {
           </button>
         </div>
       </div>
+      {asset && (
+        <div className="line">
+          <small
+            role="status"
+            data-testid="twin-condition"
+            className={state?.alerts.length ? 'warn' : ''}
+          >
+            {past ? 'Historical · ' : ''}
+            {condition.error
+              ? 'Offline'
+              : (state?.status ?? 'Checking readings')}{' '}
+            {reading && (
+              <>
+                {' '}
+                · {reading.source} / {reading.sourceId} ·{' '}
+                {new Date(reading.timestamp).toLocaleString()} · Health{' '}
+                {state.score == null ? 'unavailable' : pct(state.score)}
+                <br />
+                {Object.entries(reading.values)
+                  .map(([k, v]) => k + ' ' + v + ' ' + reading.units[k])
+                  .join(' · ')}
+                <br />
+                {state.reasons.join(' · ')}
+              </>
+            )}{' '}
+            · {connected ? 'Measurement view' : 'Local simulation'}{' '}
+            {state?.alerts.length
+              ? ' · ' + state.alerts.length + ' alerts'
+              : ''}
+          </small>
+          {frames.length > 0 && (
+            <label>
+              Observation{' '}
+              <select
+                aria-label="Observation"
+                value={past ? sample : ''}
+                onChange={(e) => {
+                  chooseSample(e.target.value);
+                  setManual(false);
+                }}
+              >
+                <option value="">Current</option>
+                {frames.map(
+                  (f) =>
+                    f.latest && (
+                      <option key={f.latest.id} value={f.latest.id}>
+                        {new Date(f.latest.timestamp).toLocaleString()} ·{' '}
+                        {f.status}
+                      </option>
+                    ),
+                )}
+              </select>
+            </label>
+          )}
+          {reading &&
+            !past &&
+            /pump/i.test(asset.assetType) &&
+            state.status !== 'STALE' && (
+              <button onClick={() => setManual(!manual)}>
+                {manual ? 'Follow readings' : 'Try simulation'}
+              </button>
+            )}
+        </div>
+      )}
       <div className="split">
         <div className="stack">
           <div className="plate gridfield">
@@ -107,12 +207,21 @@ export default function DigitalTwin3D() {
                 explode,
                 transparent: ghost,
                 isolate,
-                thermal,
+                thermal: connected
+                  ? metrics?.temperature != null &&
+                    (thermal ||
+                      !!state.alerts.some((a) => a.metric === 'temperature'))
+                  : thermal,
                 low,
-                running,
-                rpm,
-                vibration,
-                temp,
+                running:
+                  running &&
+                  (manual || (!condition.error && state?.status !== 'STALE')) &&
+                  (!connected || !!metrics?.rpm),
+                rpm: metrics ? Math.min(3600, metrics.rpm ?? 0) : rpm,
+                vibration: metrics
+                  ? Math.min(10, metrics.vibration ?? 0)
+                  : vibration,
+                temp: metrics ? Math.min(110, metrics.temperature ?? 0) : temp,
               }}
             />
             <div className="tools">
@@ -160,8 +269,11 @@ export default function DigitalTwin3D() {
           </small>
           <p>
             Illustrative geometry, independent of manufacturer dimensions.
-            Motion is slowed and vibration exaggerated. Heat tint represents the
-            simulation input only.
+            Motion is slowed and vibration exaggerated. Heat tint uses{' '}
+            {connected
+              ? 'reported temperature when available'
+              : 'the simulation input'}
+            .
           </p>
         </div>
         <aside className={'stack twinPanels ' + panel}>
@@ -202,6 +314,7 @@ export default function DigitalTwin3D() {
                         onClick={() => select(n)}
                       >
                         {n}
+                        {connected && affected?.includes(n) ? ' · Alert' : ''}
                       </button>
                     ))}
                   </div>
@@ -211,19 +324,26 @@ export default function DigitalTwin3D() {
             <p>{part && descriptions[part]}</p>
             {asset && (
               <small className="healthNote">
-                Registry · {asset.tagNumber} · {pct(asset.healthScore)} overall
-                health. Component health unavailable.
+                Registry · {asset.tagNumber} · {pct(asset.healthScore)}{' '}
+                supplied. Component alerts follow mapped thresholds.
               </small>
             )}
-            <code>
-              {part === 'Bearings'
-                ? temp + ' °C / ' + vibration + ' mm/s'
-                : part === 'Base'
-                  ? 'Stationary frame'
-                  : part === 'Volute' || part === 'Pipework'
-                    ? 'Stationary casing'
-                    : rpm + ' rpm setpoint'}
-            </code>
+            {connected ? (
+              <code>
+                {[...new Set(affected?.filter(Boolean))].join(' · ') ||
+                  'No mapped alerts'}
+              </code>
+            ) : (
+              <code>
+                {part === 'Bearings'
+                  ? temp + ' °C / ' + vibration + ' mm/s'
+                  : part === 'Base'
+                    ? 'Stationary frame'
+                    : part === 'Volute' || part === 'Pipework'
+                      ? 'Stationary casing'
+                      : rpm + ' rpm setpoint'}
+              </code>
+            )}
           </Panel>
           <Panel
             title="Local simulation"
@@ -268,6 +388,7 @@ export default function DigitalTwin3D() {
                   </code>
                 </span>
                 <input
+                  disabled={connected}
                   type="range"
                   aria-valuetext={x.value + ' ' + x.unit}
                   aria-label={x.name}
