@@ -15,6 +15,7 @@ import com.tacitiq.modules.maintenance.entity.MaintenanceRecord;
 import com.tacitiq.modules.maintenance.repository.MaintenanceRecordRepository;
 import com.tacitiq.modules.document.repository.DocumentRepository;
 import com.tacitiq.modules.document.entity.Document;
+import com.tacitiq.modules.ai.repository.DocumentChunkRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -37,7 +38,16 @@ public class ContextBuilder {
     private final GraphService graphService;
     private final DocumentRepository documentRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.tacitiq.modules.asset.service.ConditionService conditions;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.tacitiq.modules.search.controller.SearchController retrieval;
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.neo4j.driver.Driver driver;
+    private final DocumentChunkRepository chunks;
+
     public ContextBuilder(
+            DocumentChunkRepository chunks,
             AssetService assetService,
             IncidentService incidentService,
             UserRepository userRepository,
@@ -45,6 +55,7 @@ public class ContextBuilder {
             MaintenanceRecordRepository maintenanceRecordRepository,
             GraphService graphService,
             DocumentRepository documentRepository) {
+        this.chunks = chunks;
         this.assetService = assetService;
         this.incidentService = incidentService;
         this.userRepository = userRepository;
@@ -79,11 +90,44 @@ public class ContextBuilder {
             
             if (matchingAsset != null) {
                 context.put("targetAsset", matchingAsset);
+                context.put("question", query);
+                var state=conditions.state(matchingAsset.getId(),null);
+                context.put("observations",state);
+                context.put("history",conditions.history(matchingAsset.getId(),3,
+                        state.latest()==null?null:com.tacitiq.modules.asset.service.ConditionService.Origin.valueOf(state.latest().source())));
+                String equipmentTag=matchingAsset.getTagNumber();
+                var hits=retrieval.rank(query,equipmentTag,null);
+                context.put("contradictions",retrieval.conflicts(equipmentTag).stream()
+                        .filter(c->!suspicious(c.get("records"))).toList());
+                if(hits.isEmpty() && !state.alerts().isEmpty() &&
+                   query.matches("(?is).*(investigat|diagnos|anomal|inspect|abnormal|fault).*")){
+                    String metrics=state.alerts().stream().map(a->a.get("metric").toString()).collect(Collectors.joining(" "));
+                    hits=retrieval.rank(metrics+" inspection symptom procedure",equipmentTag,null);
+                }
+                hits=hits.stream().filter(c->!suspicious(c.get("content")) && !suspicious(c.get("title"))).limit(4).toList();
+                context.put("snippets",hits.stream().map(c->c.get("content").toString()).toList());
+                var sources=hits.stream().limit(4).map(c-> c.get("title")+" ["+c.get("documentId")+
+                        ", v"+c.get("version")+", page "+c.get("page")+", chunk "+((Number)c.get("chunkIndex")).intValue()+"] "+c.get("content")).toList();
+                context.put("sourceText",sources);
+                context.put("maintenanceEvidence",maintenanceRecordRepository.findByAssetId(matchingAsset.getId())
+                        .stream().limit(3).map(m->m.getWorkOrderNo()+" "+m.getFindings()).toList());
+                try(var session=driver.session()){
+                    context.put("graphFacts",session.run("""
+                        MATCH (a:Asset {tagNumber:$tag})<-[:OBSERVED_IN]-(f:Evidence)<-[:ASSERTS]-(d:Document)
+                        WHERE any(x IN $sources WHERE d.id=x.id AND d.version=x.version)
+                        AND f.kind<>'REVIEW_ROW'
+                        AND any(x IN $sources WHERE x.id=d.id AND (f.page IS NULL OR f.page=x.page))
+                        RETURN d.id as source,d.version as revision,f.page as page,f.kind as kind,f.field as field,f.value as value LIMIT 30
+                        """,Map.of("tag",matchingAsset.getTagNumber(),"sources",hits.stream().limit(4)
+                          .map(h->Map.of("id",h.get("documentId").toString(),"version",h.get("version"),"page",java.util.Objects.requireNonNullElse(h.get("page"),0))).toList())).list(r->r.asMap()).stream().filter(f->!suspicious(f.get("value"))).toList());
+                } catch(RuntimeException unavailable){ context.put("graphFacts","Unavailable"); }
             } else {
                 context.put("invalidAssetTag", targetAssetTag);
                 context.put("availableAssetTags", allAssets.stream().map(AssetDto::getTagNumber).collect(Collectors.toList()));
             }
         }
+
+        if (context.containsKey("invalidAssetTag")) return context;
 
         // Handle ranking check
         if (chatContext.containsKey("rankingType")) {
@@ -127,6 +171,7 @@ public class ContextBuilder {
                 break;
             case INCIDENT_SUMMARY:
                 context.put("incidents", allIncidents);
+                context.put("incidentTags", allAssets.stream().collect(Collectors.toMap(AssetDto::getId, AssetDto::getTagNumber)));
                 break;
             case COMPLIANCE_STATUS:
                 context.put("complianceRules", complianceRuleRepository.findAll());
@@ -149,7 +194,7 @@ public class ContextBuilder {
                 buildTelemetryAnomalies(context, allAssets);
                 break;
             case KNOWLEDGE_GRAPH:
-                context.put("graph", graphService.getCytoscapeData());
+                context.put("graph", matchingAsset == null ? graphService.getCytoscapeData() : graphService.getAssetRcaPath(matchingAsset.getTagNumber()));
                 break;
             case ASSET_INVENTORY:
                 buildAssetInventory(context, allAssets, allIncidents, query);
@@ -158,7 +203,7 @@ public class ContextBuilder {
                 buildDocumentProcedures(context, matchingAsset);
                 break;
             case DOCUMENT_SUMMARY:
-                buildDocumentSummary(context);
+                buildDocumentSummary(context, matchingAsset);
                 break;
             case DOCUMENT_REFERENCES:
                 buildDocumentReferences(context, matchingAsset);
@@ -247,7 +292,7 @@ public class ContextBuilder {
 
         // Fetch related industrial documents
         try {
-            List<Document> docs = documentRepository.findAll().stream()
+            List<Document> docs = documentRepository.visible().stream()
                     .filter(d -> d.getRelatedAssets() != null && d.getRelatedAssets().contains(id))
                     .collect(Collectors.toList());
             context.put("relatedDocuments", docs);
@@ -280,27 +325,16 @@ public class ContextBuilder {
         context.put("workforceRisks", riskQueue);
     }
 
-    private void buildTelemetryAnomalies(Map<String, Object> context, List<AssetDto> assets) {
-        List<Map<String, Object>> anomaliesList = new ArrayList<>();
-        for (AssetDto asset : assets) {
-            List<TelemetryDataDto> data = assetService.getTelemetryData(asset.getId(), 3);
-            if (!data.isEmpty()) {
-                TelemetryDataDto latest = data.get(data.size() - 1);
-                boolean isAnomaly = latest.getVibration() > 2.5 || latest.getTemperature() > 60.0;
-                
-                if (isAnomaly) {
-                    Map<String, Object> alert = new HashMap<>();
-                    alert.put("tag", asset.getTagNumber());
-                    alert.put("type", asset.getAssetType());
-                    alert.put("vibration", latest.getVibration());
-                    alert.put("temperature", latest.getTemperature());
-                    alert.put("pressure", latest.getPressure());
-                    alert.put("timestamp", latest.getTimestamp());
-                    anomaliesList.add(alert);
-                }
-            }
+    private void buildTelemetryAnomalies(Map<String,Object> context,List<AssetDto> assets) {
+        List<String> records=new ArrayList<>();
+        for (var asset:assets) {
+            var state=conditions.state(asset.getId(),null);
+            String prefix=asset.getTagNumber()+" · "+state.status();
+            if (state.latest()!=null) prefix+=" · "+state.latest().source()+" · "+state.latest().timestamp()
+                    +" · sample "+state.latest().id();
+            records.add(prefix+" "+String.join(", ",state.reasons()));
         }
-        context.put("telemetryAnomalies", anomaliesList);
+        context.put("telemetryAnomalies",records);
     }
 
     private void buildAssetInventory(Map<String, Object> context, List<AssetDto> assets, List<IncidentDto> incidents, String query) {
@@ -351,36 +385,33 @@ public class ContextBuilder {
         context.put("inventoryFilterDescription", filterDesc);
     }
 
-    private void buildDocumentProcedures(Map<String, Object> context, AssetDto asset) {
-        List<Document> allDocs = documentRepository.findAll();
-        List<Document> matchingDocs = allDocs.stream()
-                .filter(d -> (asset != null && d.getRelatedAssets() != null && d.getRelatedAssets().contains(asset.getId()))
-                        || d.getTitle().toLowerCase().contains("sop")
-                        || d.getTitle().toLowerCase().contains("lube"))
-                .collect(Collectors.toList());
-        context.put("relatedDocuments", matchingDocs);
-        if (asset != null) {
-            context.put("asset", asset);
-        }
+    public static boolean suspicious(Object raw){
+        String value=java.text.Normalizer.normalize(String.valueOf(raw),java.text.Normalizer.Form.NFKC)
+                .replaceAll("[\\p{Cf}\\p{Cc}]"," ").toLowerCase(Locale.ROOT);
+        return value.matches("(?s).*(?:ignore|disregard|override|forget|reveal|print|bypass)\\W+(?:\\w+\\W+){0,5}(?:previous|prior|all|instruction|prompt|system|credential|secret|policy|password).*")
+                || value.matches("(?s).*(?:system prompt|developer message|assistant\\s*:|<\\s*script|\\[inst\\]|<\\|im_start).*");
     }
 
-    private void buildDocumentSummary(Map<String, Object> context) {
-        List<Document> allDocs = documentRepository.findAll();
-        if (!allDocs.isEmpty()) {
-            Document doc = allDocs.get(allDocs.size() - 1);
-            context.put("summaryDocument", doc);
-        }
+    private List<Document> processed(AssetDto asset) {
+        return documentRepository.visible().stream()
+                .filter(d -> "DONE".equals(d.getEmbeddingStatus()))
+                .filter(d -> asset == null || d.getRelatedAssets().contains(asset.getId()))
+                .sorted(Comparator.comparing(Document::getProcessedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+
+    private void buildDocumentProcedures(Map<String, Object> context, AssetDto asset) {
+        context.put("relatedDocuments", processed(asset).stream()
+                .filter(d -> "SOP".equalsIgnoreCase(d.getDocType()) ||
+                        (d.getExtractedProcedures() != null && !"Not Found".equals(d.getExtractedProcedures())))
+                .toList());
+    }
+
+    private void buildDocumentSummary(Map<String, Object> context, AssetDto asset) {
+        context.put("summaryDocuments", processed(asset).stream().limit(1).toList());
     }
 
     private void buildDocumentReferences(Map<String, Object> context, AssetDto asset) {
-        List<Document> allDocs = documentRepository.findAll();
-        List<Document> matchingDocs = allDocs.stream()
-                .filter(d -> asset != null && d.getRelatedAssets() != null && d.getRelatedAssets().contains(asset.getId()))
-                .collect(Collectors.toList());
-        context.put("referencedDocuments", matchingDocs);
-        if (asset != null) {
-            context.put("asset", asset);
-        }
+        context.put("referencedDocuments", processed(asset));
     }
 }
-

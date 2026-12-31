@@ -16,6 +16,7 @@ public class DocumentDto {
     private UUID id;
     private String docType;
     private String title;
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private String storagePath;
     private List<UUID> relatedAssets;
     private Integer version;

@@ -31,12 +31,13 @@ public class JwtTokenUtil {
 
     public String generateAccessToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
+        claims.put("use","access");
         claims.put("role", userDetails.getAuthorities().iterator().next().getAuthority());
         return createToken(claims, userDetails.getUsername(), accessTokenExpirationMs);
     }
 
     public String generateRefreshToken(UserDetails userDetails) {
-        return createToken(new HashMap<>(), userDetails.getUsername(), refreshTokenExpirationMs);
+        return createToken(Map.of("use","refresh"), userDetails.getUsername(), refreshTokenExpirationMs);
     }
 
     private String createToken(Map<String, Object> claims, String subject, long expirationMs) {
@@ -50,8 +51,15 @@ public class JwtTokenUtil {
     }
 
     public Boolean validateToken(String token, UserDetails userDetails) {
-        final String username = getUsernameFromToken(token);
-        return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+        return validFor(token,userDetails,"access");
+    }
+    public boolean validateRefresh(String token, UserDetails userDetails){
+        return validFor(token,userDetails,"refresh");
+    }
+    private boolean validFor(String token, UserDetails userDetails,String use){
+        var claims=getAllClaimsFromToken(token);
+        return use.equals(claims.get("use")) && userDetails.getUsername().equals(claims.getSubject())
+            && claims.getExpiration().after(new Date());
     }
 
     public String getUsernameFromToken(String token) {

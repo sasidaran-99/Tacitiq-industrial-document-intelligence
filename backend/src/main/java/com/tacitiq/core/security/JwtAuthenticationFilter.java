@@ -41,7 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 username = jwtTokenUtil.getUsernameFromToken(jwtToken);
             } catch (Exception e) {
-                logger.warn("JWT Token validation failed: " + e.getMessage());
+                logger.debug("Rejected invalid bearer token");
             }
         }
 

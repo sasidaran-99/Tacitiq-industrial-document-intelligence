@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import com.tacitiq.modules.document.repository.DocumentRepository;
 import java.util.Random;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -20,7 +21,10 @@ public class AssetService {
     private final AssetRepository assetRepository;
     private final Random random = new Random();
 
-    public AssetService(AssetRepository assetRepository) {
+    private final DocumentRepository documents;
+
+    public AssetService(AssetRepository assetRepository, DocumentRepository documents) {
+        this.documents = documents;
         this.assetRepository = assetRepository;
     }
 
@@ -56,6 +60,15 @@ public class AssetService {
                 .oemModel(dto.getOemModel())
                 .build();
         Asset saved = assetRepository.save(asset);
+        if (dto.getId() == null) {
+            for (var doc : documents.findByExtractedTagsContainingIgnoreCase(saved.getTagNumber())) {
+                boolean exact = java.util.Arrays.stream(doc.getExtractedTags().split(","))
+                        .anyMatch(t -> t.trim().equalsIgnoreCase(saved.getTagNumber()));
+                if (exact && "DONE".equals(doc.getEmbeddingStatus()) && !doc.getRelatedAssets().contains(saved.getId())) {
+                    doc.getRelatedAssets().add(saved.getId());
+                }
+            }
+        }
         return mapToDto(saved);
     }
 

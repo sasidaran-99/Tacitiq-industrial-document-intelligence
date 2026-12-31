@@ -7,6 +7,9 @@ import { CalendarDays, PanelLeft } from 'lucide-react';
 import Signal from './Signal';
 import {
   useData,
+  useCondition,
+  type Reading,
+  api,
   link,
   target,
   pct,
@@ -88,7 +91,27 @@ function Gauge({ value }: { value?: number }) {
 function Detail({ a }: { a: Asset }) {
   const { select } = useContext(Session)!;
   useEffect(() => select(a.tagNumber), [a.tagNumber, select]);
-  const t = useData<Sample[]>('assets/' + a.id + '/telemetry?points=72'),
+  const cond = useCondition(a.id);
+  const state = cond.data;
+  const [ackError, setAckError] = useState('');
+  const base = 'assets/' + a.id + '/';
+  const history = useData<Reading[]>(
+    state?.latest
+      ? base + 'history?points=72&source=' + state.latest.source
+      : '',
+    4000,
+  );
+  const demo = useData<Sample[]>(
+    state?.status === 'MISSING' ? base + 'telemetry?points=72&demo=true' : '',
+  );
+  const t = state?.latest
+      ? {
+          ...history,
+          data: history.data?.map(
+            (r) => ({ ...r.values, timestamp: r.timestamp }) as Sample,
+          ),
+        }
+      : demo,
     f = useData<Forecast>('agents/predict/' + a.id),
     docs = useData<Doc[]>('documents'),
     inc = useData<Incident[]>('incidents'),
@@ -100,7 +123,7 @@ function Detail({ a }: { a: Asset }) {
     'incident',
   );
   const [tab, change] = useState(incident ? 'Records' : 'Telemetry');
-  const [key, show] = useState<Key>('vibration'),
+  const [preferred, show] = useState<Key>('vibration'),
     [range, period] = useState('3 hours');
   const points = Array.isArray(t.data)
       ? t.data
@@ -115,6 +138,11 @@ function Detail({ a }: { a: Asset }) {
       : [],
     last = points.at(-1),
     risk = f.data;
+  const available = (metric: Key) =>
+    points.some((point) => Number.isFinite(point[metric]));
+  const key = available(preferred)
+    ? preferred
+    : ((Object.keys(series) as Key[]).find(available) ?? preferred);
   return (
     <div className="stack reveal analysis pane">
       <section className="assetHead">
@@ -128,7 +156,7 @@ function Detail({ a }: { a: Asset }) {
           {a.oemModel} · Installed {a.installationDate}
         </p>
         <div className="tools">
-          {/centrifugal pump/i.test(a.assetType) && (
+          {/pump/i.test(a.assetType) && (
             <a className="action" href={link('twin', a.tagNumber)}>
               Illustrative pump twin ↗
             </a>
@@ -143,15 +171,77 @@ function Detail({ a }: { a: Asset }) {
           </a>
         </div>
       </section>
+      <div role="status">
+        {cond.error || state?.status || 'Checking measurements'}{' '}
+        {state?.latest && (
+          <>
+            {' '}
+            · {state.latest.source} / {state.latest.sourceId} ·{' '}
+            {date(state.latest.timestamp)}
+          </>
+        )}
+        <div>{state?.reasons.join(' · ')}</div>
+        {state?.alerts.map((alert) => (
+          <div className="line" key={alert.id}>
+            {alert.severity} · {alert.description}
+            <a
+              href={link(
+                'chat',
+                'Investigate ' +
+                  a.tagNumber +
+                  ' ' +
+                  alert.metric +
+                  ' alert ' +
+                  alert.id,
+              )}
+            >
+              Investigate ↗
+            </a>
+            {alert.acknowledged_by ? (
+              'Acknowledged'
+            ) : (
+              <button
+                onClick={async () => {
+                  try {
+                    await api(base + 'alerts/' + alert.id + '/acknowledge', {
+                      method: 'POST',
+                    });
+                    setAckError('');
+                    cond.refresh();
+                  } catch {
+                    setAckError(
+                      'Acknowledgement failed. Check your permissions.',
+                    );
+                  }
+                }}
+              >
+                Acknowledge
+              </button>
+            )}
+          </div>
+        ))}
+        {ackError}
+      </div>
       <div className="assetReadings">
         <div>
-          <Gauge value={a.healthScore} />
-          <Metric label="Registry health" value={pct(a.healthScore)} />
+          <Gauge
+            value={state?.latest ? (state.score ?? undefined) : a.healthScore}
+          />
+          <Metric
+            label={
+              state?.latest
+                ? state.latest.source + ' condition'
+                : 'Registry health'
+            }
+            value={pct(
+              state?.latest ? (state.score ?? undefined) : a.healthScore,
+            )}
+          />
         </div>
         <div>
           <CalendarDays size={28} aria-hidden="true" />
           <Metric
-            label="Estimated life"
+            label="Estimated life · simulated"
             value={
               risk?.remainingUsefulLifeDays != null
                 ? risk.remainingUsefulLifeDays + ' d'
@@ -162,7 +252,7 @@ function Detail({ a }: { a: Asset }) {
         <div>
           <Gauge value={risk?.failureProbability7Days} />
           <Metric
-            label="7-day failure estimate"
+            label="7-day failure estimate · simulated"
             value={pct(risk?.failureProbability7Days)}
           />
         </div>
@@ -175,12 +265,28 @@ function Detail({ a }: { a: Asset }) {
       />
       {tab === 'Telemetry' && (
         <Panel
-          title="Generated telemetry"
-          action={<button onClick={t.refresh}>Refresh sample</button>}
+          title={
+            state?.latest
+              ? 'Recorded telemetry'
+              : state?.status === 'MISSING'
+                ? 'Generated telemetry'
+                : 'Telemetry'
+          }
+          action={
+            <button onClick={t.refresh}>
+              {state?.latest ? 'Refresh history' : 'Refresh sample'}
+            </button>
+          }
         >
           <small className="warn">
-            <Origin kind="sample" /> Server simulation · No live sensors or
-            verified thresholds
+            {state?.status === 'MISSING' ? (
+              <>
+                <Origin kind="sample" /> Server simulation · No live sensors or
+                verified thresholds
+              </>
+            ) : (
+              state?.latest?.source
+            )}
           </small>
           <State {...t} />
           <div className="series">
@@ -188,7 +294,8 @@ function Detail({ a }: { a: Asset }) {
               <button
                 key={k}
                 aria-label={series[k]}
-                aria-pressed={key === k}
+                disabled={!available(k)}
+                aria-pressed={key === k && available(k)}
                 onClick={() => show(k)}
               >
                 <span>{series[k].split(' · ')[0]}</span>
@@ -211,7 +318,7 @@ function Detail({ a }: { a: Asset }) {
               onChange={period}
             />
           </div>
-          {!!points.length && (
+          {available(key) && (
             <Signal
               key={key + range + points.length + last?.timestamp}
               label={series[key]}

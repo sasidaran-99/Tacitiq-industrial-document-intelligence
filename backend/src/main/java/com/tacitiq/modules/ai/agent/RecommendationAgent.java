@@ -36,11 +36,12 @@ public class RecommendationAgent {
         if (failureProb > 0.5) {
             Map<String, Object> rec = new HashMap<>();
             rec.put("id", UUID.randomUUID());
-            rec.put("title", "Initiate Bearing Alignment Verification");
+            rec.put("title", "Check the simulated forecast against the equipment record");
             rec.put("category", "Maintenance");
-            rec.put("rationale", "Inboard vibration levels are elevated. Combined failure risk within 30 days is " + Math.round(failureProb * 100) + "%.");
-            rec.put("suggestedAction", "Inspect coupling alignment. Torque anchor bolts to 120 Nm. Validate lubricant oil cleanliness index.");
-            rec.put("sparePartsPreorder", List.of(Map.of("name", "SKF Radial Bearing", "sku", "SKF-6312", "estCost", 180.00)));
+            rec.put("rationale", "The rule-based 30-day estimate is " + Math.round(failureProb * 100)
+                    + "% using generated telemetry. No live fault is established.");
+            rec.put("suggestedAction", "Review the latest inspection record and applicable manual for " + asset.getTagNumber() + ".");
+            rec.put("sparePartsPreorder", List.of());
             rec.put("urgency", "HIGH");
             recommendations.add(rec);
         }
@@ -51,8 +52,8 @@ public class RecommendationAgent {
             rec.put("id", UUID.randomUUID());
             rec.put("title", "Review LOTO Verification Checklist");
             rec.put("category", "Compliance");
-            rec.put("rationale", "Asset matches OSHA 1910.147 requirements. Active compliance audit has flagged LOTO checks gaps on secondary switchboards.");
-            rec.put("suggestedAction", "Verify isolation locks on circuit breakers before allowing engineering clearance sign-offs.");
+            rec.put("rationale", "Equipment-type reminder only. Compliance status has not been verified.");
+            rec.put("suggestedAction", "Check which approved procedure applies to " + asset.getTagNumber() + ".");
             rec.put("sparePartsPreorder", List.of());
             rec.put("urgency", "MEDIUM");
             recommendations.add(rec);

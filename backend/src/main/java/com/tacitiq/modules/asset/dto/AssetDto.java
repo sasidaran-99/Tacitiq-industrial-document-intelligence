@@ -1,5 +1,6 @@
 package com.tacitiq.modules.asset.dto;
 
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,13 +14,13 @@ import java.util.UUID;
 @AllArgsConstructor
 public class AssetDto {
     private UUID id;
-    private String tagNumber;
-    private String assetType;
+    @NotBlank @Size(max=50) private String tagNumber;
+    @NotBlank @Size(max=100) private String assetType;
     private UUID parentAssetId;
-    private String criticality;
-    private Double healthScore;
-    private LocalDate installationDate;
+    @NotBlank @Size(max=10) private String criticality;
+    @NotNull @DecimalMin("0") @DecimalMax("1") private Double healthScore;
+    @NotNull private LocalDate installationDate;
     private UUID digitalTwinId;
-    private String plantArea;
+    @NotBlank @Size(max=100) private String plantArea;
     private String oemModel;
 }

@@ -1,7 +1,7 @@
 package com.tacitiq.modules.asset.controller;
 
 import com.tacitiq.modules.asset.dto.AssetDto;
-import com.tacitiq.modules.asset.dto.TelemetryDataDto;
+import com.tacitiq.modules.asset.service.ConditionService;
 import com.tacitiq.modules.asset.service.AssetService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,7 +16,10 @@ public class AssetController {
 
     private final AssetService assetService;
 
-    public AssetController(AssetService assetService) {
+    private final ConditionService conditions;
+
+    public AssetController(AssetService assetService,ConditionService conditions) {
+        this.conditions=conditions;
         this.assetService = assetService;
     }
 
@@ -36,15 +39,32 @@ public class AssetController {
     }
 
     @GetMapping("/{id}/telemetry")
-    public ResponseEntity<List<TelemetryDataDto>> getTelemetryData(
+    public ResponseEntity<?> getTelemetryData(
             @PathVariable UUID id,
-            @RequestParam(defaultValue = "20") int points) {
-        return ResponseEntity.ok(assetService.getTelemetryData(id, points));
+            @RequestParam(defaultValue = "20") int points, @RequestParam(defaultValue="false") boolean demo) {
+        if (points < 1 || points > 10000) return ResponseEntity.badRequest().build();
+        if(demo)return ResponseEntity.ok().header("X-Telemetry-Source","SIMULATED")
+                .body(assetService.getTelemetryData(id, points));
+        var state=conditions.state(id,null);
+        var data=conditions.history(id,points,state.latest()==null?null:ConditionService.Origin.valueOf(state.latest().source()));
+        java.util.Collections.reverse(data);
+        return ResponseEntity.ok(data.stream().map(r->{
+            var row=new java.util.HashMap<String,Object>(r.values());
+            row.put("timestamp",r.timestamp());
+            row.put("source",r.source());
+            row.put("sourceId",r.sourceId());
+            row.put("units",r.units());
+            return row;
+        }).toList());
     }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'PLANT_MANAGER')")
     public ResponseEntity<AssetDto> saveAsset(@Validated @RequestBody AssetDto assetDto) {
-        return ResponseEntity.ok(assetService.saveAsset(assetDto));
+        try {
+            return ResponseEntity.ok(assetService.saveAsset(assetDto));
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            return ResponseEntity.status(409).build();
+        }
     }
 }

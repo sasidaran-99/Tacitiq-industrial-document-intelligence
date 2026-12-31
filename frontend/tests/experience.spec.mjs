@@ -146,7 +146,10 @@ test('record search, assistant evidence, theme, upload lifecycle and local sched
   await expect(p.getByText(/· Alignment/)).toBeVisible();
 });
 test('live visual matrix and engineering interactions', async ({ page: p }) => {
-  test.skip(!live);
+  test.skip(
+    !live,
+    'Requires isolated backend sign-in to exercise real workspace pages',
+  );
   test.setTimeout(300000);
   p.setDefaultTimeout(30000);
   const errors = [],
@@ -351,7 +354,10 @@ test('opt-in live upload reaches DONE and delivers a broker event', async ({
   page: p,
   context,
 }) => {
-  test.skip(!live || process.env.TEST_UPLOAD !== '1');
+  test.skip(
+    !live || process.env.TEST_UPLOAD !== '1',
+    'Needs isolated backend and opt-in to persist a synthetic document',
+  );
   test.setTimeout(95000);
   await login(p);
   await go(p, 'events');
@@ -364,7 +370,8 @@ test('opt-in live upload reaches DONE and delivers a broker event', async ({
     name,
     mimeType: 'text/plain',
     buffer: Buffer.from(
-      'Frontend integration verification only. No operational observations or instructions.',
+      name +
+        ' Frontend integration verification only. No operational observations or instructions.',
     ),
   });
   await shot(d, 'upload');
@@ -545,4 +552,79 @@ test('non-default record identity survives module links, mobile reader and broke
   await p.getByRole('button', { name: /FixtureEvent/ }).click();
   await p.getByRole('link', { name: /Inspect TEST-42/ }).click();
   await expect(p.locator('.big')).toContainText(asset.tagNumber);
+});
+
+test('ingested pump measurements synchronize without touching simulation controls', async ({
+  page: p,
+}) => {
+  test.skip(
+    !live ||
+      process.env.TACITIQ_SCENARIO_TAG !== 'P-897' ||
+      process.env.TEST_URL !== 'http://localhost:13001',
+    'Requires the isolated pump scenario and disposable telemetry store',
+  );
+  test.setTimeout(95000);
+  await login(p);
+  const token = await p.evaluate(() => localStorage.tacitiq_token);
+  const headers = { Authorization: 'Bearer ' + token };
+  const list = await p.request.get('/api/assets', { headers });
+  expect(list.ok()).toBe(true);
+  const pump = (await list.json()).find(
+    (a) => a.tagNumber === 'P-897' && a.plantArea === 'Audit',
+  );
+  expect(pump).toBeTruthy();
+  await go(p, 'twin/P-897');
+  const status = p.getByTestId('twin-condition');
+  for (const [temperature, vibration, flow, expected] of [
+    [52, 2, 180, 'NORMAL'],
+    [86, 9, 58, 'CRITICAL'],
+  ]) {
+    const started = Date.now();
+    const r = await p.request.post('/api/assets/' + pump.id + '/telemetry', {
+      headers,
+      data: {
+        timestamp: new Date().toISOString(),
+        source: 'LAB',
+        sourceId: 'browser-bench',
+        values: { temperature, vibration, flow, rpm: 1480 },
+        units: {
+          temperature: 'C',
+          vibration: 'mm/s',
+          flow: 'm3/h',
+          rpm: 'rpm',
+        },
+      },
+    });
+    expect(r.ok()).toBe(true);
+    expect((await r.json()).condition.status).toBe(expected);
+    await expect(status).toContainText(expected, { timeout: 20000 });
+    await expect(status).toContainText('LAB / browser-bench');
+    console.log('Twin synchronized', expected, Date.now() - started, 'ms');
+    await expect(status).toContainText('temperature ' + temperature + ' C');
+    await expect(status).toContainText('Measurement view');
+    await expect(
+      p.getByLabel('Bearing temperature', { exact: true }),
+    ).toBeDisabled();
+  }
+  await expect(
+    p.locator('.twinPanels code').filter({ hasText: 'Bearings' }),
+  ).toBeVisible();
+  await shot(p, 'synchronized-twin');
+  const selector = p.getByRole('combobox', {
+    name: 'Observation',
+    exact: true,
+  });
+  await expect(
+    selector.locator('option').filter({ hasText: 'NORMAL' }).first(),
+  ).toBeAttached({ timeout: 24000 });
+  const previous = await selector
+    .locator('option')
+    .filter({ hasText: 'NORMAL' })
+    .first()
+    .getAttribute('value');
+  await selector.selectOption(previous);
+  await expect(status).toContainText('Historical');
+  await expect(status).toContainText('NORMAL');
+  await selector.selectOption('');
+  await expect(status).toContainText('CRITICAL');
 });

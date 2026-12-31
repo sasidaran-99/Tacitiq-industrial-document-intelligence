@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
+@org.springframework.context.annotation.Profile("dev & !prod")
 public class GraphDataSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(GraphDataSeeder.class);

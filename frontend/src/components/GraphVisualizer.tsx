@@ -802,8 +802,8 @@ export default function GraphVisualizer() {
           </div>
           <details className="warn">
             <summary>Paths may include sample data. Check provenance</summary>
-            Both graph endpoints can substitute examples without marking them.
-            Confirm each link against the original record.
+            Seed records and extracted evidence may appear together. Confirm
+            each link against the original record.
           </details>
         </div>
         {inspector && (

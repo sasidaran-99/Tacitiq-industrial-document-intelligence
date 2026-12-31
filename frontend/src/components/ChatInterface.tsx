@@ -23,6 +23,21 @@ import {
 import { api, useData, target, link, type Asset, type Doc } from '../api/data';
 import { Panel, State } from '../ui/parts';
 export default function ChatInterface() {
+  const provider = useData<{ availability: string; model: string }>(
+    'agents/provider',
+    30000,
+  );
+  const [reviewStatus, mark] = useState('');
+  const saved = useData<
+    {
+      id: string;
+      question: string;
+      answer: string;
+      mode: string;
+      decision?: string;
+      note?: string;
+    }[]
+  >('agents/investigations');
   const assets = useData<Asset[]>('assets'),
     docs = useData<Doc[]>('documents');
   const {
@@ -79,14 +94,32 @@ export default function ChatInterface() {
     write('');
     say('');
     try {
-      const { response } = await api<{ response: string }>('agents/chat', {
+      const { response, mode, providerStatus } = await api<{
+        response: string;
+        mode?: string;
+        providerStatus?: string;
+      }>('agents/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: q, conversationId: id }),
         signal: AbortSignal.timeout(90000),
       });
       if (!response) throw Error();
-      set([...prior, { q, answer: response }]);
+      saved.refresh();
+      provider.refresh();
+      set([
+        ...prior,
+        {
+          q,
+          answer: mode
+            ? (mode === 'live' ? 'Live model' : 'Evidence review · offline') +
+              ' · ' +
+              providerStatus +
+              '\n\n' +
+              response
+            : response,
+        },
+      ]);
     } catch {
       set([...prior, { q, error: true }]);
     }
@@ -106,6 +139,11 @@ export default function ChatInterface() {
             <span className="tools">
               <ScanLine size={19} color="var(--cyan)" />
               <b>Investigation</b>
+              {provider.data?.availability && (
+                <small title={provider.data.model}>
+                  {provider.data.availability}
+                </small>
+              )}
             </span>
             <div className="tools">
               {!!messages.length && (
@@ -202,8 +240,10 @@ export default function ChatInterface() {
             )}
             {messages.map((m, i) => {
               const answer = m.answer ?? '',
-                refs = (docs.data ?? []).filter((d) =>
-                  answer.includes(d.title),
+                refs = (docs.data ?? []).filter(
+                  (d) =>
+                    answer.includes(d.id) ||
+                    (!answer.includes(', chunk ') && answer.includes(d.title)),
                 ),
                 equipment = (assets.data ?? []).filter((a) =>
                   answer.includes(a.tagNumber),
@@ -349,12 +389,90 @@ export default function ChatInterface() {
             </div>
             <small role="status">
               {notice ||
-                'Offline answers possible · Shift + Enter for a new line · History clears on reload or sign-out.'}
+                'Offline answers possible · Shift + Enter for a new line · Clearing this view keeps saved investigations.'}
             </small>
           </form>
         </div>
         {context && (
           <aside className="chatContext pane reveal">
+            {Array.isArray(saved.data) && saved.data.length > 0 && (
+              <details>
+                <summary>Saved investigations · {saved.data.length}</summary>
+                {saved.data.map((row) => (
+                  <details key={row.id}>
+                    <summary>
+                      {row.question} · {row.mode}
+                    </summary>
+                    <p
+                      style={{
+                        whiteSpace: 'pre-wrap',
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
+                      {row.answer}
+                    </p>
+                    {docs.data
+                      ?.filter((d) => row.answer.includes(d.id))
+                      .map((d) => (
+                        <a
+                          key={d.id}
+                          className="row"
+                          href={link('documents', d.id)}
+                        >
+                          {d.title} ↗
+                        </a>
+                      ))}
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const values = new FormData(e.currentTarget);
+                        try {
+                          await api(
+                            'agents/investigations/' + row.id + '/review',
+                            {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify(Object.fromEntries(values)),
+                            },
+                          );
+                          saved.refresh();
+                          mark(row.id + ' saved');
+                        } catch {
+                          mark(row.id + ' failed');
+                        }
+                      }}
+                    >
+                      <label>
+                        Finding{' '}
+                        <select
+                          name="decision"
+                          defaultValue={row.decision ?? 'needs_evidence'}
+                        >
+                          <option value="needs_evidence">Needs evidence</option>
+                          <option value="supported">Supported</option>
+                          <option value="disputed">Disputed</option>
+                        </select>
+                      </label>
+                      <textarea
+                        name="note"
+                        required
+                        maxLength={1500}
+                        aria-label="Review note"
+                        defaultValue={row.note ?? ''}
+                      />
+                      <button>Save review</button>
+                      <small role="status">
+                        {reviewStatus.startsWith(row.id)
+                          ? reviewStatus.endsWith('saved')
+                            ? 'Review saved'
+                            : 'Could not save review'
+                          : row.decision}
+                      </small>
+                    </form>
+                  </details>
+                ))}
+              </details>
+            )}
             <label className="panelWidth">
               Context width{' '}
               <input

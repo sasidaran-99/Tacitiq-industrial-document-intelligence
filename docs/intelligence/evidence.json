@@ -1,0 +1,268 @@
+{
+  "manual.pdf": {
+    "id": "b3165eda-00f8-4115-a2b9-27a828a7eccc",
+    "status": "DONE",
+    "details": {
+      "progress": 100,
+      "failure_reason": null,
+      "detected_type": "MANUAL",
+      "content_hash": "95e057327ff45f3ce0a0b56d74f9fe08b53378358a12146e3fcaa865213623b9",
+      "embedding_status": "DONE"
+    }
+  },
+  "scan.pdf": {
+    "id": "a8a752ca-a764-49e2-a4f0-217ad2595302",
+    "status": "DONE",
+    "details": {
+      "progress": 100,
+      "failure_reason": null,
+      "detected_type": "INSPECTION REPORT",
+      "content_hash": "172b2ed659781de81b1cb7817d59613dd0efd16e5c7a1eae2df74352a73f41db",
+      "embedding_status": "DONE"
+    }
+  },
+  "inspection.png": {
+    "id": "ef6d078c-8a33-4bd7-a283-716bc9663b54",
+    "status": "DONE",
+    "details": {
+      "progress": 100,
+      "failure_reason": null,
+      "detected_type": "INSPECTION REPORT",
+      "content_hash": "0c79d8d73e8be28efe63b8289f8945e7ca1aaa6019cfaaf66dbd5a074f60eeb0",
+      "embedding_status": "DONE"
+    }
+  },
+  "evidence": "inspection.png|1|ocr|0.9846368650972418|Inspection report Pump P-897 Model: Delta 920 Component: Bearing Fault code: F42 Symptom: Elevated vibration Procedure: Check the inspection record ZETA-81|768\nmanual.pdf|1|digital||Pump P-897 equipment manual Manufacturer: North Works Model: Delta 920 Temperature limit: 80 C Capacity: 139 L/min Pressure limit: 9 bar Maintenance interval: 60 days|768\nscan.pdf|1|ocr|0.9899644818733611|Inspection report Pump P-897 Model:Delta920 Component: Bearing Fault code:F42 Symptom:Elevated vibration Procedure: Check the inspection record ZETA-81|768",
+  "asset": "61d6c48d-6faf-474f-ae5c-025d88b8bf11",
+  "unauthorized": 403,
+  "invalid": 400,
+  "normal": [
+    "NORMAL",
+    1.0
+  ],
+  "warning": [
+    "WARNING",
+    0.85
+  ],
+  "sustained": "CRITICAL",
+  "concurrent": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "conflict": 409,
+  "abnormal": {
+    "status": "CRITICAL",
+    "score": 0.0,
+    "latest": {
+      "id": "f4495659-8d98-4cdb-92d1-318c961c13c2",
+      "timestamp": "2026-12-29T23:58:20.084061Z",
+      "source": "LAB",
+      "sourceId": "bench-1",
+      "values": {
+        "rpm": 1480.0,
+        "flow": 58.0,
+        "power": 0.8,
+        "current": 4.0,
+        "voltage": 220.0,
+        "pressure": 6.0,
+        "vibration": 9.0,
+        "temperature": 86.0
+      },
+      "units": {
+        "rpm": "rpm",
+        "flow": "m3/h",
+        "power": "kW",
+        "current": "A",
+        "voltage": "V",
+        "pressure": "bar",
+        "vibration": "mm/s",
+        "temperature": "C"
+      }
+    },
+    "reasons": [
+      "flow 58.0 m3/h \u00b7 critical 70.0",
+      "vibration 9.0 mm/s \u00b7 critical 7.0",
+      "temperature 86.0 C \u00b7 critical 80.0"
+    ],
+    "thresholds": {
+      "flow": {
+        "unit": "m3/h",
+        "warning": 100.0,
+        "critical": 70.0,
+        "lower": true,
+        "component": "Impeller"
+      },
+      "vibration": {
+        "unit": "mm/s",
+        "warning": 4.0,
+        "critical": 7.0,
+        "lower": false,
+        "component": "Bearing"
+      },
+      "temperature": {
+        "unit": "C",
+        "warning": 70.0,
+        "critical": 80.0,
+        "lower": false,
+        "component": "Bearing"
+      }
+    },
+    "alerts": [
+      {
+        "id": "892dcc3e-8546-4468-a510-2428b1975dfa",
+        "metric": "flow",
+        "severity": "CRITICAL",
+        "description": "flow 58.0 m3/h \u00b7 critical 70.0",
+        "sample_id": "f4495659-8d98-4cdb-92d1-318c961c13c2",
+        "observed_at": "2026-12-29T23:58:20.084+00:00",
+        "acknowledged": false
+      },
+      {
+        "id": "ddf2f0fc-7cf2-4463-a030-70b1e7f6e294",
+        "metric": "temperature",
+        "severity": "CRITICAL",
+        "description": "temperature 86.0 C \u00b7 critical 80.0",
+        "sample_id": "f4495659-8d98-4cdb-92d1-318c961c13c2",
+        "observed_at": "2026-12-29T23:58:20.084+00:00",
+        "acknowledged": false
+      },
+      {
+        "id": "cb03ca97-6209-42c2-bca6-f427a6cb9d7b",
+        "metric": "vibration",
+        "severity": "CRITICAL",
+        "description": "vibration 9.0 mm/s \u00b7 critical 7.0",
+        "sample_id": "f4495659-8d98-4cdb-92d1-318c961c13c2",
+        "observed_at": "2026-12-29T23:58:20.084+00:00",
+        "acknowledged": false
+      }
+    ]
+  },
+  "provider": {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "availability": "OFFLINE"
+  },
+  "investigation": {
+    "response": "### P-897 \u00b7 Offline evidence review\n\nRegistry score: 0.96\n\n**Observed condition** CRITICAL\n\nLAB \u00b7 2026-12-29T23:58:20.084061Z \u00b7 f4495659-8d98-4cdb-92d1-318c961c13c2\n\n- rpm 1480.0 rpm\n- flow 58.0 m3/h\n- power 0.8 kW\n- current 4.0 A\n- voltage 220.0 V\n- pressure 6.0 bar\n- vibration 9.0 mm/s\n- temperature 86.0 C\n- flow 58.0 m3/h \u00b7 critical 70.0\n- vibration 9.0 mm/s \u00b7 critical 7.0\n- temperature 86.0 C \u00b7 critical 80.0\n- Alert 892dcc3e-8546-4468-a510-2428b1975dfa CRITICAL\n- Alert ddf2f0fc-7cf2-4463-a030-70b1e7f6e294 CRITICAL\n- Alert cb03ca97-6209-42c2-bca6-f427a6cb9d7b CRITICAL\n\nNo confirmed cause. Simulated and laboratory inputs cannot establish a plant fault.\n\n**Maintenance history** []\n\n**Graph references**\n\n    [{source=a8a752ca-a764-49e2-a4f0-217ad2595302, kind=ASSOCIATED_WITH_FAULT, field=fault code, value=F42}, {source=a8a752ca-a764-49e2-a4f0-217ad2595302, kind=DOCUMENT_TYPE, field=detectedType, value=INSPECTION REPORT}, {source=a8a752ca-a764-49e2-a4f0-217ad2595302, kind=HAS_PROCEDURE, field=procedure, value=Check the inspection record ZETA-81}, {source=a8a752ca-a764-49e2-a4f0-217ad2595302, kind=HAS_SYMPTOM, field=symptom, value=Elevated vibration}, {source=a8a752ca-a764-49e2-a4f0-217ad2595302, kind=HAS_SPECIFICATION, field=model, value=Delta920}, {source=a8a752ca-a764-49e2-a4f0-217ad2595302, kind=HAS_COMPONENT, field=component, value=Bearing}, {source=ef6d078c-8a33-4bd7-a283-716bc9663b54, kind=HAS_PROCEDURE, field=procedure, value=Check the inspection record ZETA-81}, {source=ef6d078c-8a33-4bd7-a283-716bc9663b54, kind=ASSOCIATED_WITH_FAULT, field=fault code, value=F42}, {source=ef6d078c-8a33-4bd7-a283-716bc9663b54, kind=DOCUMENT_TYPE, field=detectedType, value=INSPECTION REPORT}, {source=ef6d078c-8a33-4bd7-a283-716bc9663b54, kind=HAS_SYMPTOM, field=symptom, value=Elevated vibration}, {source=ef6d078c-8a33-4bd7-a283-716bc9663b54, kind=HAS_COMPONENT, field=component, value=Bearing}, {source=ef6d078c-8a33-4bd7-a283-716bc9663b54, kind=HAS_SPECIFICATION, field=model, value=Delta 920}, {source=b3165eda-00f8-4115-a2b9-27a828a7eccc, kind=DOCUMENT_TYPE, field=detectedType, value=MANUAL}, {source=b3165eda-00f8-4115-a2b9-27a828a7eccc, kind=HAS_SPECIFICATION, field=pressure limit, value=9 bar}, {source=b3165eda-00f8-4115-a2b9-27a828a7eccc, kind=HAS_SPECIFICATION, field=capacity, value=139 L/min}, {source=b3165eda-00f8-4115-a2b9-27a828a7eccc, kind=HAS_SPECIFICATION, field=temperature limit, value=80 C}, {source=b3165eda-00f8-4115-a2b9-27a828a7eccc, kind=HAS_SPECIFICATION, field=model, value=Delta 920}, {source=b3165eda-00f8-4115-a2b9-27a828a7eccc, kind=MANUFACTURED_BY, field=manufacturer, value=North Works}, {source=b3165eda-00f8-4115-a2b9-27a828a7eccc, kind=HAS_SPECIFICATION, field=maintenanceInterval, value=60 days}]\n\n**Hypothesis** Investigate the symptom overlap with F42 (elevated vibration). This association does not prove a cause. Source a8a752ca-a764-49e2-a4f0-217ad2595302\n\n**Advisory** Review the procedure in source a8a752ca-a764-49e2-a4f0-217ad2595302 with an authorized engineer before acting.\n\n**Advisory** Review the procedure in source ef6d078c-8a33-4bd7-a283-716bc9663b54 with an authorized engineer before acting.\n\n**Hypothesis** Investigate the symptom overlap with F42 (elevated vibration). This association does not prove a cause. Source ef6d078c-8a33-4bd7-a283-716bc9663b54\n\n#### Source excerpts\n\n    inspection.png [ef6d078c-8a33-4bd7-a283-716bc9663b54, page 1, chunk 0] Inspection report Pump P-897 Model: Delta 920 Component: Bearing Fault code: F42 Symptom: Elevated vibration Procedure: Check the inspection record ZETA-81\n\n    scan.pdf [a8a752ca-a764-49e2-a4f0-217ad2595302, page 1, chunk 0] Inspection report Pump P-897 Model:Delta920 Component: Bearing Fault code:F42 Symptom:Elevated vibration Procedure: Check the inspection record ZETA-81\n\n    manual.pdf [b3165eda-00f8-4115-a2b9-27a828a7eccc, page 1, chunk 0] Pump P-897 equipment manual Manufacturer: North Works Model: Delta 920 Temperature limit: 80 C Capacity: 139 L/min Pressure limit: 9 bar Maintenance interval: 60 days\n\nVerify any proposed action against the original record. Details absent from these sources are unverified.\n\n",
+    "mode": "offline",
+    "providerStatus": "OFFLINE",
+    "conversationId": "5e3b00d1-21e1-4f6c-bc92-1214f6b0ae4a"
+  },
+  "unknown": {
+    "response": "Insufficient evidence. No serial number is established by the retrieved records.",
+    "mode": "offline",
+    "providerStatus": "OFFLINE",
+    "conversationId": "05edbd16-47b2-47c1-b8b3-f830a99a3bdc"
+  },
+  "runSQL": "3|3|3",
+  "runGraph": "d.title, e.field, e.value\n\"inspection.png\", \"component\", \"Bearing\"\n\"inspection.png\", \"detectedType\", \"INSPECTION REPORT\"\n\"inspection.png\", \"fault code\", \"F42\"\n\"inspection.png\", \"model\", \"Delta 920\"\n\"inspection.png\", \"procedure\", \"Check the inspection record ZETA-81\"\n\"inspection.png\", \"symptom\", \"Elevated vibration\"\n\"manual.pdf\", \"capacity\", \"139 L/min\"\n\"manual.pdf\", \"detectedType\", \"MANUAL\"\n\"manual.pdf\", \"maintenanceInterval\", \"60 days\"\n\"manual.pdf\", \"manufacturer\", \"North Works\"\n\"manual.pdf\", \"model\", \"Delta 920\"\n\"manual.pdf\", \"pressure limit\", \"9 bar\"\n\"manual.pdf\", \"temperature limit\", \"80 C\"\n\"scan.pdf\", \"component\", \"Bearing\"\n\"scan.pdf\", \"detectedType\", \"INSPECTION REPORT\"\n\"scan.pdf\", \"fault code\", \"F42\"\n\"scan.pdf\", \"model\", \"Delta920\"\n\"scan.pdf\", \"procedure\", \"Check the inspection record ZETA-81\"\n\"scan.pdf\", \"symptom\", \"Elevated vibration\"",
+  "semantic": [
+    {
+      "id": "83d51612-1c3c-49a8-9fed-590f554cdbc0",
+      "documentId": "b3165eda-00f8-4115-a2b9-27a828a7eccc",
+      "title": "manual.pdf",
+      "chunkIndex": 0,
+      "content": "Pump P-897 equipment manual Manufacturer: North Works Model: Delta 920 Temperature limit: 80 C Capacity: 139 L/min Pressure limit: 9 bar Maintenance interval: 60 days",
+      "page": 1,
+      "section": "Pump P-897 equipment manual",
+      "extraction": "digital",
+      "lexical": 0.0,
+      "similarity": 0.3783339858055115,
+      "score": 0.3783339858055115,
+      "method": "vector"
+    }
+  ],
+  "runAlerts": [
+    {
+      "id": "892dcc3e-8546-4468-a510-2428b1975dfa",
+      "metric": "flow",
+      "severity": "CRITICAL",
+      "description": "flow 58.0 m3/h \u00b7 critical 70.0",
+      "sample_id": "f4495659-8d98-4cdb-92d1-318c961c13c2",
+      "observed_at": "2026-12-29T23:58:20.084+00:00",
+      "acknowledged": true
+    },
+    {
+      "id": "ddf2f0fc-7cf2-4463-a030-70b1e7f6e294",
+      "metric": "temperature",
+      "severity": "CRITICAL",
+      "description": "temperature 86.0 C \u00b7 critical 80.0",
+      "sample_id": "f4495659-8d98-4cdb-92d1-318c961c13c2",
+      "observed_at": "2026-12-29T23:58:20.084+00:00",
+      "acknowledged": false
+    },
+    {
+      "id": "cb03ca97-6209-42c2-bca6-f427a6cb9d7b",
+      "metric": "vibration",
+      "severity": "CRITICAL",
+      "description": "vibration 9.0 mm/s \u00b7 critical 7.0",
+      "sample_id": "f4495659-8d98-4cdb-92d1-318c961c13c2",
+      "observed_at": "2026-12-29T23:58:20.084+00:00",
+      "acknowledged": false
+    }
+  ],
+  "failureChecks": {
+    "missing": "MISSING",
+    "stale": "STALE",
+    "unknown": 404,
+    "unknownQuestion": "### Invalid Asset Tag Detected\n\nAsset tag **P-799** is not registered in the plant system.\n\n**Regist",
+    "unsupported.exe": 400,
+    "broken.pdf": "Unreadable document or OCR unavailable",
+    "blank.png": "Unreadable document or OCR unavailable",
+    "manualFilter": [
+      "manual.pdf"
+    ],
+    "noHit": [],
+    "cascade": "BEGIN\nDELETE 1\n0\nROLLBACK"
+  },
+  "graphOutage": {
+    "status": "CRITICAL",
+    "graphUnavailable": true,
+    "retrieved": true
+  },
+  "verifySQL": "3|3|3",
+  "verifyGraph": "d.title, e.field, e.value\n\"inspection.png\", \"component\", \"Bearing\"\n\"inspection.png\", \"detectedType\", \"INSPECTION REPORT\"\n\"inspection.png\", \"fault code\", \"F42\"\n\"inspection.png\", \"model\", \"Delta 920\"\n\"inspection.png\", \"procedure\", \"Check the inspection record ZETA-81\"\n\"inspection.png\", \"symptom\", \"Elevated vibration\"\n\"manual.pdf\", \"capacity\", \"139 L/min\"\n\"manual.pdf\", \"detectedType\", \"MANUAL\"\n\"manual.pdf\", \"maintenanceInterval\", \"60 days\"\n\"manual.pdf\", \"manufacturer\", \"North Works\"\n\"manual.pdf\", \"model\", \"Delta 920\"\n\"manual.pdf\", \"pressure limit\", \"9 bar\"\n\"manual.pdf\", \"temperature limit\", \"80 C\"\n\"scan.pdf\", \"component\", \"Bearing\"\n\"scan.pdf\", \"detectedType\", \"INSPECTION REPORT\"\n\"scan.pdf\", \"fault code\", \"F42\"\n\"scan.pdf\", \"model\", \"Delta920\"\n\"scan.pdf\", \"procedure\", \"Check the inspection record ZETA-81\"\n\"scan.pdf\", \"symptom\", \"Elevated vibration\"",
+  "verifyAlerts": [
+    {
+      "id": "aa2782aa-5ccd-47f5-804a-1491d576e37d",
+      "metric": "flow",
+      "severity": "CRITICAL",
+      "description": "flow 58.0 m3/h \u00b7 critical 70.0",
+      "sample_id": "40069107-7820-4ae4-ba63-bd5271a315ae",
+      "observed_at": "2026-12-30T00:02:19.484+00:00",
+      "acknowledged": false
+    },
+    {
+      "id": "b5081426-cf91-40e2-8f8f-9fcb6bf7b19e",
+      "metric": "temperature",
+      "severity": "CRITICAL",
+      "description": "temperature 86.0 C \u00b7 critical 80.0",
+      "sample_id": "40069107-7820-4ae4-ba63-bd5271a315ae",
+      "observed_at": "2026-12-30T00:02:19.484+00:00",
+      "acknowledged": false
+    },
+    {
+      "id": "20c8016a-9016-423f-b40b-8f349b782a6c",
+      "metric": "vibration",
+      "severity": "CRITICAL",
+      "description": "vibration 9.0 mm/s \u00b7 critical 7.0",
+      "sample_id": "40069107-7820-4ae4-ba63-bd5271a315ae",
+      "observed_at": "2026-12-30T00:02:19.484+00:00",
+      "acknowledged": false
+    }
+  ],
+  "projectedAlerts": "n.id, n.severity, n.metric\n\"aa2782aa-5ccd-47f5-804a-1491d576e37d\", \"CRITICAL\", \"flow\"\n\"b5081426-cf91-40e2-8f8f-9fcb6bf7b19e\", \"CRITICAL\", \"temperature\"\n\"20c8016a-9016-423f-b40b-8f349b782a6c\", \"CRITICAL\", \"vibration\"",
+  "restored": "Verified source, investigation, telemetry and alerts",
+  "accessChecks": {
+    "sensor": 403,
+    "limits": 403,
+    "reindex": 403,
+    "investigationIsolated": true
+  },
+  "outOfOrder": {
+    "currentStateBeforeOlderInsert": "CRITICAL",
+    "currentStateAfterOlderInsert": "CRITICAL"
+  }
+}

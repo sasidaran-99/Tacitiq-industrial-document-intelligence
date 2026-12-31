@@ -25,6 +25,8 @@ public class GraphService {
 
     private static final Logger log = LoggerFactory.getLogger(GraphService.class);
     
+    @Autowired(required=false)
+    private org.neo4j.driver.Driver driver;
     private final AssetNodeRepository assetNodeRepository;
     private final DocumentRepository documentRepository;
     private final AssetRepository assetRepository;
@@ -48,13 +50,13 @@ public class GraphService {
                     data = parseEntitiesToCytoscape(assets);
                 }
             } catch (Exception e) {
-                log.warn("Failed to fetch graph from Neo4j database. Falling back to mock graph schemas.", e);
+                log.warn("Failed to fetch graph from Neo4j database. Showing SQL references only.", e);
             }
         }
         if (data == null) {
-            data = generateMockCytoscapeData();
+            data = Map.of("elements", List.of());
         }
-        return appendDocumentNodes(data);
+        return appendDocumentNodes(data, null);
     }
 
     public Map<String, Object> getAssetRcaPath(String tagNumber) {
@@ -67,81 +69,76 @@ public class GraphService {
                     data = parseEntitiesToCytoscape(List.of(assetOpt.get()));
                 }
             } catch (Exception e) {
-                log.warn("Neo4j path traversal failed. Falling back to mock path generator.", e);
+                log.warn("Neo4j path traversal failed. Showing SQL references only.", e);
             }
         }
         if (data == null) {
-            data = generateMockRcaPath(tagNumber);
+            data = Map.of("elements", List.of());
         }
-        return appendDocumentNodes(data);
+        return appendDocumentNodes(data, tagNumber);
     }
 
-    private Map<String, Object> appendDocumentNodes(Map<String, Object> data) {
-        if (documentRepository == null || data == null || !data.containsKey("elements")) {
-            return data;
-        }
-        
+    private Map<String, Object> appendDocumentNodes(Map<String, Object> data, String scope) {
         List<Map<String, Object>> elements = new ArrayList<>((List<Map<String, Object>>) data.get("elements"));
-        Set<String> existingNodes = new HashSet<>();
-        for (Map<String, Object> elem : elements) {
-            Map<String, Object> elemData = (Map<String, Object>) elem.get("data");
-            if (elemData != null && elemData.containsKey("id")) {
-                existingNodes.add((String) elemData.get("id"));
+        Set<String> ids = new HashSet<>();
+        for (var element : elements) ids.add((String) ((Map<?, ?>) element.get("data")).get("id"));
+        Map<UUID,String> assets = new HashMap<>();
+        for (var asset : assetRepository.findAll()) {
+            String tag = asset.getTagNumber();
+            assets.put(asset.getId(), tag);
+            if ((scope == null || tag.equals(scope)) && ids.add(tag))
+                addNode(elements, tag, asset.getAssetType() + " " + tag, "Asset");
+        }
+        var docs = documentRepository.visible();
+        var counts = docs.stream().collect(java.util.stream.Collectors.groupingBy(
+                d -> d.getTitle(), java.util.stream.Collectors.counting()));
+        Map<String,String> sources=new HashMap<>();
+        Map<String,Integer> versions=new HashMap<>();
+        for (var d : docs) {
+            if (!"DONE".equals(d.getEmbeddingStatus())) continue;
+            var references = DocumentProjection.from(d);
+            Set<String> tags = new HashSet<>(references.tags());
+            if (d.getRelatedAssets() != null) {
+                for (UUID id : d.getRelatedAssets()) if (assets.containsKey(id)) tags.add(assets.get(id));
+            }
+            if (scope != null && !tags.contains(scope)) continue;
+            String docId = counts.get(d.getTitle()) == 1 && !ids.contains(d.getTitle())
+                    ? d.getTitle() : d.getId().toString();
+            sources.put(d.getId().toString(),docId);
+            versions.put(d.getId().toString(),d.getVersion());
+            ids.add(docId);
+            addNode(elements, docId, d.getTitle(), "Document");
+            Set<String> targets = new HashSet<>();
+            for (var group : Map.of("Asset", tags, "FailureMode", references.faults(),
+                    "Procedure", references.procedures()).entrySet()) {
+                for (String value : group.getValue()) {
+                    if (value.equals(docId) || !targets.add(value)) continue;
+                    if (ids.add(value)) addNode(elements, value, value, group.getKey());
+                    addEdge(elements, docId, value, "REFERENCES");
+                }
             }
         }
-
-        try {
-            List<com.tacitiq.modules.document.entity.Document> docs = documentRepository.findAll();
-            for (com.tacitiq.modules.document.entity.Document d : docs) {
-                String docId = d.getTitle();
-                if (!existingNodes.contains(docId)) {
-                    addNode(elements, docId, d.getTitle(), "Document");
-                    existingNodes.add(docId);
-                }
-                
-                if (d.getRelatedAssets() != null) {
-                    for (UUID assetId : d.getRelatedAssets()) {
-                        Optional<com.tacitiq.modules.asset.entity.Asset> assetOpt = assetRepository.findById(assetId);
-                        if (assetOpt.isPresent()) {
-                            addEdge(elements, docId, assetOpt.get().getTagNumber(), "REFERENCES");
-                        }
+        if (driver!=null && !sources.isEmpty()) {
+            try(var session=driver.session()){
+                var facts=session.run("""
+                    MATCH (d:Document)-[:ASSERTS]->(f:Evidence)
+                    WHERE d.id IN $sources AND d.version=$versions[d.id]
+                    RETURN d.id AS doc,f.key AS key,f.field AS field,f.value AS value,f.kind AS kind
+                    ORDER BY doc,field LIMIT 500
+                    """,Map.of("sources",new ArrayList<>(sources.keySet()),"versions",versions)).list();
+                for (var fact:facts) {
+                    String source=fact.get("doc").asString();
+                    String field=fact.get("field").asString();
+                    String id="evidence/"+source+"/"+fact.get("key").asString(field);
+                    if(ids.add(id)){
+                        addNode(elements,id,field+" · "+fact.get("value").asString(),"Evidence");
+                        addEdge(elements,sources.get(source),id,fact.get("kind").asString());
                     }
                 }
-
-                // Add relationships for extracted Failure Modes
-                if (d.getExtractedFailureModes() != null && !d.getExtractedFailureModes().isBlank() && !"None".equalsIgnoreCase(d.getExtractedFailureModes())) {
-                    String[] fms = d.getExtractedFailureModes().split(",");
-                    for (String fm : fms) {
-                        String fmTrimmed = fm.trim();
-                        if (!fmTrimmed.isEmpty()) {
-                            if (!existingNodes.contains(fmTrimmed)) {
-                                addNode(elements, fmTrimmed, fmTrimmed, "FailureMode");
-                                existingNodes.add(fmTrimmed);
-                            }
-                            addEdge(elements, docId, fmTrimmed, "REFERENCES");
-                        }
-                    }
-                }
-
-                // Add relationships for extracted Procedures
-                if (d.getExtractedProcedures() != null && !d.getExtractedProcedures().isBlank() && !"None".equalsIgnoreCase(d.getExtractedProcedures())) {
-                    String[] procs = d.getExtractedProcedures().split(",");
-                    for (String proc : procs) {
-                        String procTrimmed = proc.trim();
-                        if (!procTrimmed.isEmpty()) {
-                            if (!existingNodes.contains(procTrimmed)) {
-                                addNode(elements, procTrimmed, procTrimmed, "Procedure");
-                                existingNodes.add(procTrimmed);
-                            }
-                            addEdge(elements, docId, procTrimmed, "REFERENCES");
-                        }
-                    }
-                }
+            }catch(RuntimeException unavailable){
+                log.warn("Graph evidence unavailable, returning document references");
             }
-        } catch (Exception e) {
-            log.warn("Failed to append document nodes to graph", e);
         }
-        
         return Map.of("elements", elements);
     }
 
@@ -155,7 +152,7 @@ public class GraphService {
 
             if (assetId != null && !addedNodes.containsKey(assetId)) {
                 addedNodes.put(assetId, true);
-                addNode(elements, assetId, "Pump " + assetId, "Asset");
+                addNode(elements, assetId, a.getAssetType() == null ? assetId : a.getAssetType() + " " + assetId, "Asset");
             }
 
             if (a.getIncidents() != null) {
@@ -174,7 +171,7 @@ public class GraphService {
                             if (fmName != null) {
                                 if (!addedNodes.containsKey(fmName)) {
                                     addedNodes.put(fmName, true);
-                                    addNode(elements, fmName, fmName.equals("FM-01") ? "Why 2: Oil Starvation" : "Why 2: Arc Hazard", "FailureMode");
+                                    addNode(elements, fmName, fmName, "FailureMode");
                                 }
                                 addEdge(elements, incidentId, fmName, "CAUSED_BY");
 
@@ -196,58 +193,6 @@ public class GraphService {
                 }
             }
         }
-        return Map.of("elements", elements);
-    }
-
-    private Map<String, Object> generateMockCytoscapeData() {
-        List<Map<String, Object>> elements = new ArrayList<>();
-
-        // Add Asset Nodes
-        addNode(elements, "P-101", "Pump P-101", "Asset");
-        addNode(elements, "K-201", "Compressor K-201", "Asset");
-        addNode(elements, "E-205", "Exchanger E-205", "Asset");
-
-        // Add Incident Nodes
-        addNode(elements, "INC-01", "Bearing Starvation", "Incident");
-        addNode(elements, "INC-02", "LOTO Violation", "Incident");
-
-        // Add Failure Modes
-        addNode(elements, "FM-01", "Bearing Seizure", "FailureMode");
-        addNode(elements, "FM-02", "Electrical Arc Fault", "FailureMode");
-
-        // Add Procedures
-        addNode(elements, "PR-01", "Lubrication Guideline", "Procedure");
-        addNode(elements, "PR-02", "LOTO Double Isolation SOP", "Procedure");
-
-        // Add Relationships (Edges)
-        addEdge(elements, "P-101", "INC-01", "HAS_INCIDENT");
-        addEdge(elements, "K-201", "INC-02", "HAS_INCIDENT");
-        addEdge(elements, "INC-01", "FM-01", "CAUSED_BY");
-        addEdge(elements, "INC-02", "FM-02", "CAUSED_BY");
-        addEdge(elements, "FM-01", "PR-01", "MITIGATED_BY");
-        addEdge(elements, "FM-02", "PR-02", "MITIGATED_BY");
-
-        return Map.of("elements", elements);
-    }
-
-    private Map<String, Object> generateMockRcaPath(String tagNumber) {
-        List<Map<String, Object>> elements = new ArrayList<>();
-
-        // Generate specific 5-Why path for Pump P-101
-        addNode(elements, tagNumber, "Asset: " + tagNumber, "Asset");
-        addNode(elements, "INC-01", "Why 1: Bearing Temperature Spike", "Incident");
-        addNode(elements, "FM-01", "Why 2: Lubricant Starvation", "FailureMode");
-        addNode(elements, "FM-02", "Why 3: Lubrication Pipe Blockage", "FailureMode");
-        addNode(elements, "PR-01", "Why 4: Missing Maintenance Checks", "Procedure");
-        addNode(elements, "PR-02", "Why 5: Outdated Preventive SOP", "Procedure");
-
-        // Connections
-        addEdge(elements, tagNumber, "INC-01", "HAS_INCIDENT");
-        addEdge(elements, "INC-01", "FM-01", "CAUSED_BY");
-        addEdge(elements, "FM-01", "FM-02", "PRECEDED_BY");
-        addEdge(elements, "FM-02", "PR-01", "MITIGATED_BY");
-        addEdge(elements, "PR-01", "PR-02", "REPLACES");
-
         return Map.of("elements", elements);
     }
 

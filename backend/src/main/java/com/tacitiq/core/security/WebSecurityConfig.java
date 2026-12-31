@@ -43,7 +43,9 @@ public class WebSecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/login", "/api/auth/refresh", "/api/auth/google", "/api/auth/logout").permitAll()
                 .requestMatchers("/ws/**", "/topic/**", "/app/**").permitAll()
-                .requestMatchers("/actuator/**", "/error").permitAll()
+                .requestMatchers("/actuator/health", "/error").permitAll()
+                .requestMatchers("/api/auth/**").authenticated()
+                .requestMatchers("/api/**").hasAnyRole("ADMIN","PLANT_MANAGER","MAINTENANCE_ENGINEER","RELIABILITY_ENGINEER","HSE_OFFICER","OPERATOR")
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session

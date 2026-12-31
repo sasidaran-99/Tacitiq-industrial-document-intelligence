@@ -72,6 +72,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   });
   if (!res.ok) throw Error('Request failed (' + res.status + ')');
+  if (res.status === 204 || res.headers.get('content-length') === '0')
+    return undefined as T;
   return res.json();
 }
 export function useData<T>(path: string, interval = 0) {
@@ -107,4 +109,45 @@ export function useData<T>(path: string, interval = 0) {
     ...(state.path === path ? state : {}),
     refresh: useCallback(() => bump((v) => v + 1), []),
   };
+}
+
+export type Reading = {
+  id: string;
+  source: string;
+  sourceId: string;
+  timestamp: string;
+  values: Record<string, number>;
+  units: Record<string, string>;
+};
+export type Condition = {
+  latest: Reading | null;
+  status: string;
+  score: number | null;
+  reasons: string[];
+  thresholds: Record<string, { component?: string }>;
+  alerts: {
+    id: string;
+    metric: string;
+    severity: string;
+    acknowledged_by?: string;
+    description: string;
+  }[];
+};
+export function useCondition(id?: string) {
+  const result = useData<Condition>(
+    id ? 'assets/' + id + '/condition' : '',
+    4000,
+  );
+  if (
+    result.data &&
+    (!Array.isArray(result.data.alerts) ||
+      !Array.isArray(result.data.reasons) ||
+      !result.data.thresholds)
+  )
+    return {
+      ...result,
+      data: undefined,
+      error: 'Condition response unavailable',
+    };
+  return result;
 }
