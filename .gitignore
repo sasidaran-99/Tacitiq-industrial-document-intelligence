@@ -50,3 +50,26 @@ Desktop.ini
 
 frontend/test-results/
 frontend/playwright-report/
+
+.env.*
+!.env.example
+.release/
+__pycache__/
+*.pyc
+frontend/dist-release/
+*.log
+
+*.env
+*.db
+*.sqlite*
+*.mv.db
+*.dump
+*.rdb
+*.key
+*.p12
+*.pem
+.venv/
+backend/uploads/
+postgres_data/
+neo4j_data/
+redis_data/

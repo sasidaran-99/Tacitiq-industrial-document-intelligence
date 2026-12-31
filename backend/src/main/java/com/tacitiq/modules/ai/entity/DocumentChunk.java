@@ -26,6 +26,6 @@ public class DocumentChunk {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(name = "embedding", nullable = false, columnDefinition = "vector(768)")
+    @Column(name = "embedding", columnDefinition = "vector")
     private float[] embedding;
 }

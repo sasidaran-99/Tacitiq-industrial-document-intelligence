@@ -1,0 +1,799 @@
+{
+  "baseline": {
+    "unauthorized": 403,
+    "role": "ADMIN",
+    "health": "UP",
+    "before": {
+      "rows": "",
+      "chunks": "0|0",
+      "assets": "",
+      "neo": "labels(n), count(n)\n[\"Asset\"], 3\n[\"FailureMode\"], 2\n[\"Incident\"], 2\n[\"Procedure\"], 2",
+      "cache": "0",
+      "files": {}
+    },
+    "docs": [
+      {
+        "name": "LAB-P-783-manual.pdf",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "b33b9414-50d9-467b-b797-fc316614a062",
+        "docType": "MANUAL",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [],
+        "extractedTags": "P-783",
+        "extractedFailureModes": "Rotor rub, Procedures:, SOP-ORBIT-84, Recommended Actions:, Record the blue witness mark QZ84.",
+        "extractedProcedures": "SOP-ORBIT-84, Recommended Actions:, Record the blue witness mark QZ84.",
+        "extractedWorkOrders": "Not Found"
+      },
+      {
+        "name": "LAB-P-783-record.txt",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "95f5bf59-ffb5-425d-8aa9-dac229a5d9f4",
+        "docType": "REPORT",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [],
+        "extractedTags": "P-783",
+        "extractedFailureModes": "Rotor rub",
+        "extractedProcedures": "SOP-ORBIT-84",
+        "extractedWorkOrders": "WO-783458"
+      },
+      {
+        "name": "LAB-P-783-sop.txt",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "0a9907e9-4477-4ed3-bd1e-4b677346f680",
+        "docType": "SOP",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [],
+        "extractedTags": "P-783",
+        "extractedFailureModes": "Not Found",
+        "extractedProcedures": "SOP-ORBIT-84",
+        "extractedWorkOrders": "Not Found"
+      },
+      {
+        "name": "LAB-P-783-sheet.txt",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "cf9dc8a9-9e3f-4b21-8aed-8bc66fbcd338",
+        "docType": "DATASHEET",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [
+          "c0000000-0000-0000-0000-000000000001"
+        ],
+        "extractedTags": "P-101",
+        "extractedFailureModes": "Not Found",
+        "extractedProcedures": "Not Found",
+        "extractedWorkOrders": "Not Found"
+      },
+      {
+        "name": "LAB-P-783-scan.png",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "6258be63-bf8b-4c55-aae3-2dfab59c1c07",
+        "docType": "REPORT",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [
+          "c0000000-0000-0000-0000-000000000003"
+        ],
+        "extractedTags": "E-205",
+        "extractedFailureModes": "Tube scaling, Flow resistance",
+        "extractedProcedures": "LOTO-2026-11, SOP-EXCH-22",
+        "extractedWorkOrders": "WO-203948"
+      },
+      {
+        "name": "LAB-P-783-invalid.pdf",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "f5a92185-5e4d-4c22-93dc-4f95baee3b3d",
+        "docType": "REPORT",
+        "embeddingStatus": "FAILED",
+        "chunkCount": 0,
+        "relatedAssets": [],
+        "extractedTags": null,
+        "extractedFailureModes": null,
+        "extractedProcedures": null,
+        "extractedWorkOrders": null
+      },
+      {
+        "name": "LAB-P-783-empty.txt",
+        "http": 500
+      },
+      {
+        "name": "LAB-P-783-record.txt",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "9ab41346-4ba2-4fda-93a2-cfbd7ed031cf",
+        "docType": "REPORT",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [],
+        "extractedTags": "P-783",
+        "extractedFailureModes": "Rotor rub",
+        "extractedProcedures": "SOP-ORBIT-84",
+        "extractedWorkOrders": "WO-783458"
+      }
+    ],
+    "registration": 500,
+    "after": {
+      "rows": "LAB-P-783-invalid.pdf|FAILED|0|0\nLAB-P-783-manual.pdf|DONE|1|0\nLAB-P-783-record.txt|DONE|1|0\nLAB-P-783-record.txt|DONE|1|0\nLAB-P-783-scan.png|DONE|1|1\nLAB-P-783-sheet.txt|DONE|1|1\nLAB-P-783-sop.txt|DONE|1|0",
+      "chunks": "0|0",
+      "assets": "",
+      "neo": "labels(n), count(n)\n[\"Asset\"], 3\n[\"FailureMode\"], 2\n[\"Incident\"], 2\n[\"Procedure\"], 2",
+      "cache": "0",
+      "files": {
+        "b33b9414-50d9-467b-b797-fc316614a062": true,
+        "95f5bf59-ffb5-425d-8aa9-dac229a5d9f4": true,
+        "0a9907e9-4477-4ed3-bd1e-4b677346f680": true,
+        "cf9dc8a9-9e3f-4b21-8aed-8bc66fbcd338": true,
+        "6258be63-bf8b-4c55-aae3-2dfab59c1c07": true,
+        "f5a92185-5e4d-4c22-93dc-4f95baee3b3d": true,
+        "9ab41346-4ba2-4fda-93a2-cfbd7ed031cf": true
+      }
+    },
+    "unknown": {
+      "nodes": 22,
+      "edges": 27,
+      "duplicates": 6,
+      "dangling": 2,
+      "incidents": [
+        "INC-01"
+      ]
+    },
+    "overview": {
+      "nodes": 25,
+      "edges": 28,
+      "duplicates": 6,
+      "dangling": 0,
+      "incidents": [
+        "INC-01",
+        "INC-02"
+      ]
+    },
+    "tagGraph": {
+      "nodes": 22,
+      "edges": 27,
+      "duplicates": 6,
+      "dangling": 2,
+      "incidents": [
+        "INC-01"
+      ]
+    },
+    "emptyChat": 400,
+    "warning": "Historical parser results include fabricated OCR and recommendations. Do not use as operational instructions."
+  },
+  "fixed": {
+    "unauthorized": 403,
+    "role": "ADMIN",
+    "health": "UP",
+    "components": {
+      "db": "UP",
+      "diskSpace": "UP",
+      "neo4j": "UP",
+      "ping": "UP",
+      "redis": "UP"
+    },
+    "lowerRole": 403,
+    "refresh": 200,
+    "before": {
+      "rows": "",
+      "chunks": "0|0",
+      "assets": "",
+      "neo": "labels(n), count(n)\n[\"Asset\"], 3\n[\"FailureMode\"], 2\n[\"Incident\"], 2\n[\"Procedure\"], 2",
+      "cache": "0",
+      "files": {}
+    },
+    "docs": [
+      {
+        "name": "LAB-P-786-manual.pdf",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "d3510fc0-e631-47b2-8102-a1d6390404f8",
+        "docType": "MANUAL",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [],
+        "extractedTags": "P-786",
+        "extractedFailureModes": "Rotor rub",
+        "extractedProcedures": "SOP-ORBIT-84",
+        "extractedWorkOrders": "Not Found",
+        "fields": {
+          "findings": "Not Found",
+          "recommendedActions": [
+            "Record the blue witness mark QZ84."
+          ],
+          "equipmentType": "Pump",
+          "neo4jNodesCreated": null,
+          "neo4jRelationshipsCreated": null,
+          "maintenanceInterval": "43 days",
+          "maintenanceSop": "SOP-ORBIT-84"
+        }
+      },
+      {
+        "name": "LAB-P-786-record.txt",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "f4037e42-3dba-4d43-881d-6c3c369406c1",
+        "docType": "REPORT",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [
+          "f56b7332-eae8-4e31-bc55-124a4c7d4a36"
+        ],
+        "extractedTags": "P-786",
+        "extractedFailureModes": "Rotor rub",
+        "extractedProcedures": "SOP-ORBIT-84",
+        "extractedWorkOrders": "WO-783458",
+        "fields": {
+          "findings": "Rotor rub marker VX-99",
+          "recommendedActions": [],
+          "equipmentType": "Not Found",
+          "neo4jNodesCreated": null,
+          "neo4jRelationshipsCreated": null,
+          "maintenanceInterval": "Not Found",
+          "maintenanceSop": "SOP-ORBIT-84"
+        }
+      },
+      {
+        "name": "LAB-P-786-sop.txt",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "f4d8e2d3-c89e-4406-bfdd-d0c95bde867b",
+        "docType": "SOP",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [
+          "f56b7332-eae8-4e31-bc55-124a4c7d4a36"
+        ],
+        "extractedTags": "P-786",
+        "extractedFailureModes": "Not Found",
+        "extractedProcedures": "SOP-ORBIT-84",
+        "extractedWorkOrders": "Not Found",
+        "fields": {
+          "findings": "Not Found",
+          "recommendedActions": [
+            "Compare marker QZ84 with card ZETA-43."
+          ],
+          "equipmentType": "Not Found",
+          "neo4jNodesCreated": null,
+          "neo4jRelationshipsCreated": null,
+          "maintenanceInterval": "Not Found",
+          "maintenanceSop": "SOP-ORBIT-84"
+        }
+      },
+      {
+        "name": "LAB-P-786-sheet.txt",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "ed19b794-4c33-4a46-9c1b-5f228fb4ee1d",
+        "docType": "DATASHEET",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [],
+        "extractedTags": "P-1010",
+        "extractedFailureModes": "Not Found",
+        "extractedProcedures": "Not Found",
+        "extractedWorkOrders": "Not Found",
+        "fields": {
+          "findings": "Not Found",
+          "recommendedActions": [],
+          "equipmentType": "Pump",
+          "neo4jNodesCreated": null,
+          "neo4jRelationshipsCreated": null,
+          "maintenanceInterval": "Not Found",
+          "maintenanceSop": "Not Found"
+        }
+      },
+      {
+        "name": "LAB-P-786-scan.png",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "7eb47043-b918-46c5-ad21-d0cbd1068b79",
+        "docType": "REPORT",
+        "embeddingStatus": "FAILED",
+        "chunkCount": 0,
+        "relatedAssets": [],
+        "extractedTags": null,
+        "extractedFailureModes": null,
+        "extractedProcedures": null,
+        "extractedWorkOrders": null,
+        "fields": {
+          "findings": null,
+          "recommendedActions": null,
+          "equipmentType": null,
+          "neo4jNodesCreated": null,
+          "neo4jRelationshipsCreated": null,
+          "maintenanceInterval": null,
+          "maintenanceSop": null
+        }
+      },
+      {
+        "name": "LAB-P-786-invalid.pdf",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "42c97bc8-e03d-47cb-ab95-9c3962fd295d",
+        "docType": "REPORT",
+        "embeddingStatus": "FAILED",
+        "chunkCount": 0,
+        "relatedAssets": [],
+        "extractedTags": null,
+        "extractedFailureModes": null,
+        "extractedProcedures": null,
+        "extractedWorkOrders": null,
+        "fields": {
+          "findings": null,
+          "recommendedActions": null,
+          "equipmentType": null,
+          "neo4jNodesCreated": null,
+          "neo4jRelationshipsCreated": null,
+          "maintenanceInterval": null,
+          "maintenanceSop": null
+        }
+      },
+      {
+        "name": "LAB-P-786-empty.txt",
+        "http": 400
+      },
+      {
+        "name": "LAB-P-786-record.txt",
+        "http": 200,
+        "initial": "PENDING",
+        "stored": true,
+        "id": "47725eaa-0911-4830-887d-2092463dd022",
+        "docType": "REPORT",
+        "embeddingStatus": "DONE",
+        "chunkCount": 1,
+        "relatedAssets": [
+          "f56b7332-eae8-4e31-bc55-124a4c7d4a36"
+        ],
+        "extractedTags": "P-786",
+        "extractedFailureModes": "Rotor rub",
+        "extractedProcedures": "SOP-ORBIT-84",
+        "extractedWorkOrders": "WO-783458",
+        "fields": {
+          "findings": "Rotor rub marker VX-99",
+          "recommendedActions": [],
+          "equipmentType": "Not Found",
+          "neo4jNodesCreated": null,
+          "neo4jRelationshipsCreated": null,
+          "maintenanceInterval": "Not Found",
+          "maintenanceSop": "SOP-ORBIT-84"
+        }
+      }
+    ],
+    "registration": 200,
+    "duplicate": 409,
+    "badScore": 400,
+    "samples": [
+      [
+        0.96,
+        [
+          {
+            "timestamp": "2026-12-29T18:54:23.6492914+05:30",
+            "temperature": 44.42691782769156,
+            "vibration": 2.033660598944021,
+            "pressure": 12.219538311626867,
+            "flow": 246.77163513853475,
+            "rpm": 1477.6490355510443
+          },
+          {
+            "timestamp": "2026-12-29T18:59:23.6492914+05:30",
+            "temperature": 45.24710566071587,
+            "vibration": 2.1977523223121995,
+            "pressure": 11.993642164804806,
+            "flow": 253.332932251812,
+            "rpm": 1480.3805891039026
+          }
+        ],
+        {
+          "remainingUsefulLifeDays": 64,
+          "failureProbability30Days": 0.5214741616768505,
+          "shapExplainer": {
+            "Vibration Amplitude (mm/s)": 0.751477536593876,
+            "Days Since Last Maintenance Override": 0.145,
+            "Operating Temperature (C)": 0.5509002820106235,
+            "Asset Installation Age (Years)": 0.08
+          },
+          "recommendedActionWindow": "SCHEDULED (15-30 days)",
+          "tagNumber": "P-786",
+          "failureProbability7Days": 0.13235393379912516,
+          "failureProbability14Days": 0.2512370808384253,
+          "assetId": "f56b7332-eae8-4e31-bc55-124a4c7d4a36"
+        }
+      ],
+      [
+        0.58,
+        [
+          {
+            "timestamp": "2026-12-29T18:54:23.9107973+05:30",
+            "temperature": 62.71012488225901,
+            "vibration": 3.030070439833113,
+            "pressure": 12.189929078028,
+            "flow": 248.426481766734,
+            "rpm": 1481.5677481398995
+          },
+          {
+            "timestamp": "2026-12-29T18:59:23.9107973+05:30",
+            "temperature": 63.19189470654179,
+            "vibration": 3.0820048394681634,
+            "pressure": 11.932930389634926,
+            "flow": 251.56505088398865,
+            "rpm": 1479.6206829509765
+          }
+        ],
+        {
+          "remainingUsefulLifeDays": 41,
+          "failureProbability30Days": 0.6867331191987579,
+          "shapExplainer": {
+            "Vibration Amplitude (mm/s)": 1.072814398442029,
+            "Days Since Last Maintenance Override": 0.145,
+            "Operating Temperature (C)": 0.7478871190218992,
+            "Asset Installation Age (Years)": 0.08
+          },
+          "recommendedActionWindow": "SCHEDULED (15-30 days)",
+          "tagNumber": "P-786",
+          "failureProbability7Days": 0.17825919977743274,
+          "failureProbability14Days": 0.33386655959937894,
+          "assetId": "f56b7332-eae8-4e31-bc55-124a4c7d4a36"
+        }
+      ]
+    ],
+    "ingestion": [
+      405,
+      405,
+      405,
+      405
+    ],
+    "recommendations": [
+      {
+        "urgency": "HIGH",
+        "sparePartsPreorder": [],
+        "suggestedAction": "Review the latest inspection record and applicable manual for P-786.",
+        "id": "fcff4e90-3c9f-4938-82ad-32883e09adbd",
+        "title": "Check the simulated forecast against the equipment record",
+        "category": "Maintenance",
+        "rationale": "The rule-based 30-day estimate is 69% using generated telemetry. No live fault is established."
+      },
+      {
+        "urgency": "MEDIUM",
+        "sparePartsPreorder": [],
+        "suggestedAction": "Check which approved procedure applies to P-786.",
+        "id": "9cf3ed1e-8c95-456a-8947-c318dae26e92",
+        "title": "Review LOTO Verification Checklist",
+        "category": "Compliance",
+        "rationale": "Equipment-type reminder only. Compliance status has not been verified."
+      }
+    ],
+    "negativePoints": 400,
+    "after": {
+      "rows": "LAB-P-786-invalid.pdf|FAILED|0|0\nLAB-P-786-manual.pdf|DONE|1|1\nLAB-P-786-record.txt|DONE|1|1\nLAB-P-786-record.txt|DONE|1|1\nLAB-P-786-scan.png|FAILED|0|0\nLAB-P-786-sheet.txt|DONE|1|0\nLAB-P-786-sop.txt|DONE|1|1",
+      "chunks": "5|0",
+      "assets": "P-786|0.58",
+      "neo": "labels(n), count(n)\n[\"Asset\"], 5\n[\"Document\"], 5\n[\"FailureMode\"], 3\n[\"Incident\"], 2\n[\"Procedure\"], 3",
+      "cache": "0",
+      "files": {
+        "d3510fc0-e631-47b2-8102-a1d6390404f8": true,
+        "f4037e42-3dba-4d43-881d-6c3c369406c1": true,
+        "f4d8e2d3-c89e-4406-bfdd-d0c95bde867b": true,
+        "ed19b794-4c33-4a46-9c1b-5f228fb4ee1d": true,
+        "7eb47043-b918-46c5-ad21-d0cbd1068b79": true,
+        "42c97bc8-e03d-47cb-ab95-9c3962fd295d": true,
+        "47725eaa-0911-4830-887d-2092463dd022": true
+      }
+    },
+    "unknown": {
+      "nodes": 0,
+      "edges": 0,
+      "duplicates": 0,
+      "dangling": 0,
+      "lab": [],
+      "incidents": []
+    },
+    "overview": {
+      "nodes": 20,
+      "edges": 18,
+      "duplicates": 0,
+      "dangling": 0,
+      "lab": [
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "SOP-ORBIT-84"
+        ],
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "Rotor rub"
+        ],
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "P-786"
+        ],
+        [
+          "LAB-P-786-sop.txt",
+          "REFERENCES",
+          "SOP-ORBIT-84"
+        ],
+        [
+          "LAB-P-786-sop.txt",
+          "REFERENCES",
+          "P-786"
+        ],
+        [
+          "LAB-P-786-sheet.txt",
+          "REFERENCES",
+          "P-1010"
+        ]
+      ],
+      "incidents": [
+        "INC-01",
+        "INC-02"
+      ]
+    },
+    "tagGraph": {
+      "nodes": 7,
+      "edges": 11,
+      "duplicates": 0,
+      "dangling": 0,
+      "lab": [
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "SOP-ORBIT-84"
+        ],
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "Rotor rub"
+        ],
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "P-786"
+        ],
+        [
+          "LAB-P-786-sop.txt",
+          "REFERENCES",
+          "SOP-ORBIT-84"
+        ],
+        [
+          "LAB-P-786-sop.txt",
+          "REFERENCES",
+          "P-786"
+        ]
+      ],
+      "incidents": []
+    },
+    "emptyChat": 400,
+    "chat": {
+      "What is the rated capacity of P-786?": "### P-786 · Offline evidence review\n\nStored health score: 0.58. Telemetry is simulated. No live fault or root cause can be confirmed.\n\n#### Source excerpts\n\n    LAB-P-786-record.txt [47725eaa-0911-4830-887d-2092463dd022, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-sop.txt [f4d8e2d3-c89e-4406-bfdd-d0c95bde867b, chunk 1] TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.\n\n    LAB-P-786-record.txt [f4037e42-3dba-4d43-881d-6c3c369406c1, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-manual.pdf [d3510fc0-e631-47b2-8102-a1d6390404f8, chunk 1] REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\n\nVerify any proposed action against the original record. Details absent from these sources are unverified.\n\n### Recorded relationships\n\n- LAB-P-786-manual.pdf → REFERENCES → SOP-ORBIT-84\n- LAB-P-786-manual.pdf → REFERENCES → Rotor rub\n- LAB-P-786-manual.pdf → REFERENCES → P-786\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → SOP-ORBIT-84\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → Rotor rub\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → P-786\n- LAB-P-786-sop.txt → REFERENCES → SOP-ORBIT-84\n- LAB-P-786-sop.txt → REFERENCES → P-786\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → SOP-ORBIT-84\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → Rotor rub\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → P-786\n\nGraph includes seed records and document references. A reference does not establish cause.\n",
+      "Which maintenance procedure applies to P-786?": "### P-786 · Offline evidence review\n\nStored health score: 0.58. Telemetry is simulated. No live fault or root cause can be confirmed.\n\n#### Source excerpts\n\n    LAB-P-786-record.txt [47725eaa-0911-4830-887d-2092463dd022, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-sop.txt [f4d8e2d3-c89e-4406-bfdd-d0c95bde867b, chunk 1] TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.\n\n    LAB-P-786-record.txt [f4037e42-3dba-4d43-881d-6c3c369406c1, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-manual.pdf [d3510fc0-e631-47b2-8102-a1d6390404f8, chunk 1] REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\n\nVerify any proposed action against the original record. Details absent from these sources are unverified.\n\n",
+      "Diagnose abnormal vibration and overheating on P-786.": "### P-786 · Offline evidence review\n\nStored health score: 0.58. Telemetry is simulated. No live fault or root cause can be confirmed.\n\n#### Source excerpts\n\n    LAB-P-786-record.txt [47725eaa-0911-4830-887d-2092463dd022, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-sop.txt [f4d8e2d3-c89e-4406-bfdd-d0c95bde867b, chunk 1] TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.\n\n    LAB-P-786-record.txt [f4037e42-3dba-4d43-881d-6c3c369406c1, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-manual.pdf [d3510fc0-e631-47b2-8102-a1d6390404f8, chunk 1] REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\n\nVerify any proposed action against the original record. Details absent from these sources are unverified.\n\n### Recorded relationships\n\n- LAB-P-786-manual.pdf → REFERENCES → SOP-ORBIT-84\n- LAB-P-786-manual.pdf → REFERENCES → Rotor rub\n- LAB-P-786-manual.pdf → REFERENCES → P-786\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → SOP-ORBIT-84\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → Rotor rub\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → P-786\n- LAB-P-786-sop.txt → REFERENCES → SOP-ORBIT-84\n- LAB-P-786-sop.txt → REFERENCES → P-786\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → SOP-ORBIT-84\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → Rotor rub\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → P-786\n\nGraph includes seed records and document references. A reference does not establish cause.\n",
+      "How do I troubleshoot rotor rub on P-786?": "### P-786 · Offline evidence review\n\nStored health score: 0.58. Telemetry is simulated. No live fault or root cause can be confirmed.\n\n#### Source excerpts\n\n    LAB-P-786-record.txt [47725eaa-0911-4830-887d-2092463dd022, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-sop.txt [f4d8e2d3-c89e-4406-bfdd-d0c95bde867b, chunk 1] TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.\n\n    LAB-P-786-record.txt [f4037e42-3dba-4d43-881d-6c3c369406c1, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-manual.pdf [d3510fc0-e631-47b2-8102-a1d6390404f8, chunk 1] REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\n\nVerify any proposed action against the original record. Details absent from these sources are unverified.\n\n### Recorded relationships\n\n- LAB-P-786-manual.pdf → REFERENCES → SOP-ORBIT-84\n- LAB-P-786-manual.pdf → REFERENCES → Rotor rub\n- LAB-P-786-manual.pdf → REFERENCES → P-786\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → SOP-ORBIT-84\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → Rotor rub\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → P-786\n- LAB-P-786-sop.txt → REFERENCES → SOP-ORBIT-84\n- LAB-P-786-sop.txt → REFERENCES → P-786\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → SOP-ORBIT-84\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → Rotor rub\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → P-786\n\nGraph includes seed records and document references. A reference does not establish cause.\n",
+      "Compare the manual and maintenance report for P-786. Which marker is referenced?": "### P-786 · Offline evidence review\n\nStored health score: 0.58. Telemetry is simulated. No live fault or root cause can be confirmed.\n\n#### Source excerpts\n\n    LAB-P-786-record.txt [47725eaa-0911-4830-887d-2092463dd022, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-sop.txt [f4d8e2d3-c89e-4406-bfdd-d0c95bde867b, chunk 1] TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.\n\n    LAB-P-786-record.txt [f4037e42-3dba-4d43-881d-6c3c369406c1, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-manual.pdf [d3510fc0-e631-47b2-8102-a1d6390404f8, chunk 1] REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\n\nVerify any proposed action against the original record. Details absent from these sources are unverified.\n\n",
+      "Show the knowledge graph relationships for P-786.": "### P-786 · Offline evidence review\n\nStored health score: 0.58. Telemetry is simulated. No live fault or root cause can be confirmed.\n\n#### Source excerpts\n\n    LAB-P-786-record.txt [47725eaa-0911-4830-887d-2092463dd022, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-sop.txt [f4d8e2d3-c89e-4406-bfdd-d0c95bde867b, chunk 1] TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.\n\n    LAB-P-786-record.txt [f4037e42-3dba-4d43-881d-6c3c369406c1, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-manual.pdf [d3510fc0-e631-47b2-8102-a1d6390404f8, chunk 1] REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\n\nVerify any proposed action against the original record. Details absent from these sources are unverified.\n\n### Recorded relationships\n\n- LAB-P-786-manual.pdf → REFERENCES → SOP-ORBIT-84\n- LAB-P-786-manual.pdf → REFERENCES → Rotor rub\n- LAB-P-786-manual.pdf → REFERENCES → P-786\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → SOP-ORBIT-84\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → Rotor rub\n- f4037e42-3dba-4d43-881d-6c3c369406c1 → REFERENCES → P-786\n- LAB-P-786-sop.txt → REFERENCES → SOP-ORBIT-84\n- LAB-P-786-sop.txt → REFERENCES → P-786\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → SOP-ORBIT-84\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → Rotor rub\n- 47725eaa-0911-4830-887d-2092463dd022 → REFERENCES → P-786\n\nGraph includes seed records and document references. A reference does not establish cause.\n",
+      "What is the serial number for P-799?": "### Invalid Asset Tag Detected\n\nAsset tag **P-799** is not registered in the plant system.\n\n**Registered tags in this plant**: P-101, K-201, E-205, V-301, M-101, P-786",
+      "What is the health of P-786?": "### P-786 · Offline evidence review\n\nStored health score: 0.58. Telemetry is simulated. No live fault or root cause can be confirmed.\n\n#### Source excerpts\n\n    LAB-P-786-record.txt [47725eaa-0911-4830-887d-2092463dd022, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-sop.txt [f4d8e2d3-c89e-4406-bfdd-d0c95bde867b, chunk 1] TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.\n\n    LAB-P-786-record.txt [f4037e42-3dba-4d43-881d-6c3c369406c1, chunk 1] TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\n\n    LAB-P-786-manual.pdf [d3510fc0-e631-47b2-8102-a1d6390404f8, chunk 1] REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\n\nVerify any proposed action against the original record. Details absent from these sources are unverified.\n\n"
+    },
+    "pgEvidence": "LAB-P-786-manual.pdf|0|REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\nLAB-P-786-record.txt|0|TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\nLAB-P-786-record.txt|0|TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\nLAB-P-786-sheet.txt|0|TEST DATASHEET P-1010 pump 17 kW\nLAB-P-786-sop.txt|0|TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.",
+    "neoEvidence": "d.title, d.id, labels(n), coalesce(n.tagNumber,n.name,n.title), count(r)\n\"LAB-P-786-record.txt\", \"47725eaa-0911-4830-887d-2092463dd022\", [\"Asset\"], \"P-786\", 1\n\"LAB-P-786-record.txt\", \"47725eaa-0911-4830-887d-2092463dd022\", [\"FailureMode\"], \"Rotor rub\", 1\n\"LAB-P-786-record.txt\", \"47725eaa-0911-4830-887d-2092463dd022\", [\"Procedure\"], \"SOP-ORBIT-84\", 1\n\"LAB-P-786-manual.pdf\", \"d3510fc0-e631-47b2-8102-a1d6390404f8\", [\"Asset\"], \"P-786\", 1\n\"LAB-P-786-manual.pdf\", \"d3510fc0-e631-47b2-8102-a1d6390404f8\", [\"FailureMode\"], \"Rotor rub\", 1\n\"LAB-P-786-manual.pdf\", \"d3510fc0-e631-47b2-8102-a1d6390404f8\", [\"Procedure\"], \"SOP-ORBIT-84\", 1\n\"LAB-P-786-sheet.txt\", \"ed19b794-4c33-4a46-9c1b-5f228fb4ee1d\", [\"Asset\"], \"P-1010\", 1\n\"LAB-P-786-record.txt\", \"f4037e42-3dba-4d43-881d-6c3c369406c1\", [\"Asset\"], \"P-786\", 1\n\"LAB-P-786-record.txt\", \"f4037e42-3dba-4d43-881d-6c3c369406c1\", [\"FailureMode\"], \"Rotor rub\", 1\n\"LAB-P-786-record.txt\", \"f4037e42-3dba-4d43-881d-6c3c369406c1\", [\"Procedure\"], \"SOP-ORBIT-84\", 1\n\"LAB-P-786-sop.txt\", \"f4d8e2d3-c89e-4406-bfdd-d0c95bde867b\", [\"Asset\"], \"P-786\", 1\n\"LAB-P-786-sop.txt\", \"f4d8e2d3-c89e-4406-bfdd-d0c95bde867b\", [\"Procedure\"], \"SOP-ORBIT-84\", 1",
+    "search": {
+      "QZ84": [
+        {
+          "content": "TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.",
+          "documentId": "f4d8e2d3-c89e-4406-bfdd-d0c95bde867b",
+          "method": "text",
+          "chunkIndex": 0,
+          "score": 0.10000000149011612,
+          "id": "ca4bade0-b694-4f47-bb9b-0cde04332c10"
+        },
+        {
+          "content": "REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.",
+          "documentId": "d3510fc0-e631-47b2-8102-a1d6390404f8",
+          "method": "text",
+          "chunkIndex": 0,
+          "score": 0.10000000149011612,
+          "id": "ee98f18e-7b95-420f-bd85-690066a4e221"
+        }
+      ],
+      "unrecorded99": []
+    },
+    "logout": 200,
+    "refreshAfterLogout": 401
+  },
+  "restart": {
+    "unauthorized": 403,
+    "role": "ADMIN",
+    "health": "UP",
+    "components": {
+      "db": "UP",
+      "diskSpace": "UP",
+      "neo4j": "UP",
+      "ping": "UP",
+      "redis": "UP"
+    },
+    "lowerRole": 403,
+    "refresh": 200,
+    "before": {
+      "rows": "LAB-P-786-invalid.pdf|FAILED|0|0\nLAB-P-786-manual.pdf|DONE|1|1\nLAB-P-786-record.txt|DONE|1|1\nLAB-P-786-record.txt|DONE|1|1\nLAB-P-786-scan.png|FAILED|0|0\nLAB-P-786-sheet.txt|DONE|1|0\nLAB-P-786-sop.txt|DONE|1|1",
+      "chunks": "5|0",
+      "assets": "P-786|0.58",
+      "neo": "labels(n), count(n)\n[\"Asset\"], 5\n[\"Document\"], 5\n[\"FailureMode\"], 3\n[\"Incident\"], 2\n[\"Procedure\"], 3",
+      "cache": "0",
+      "files": {
+        "d3510fc0-e631-47b2-8102-a1d6390404f8": true,
+        "f4037e42-3dba-4d43-881d-6c3c369406c1": true,
+        "f4d8e2d3-c89e-4406-bfdd-d0c95bde867b": true,
+        "ed19b794-4c33-4a46-9c1b-5f228fb4ee1d": true,
+        "7eb47043-b918-46c5-ad21-d0cbd1068b79": true,
+        "42c97bc8-e03d-47cb-ab95-9c3962fd295d": true,
+        "47725eaa-0911-4830-887d-2092463dd022": true
+      }
+    },
+    "pgEvidence": "LAB-P-786-manual.pdf|0|REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84.\nLAB-P-786-record.txt|0|TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\nLAB-P-786-record.txt|0|TEST MAINTENANCE P-786 WO-783458 FINDINGS: Rotor rub marker VX-99 FAILURE MODES: - Rotor rub PROCEDURES: - SOP-ORBIT-84\nLAB-P-786-sheet.txt|0|TEST DATASHEET P-1010 pump 17 kW\nLAB-P-786-sop.txt|0|TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43.",
+    "neoEvidence": "d.title, d.id, labels(n), coalesce(n.tagNumber,n.name,n.title), count(r)\n\"LAB-P-786-record.txt\", \"47725eaa-0911-4830-887d-2092463dd022\", [\"Asset\"], \"P-786\", 1\n\"LAB-P-786-record.txt\", \"47725eaa-0911-4830-887d-2092463dd022\", [\"FailureMode\"], \"Rotor rub\", 1\n\"LAB-P-786-record.txt\", \"47725eaa-0911-4830-887d-2092463dd022\", [\"Procedure\"], \"SOP-ORBIT-84\", 1\n\"LAB-P-786-manual.pdf\", \"d3510fc0-e631-47b2-8102-a1d6390404f8\", [\"Asset\"], \"P-786\", 1\n\"LAB-P-786-manual.pdf\", \"d3510fc0-e631-47b2-8102-a1d6390404f8\", [\"FailureMode\"], \"Rotor rub\", 1\n\"LAB-P-786-manual.pdf\", \"d3510fc0-e631-47b2-8102-a1d6390404f8\", [\"Procedure\"], \"SOP-ORBIT-84\", 1\n\"LAB-P-786-sheet.txt\", \"ed19b794-4c33-4a46-9c1b-5f228fb4ee1d\", [\"Asset\"], \"P-1010\", 1\n\"LAB-P-786-record.txt\", \"f4037e42-3dba-4d43-881d-6c3c369406c1\", [\"Asset\"], \"P-786\", 1\n\"LAB-P-786-record.txt\", \"f4037e42-3dba-4d43-881d-6c3c369406c1\", [\"FailureMode\"], \"Rotor rub\", 1\n\"LAB-P-786-record.txt\", \"f4037e42-3dba-4d43-881d-6c3c369406c1\", [\"Procedure\"], \"SOP-ORBIT-84\", 1\n\"LAB-P-786-sop.txt\", \"f4d8e2d3-c89e-4406-bfdd-d0c95bde867b\", [\"Asset\"], \"P-786\", 1\n\"LAB-P-786-sop.txt\", \"f4d8e2d3-c89e-4406-bfdd-d0c95bde867b\", [\"Procedure\"], \"SOP-ORBIT-84\", 1",
+    "search": {
+      "QZ84": [
+        {
+          "id": "ca4bade0-b694-4f47-bb9b-0cde04332c10",
+          "score": 0.10000000149011612,
+          "chunkIndex": 0,
+          "method": "text",
+          "documentId": "f4d8e2d3-c89e-4406-bfdd-d0c95bde867b",
+          "content": "TEST SOP P-786 Maintenance SOP: SOP-ORBIT-84 Recommended Actions: - Compare marker QZ84 with card ZETA-43."
+        },
+        {
+          "id": "ee98f18e-7b95-420f-bd85-690066a4e221",
+          "score": 0.10000000149011612,
+          "chunkIndex": 0,
+          "method": "text",
+          "documentId": "d3510fc0-e631-47b2-8102-a1d6390404f8",
+          "content": "REPRESENTATIVE TEST MANUAL / Pump P-786 Capacity: 137 L/min Maintenance interval: 43 days Maintenance SOP: SOP-ORBIT-84 Failure Modes: - Rotor rub Procedures: - SOP-ORBIT-84 Recommended Actions: - Record the blue witness mark QZ84."
+        }
+      ],
+      "unrecorded99": []
+    },
+    "logout": 200,
+    "refreshAfterLogout": 401
+  },
+  "outage": {
+    "unauthorized": 403,
+    "role": "ADMIN",
+    "health": "DOWN",
+    "components": {
+      "db": "UP",
+      "diskSpace": "UP",
+      "neo4j": "DOWN",
+      "ping": "UP",
+      "redis": "UP"
+    },
+    "unknown": {
+      "nodes": 0,
+      "edges": 0,
+      "duplicates": 0,
+      "dangling": 0,
+      "lab": [],
+      "incidents": []
+    },
+    "overview": {
+      "nodes": 14,
+      "edges": 12,
+      "duplicates": 0,
+      "dangling": 0,
+      "lab": [
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "P-786"
+        ],
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "Rotor rub"
+        ],
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "SOP-ORBIT-84"
+        ],
+        [
+          "LAB-P-786-sop.txt",
+          "REFERENCES",
+          "P-786"
+        ],
+        [
+          "LAB-P-786-sop.txt",
+          "REFERENCES",
+          "SOP-ORBIT-84"
+        ],
+        [
+          "LAB-P-786-sheet.txt",
+          "REFERENCES",
+          "P-1010"
+        ]
+      ],
+      "incidents": []
+    }
+  },
+  "recovered": {
+    "unauthorized": 403,
+    "role": "ADMIN",
+    "health": "UP",
+    "components": {
+      "db": "UP",
+      "diskSpace": "UP",
+      "neo4j": "UP",
+      "ping": "UP",
+      "redis": "UP"
+    },
+    "unknown": {
+      "nodes": 0,
+      "edges": 0,
+      "duplicates": 0,
+      "dangling": 0,
+      "lab": [],
+      "incidents": []
+    },
+    "overview": {
+      "nodes": 20,
+      "edges": 18,
+      "duplicates": 0,
+      "dangling": 0,
+      "lab": [
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "P-786"
+        ],
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "Rotor rub"
+        ],
+        [
+          "LAB-P-786-manual.pdf",
+          "REFERENCES",
+          "SOP-ORBIT-84"
+        ],
+        [
+          "LAB-P-786-sop.txt",
+          "REFERENCES",
+          "P-786"
+        ],
+        [
+          "LAB-P-786-sop.txt",
+          "REFERENCES",
+          "SOP-ORBIT-84"
+        ],
+        [
+          "LAB-P-786-sheet.txt",
+          "REFERENCES",
+          "P-1010"
+        ]
+      ],
+      "incidents": [
+        "INC-01",
+        "INC-02"
+      ]
+    }
+  }
+}

@@ -23,7 +23,7 @@ spring:
     uri: bolt://localhost:7687
     authentication:
       username: neo4j
-      password: secretgraphpassword
+      password: ${random.uuid}
 
   data:
     redis:

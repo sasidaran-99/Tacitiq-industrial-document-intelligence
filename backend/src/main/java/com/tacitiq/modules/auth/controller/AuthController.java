@@ -38,6 +38,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.core.env.Environment environment;
+    private boolean local(){return environment.acceptsProfiles(org.springframework.core.env.Profiles.of("dev & !prod"));}
  
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtil jwtTokenUtil;
@@ -87,7 +90,7 @@ public class AuthController {
         // Set refresh token in HTTP-only cookie
         Cookie cookie = new Cookie("refresh_token", refreshToken);
         cookie.setHttpOnly(true);
-        cookie.setSecure(false); // Set to true in production with HTTPS
+        cookie.setSecure(!local()); // Set to true in production with HTTPS
         cookie.setPath("/");
         cookie.setMaxAge(7 * 24 * 60 * 60); // 7 days
         cookie.setAttribute("SameSite", "Lax");
@@ -167,7 +170,7 @@ public class AuthController {
             }
  
             // Create CustomUserDetails
-            CustomUserDetails userDetails = new CustomUserDetails(user);
+            CustomUserDetails userDetails = (CustomUserDetails) userDetailsService.loadUserByUsername(user.getEmail());
  
             // Generate tokens
             String accessToken = jwtTokenUtil.generateAccessToken(userDetails);
@@ -176,7 +179,7 @@ public class AuthController {
             // Set refresh token in HTTP-only cookie
             Cookie cookie = new Cookie("refresh_token", refreshToken);
             cookie.setHttpOnly(true);
-            cookie.setSecure(false);
+            cookie.setSecure(!local());
             cookie.setPath("/");
             cookie.setMaxAge(7 * 24 * 60 * 60); // 7 days
             cookie.setAttribute("SameSite", "Lax");
@@ -223,7 +226,7 @@ public class AuthController {
             String username = jwtTokenUtil.getUsernameFromToken(refreshToken);
             CustomUserDetails userDetails = (CustomUserDetails) userDetailsService.loadUserByUsername(username);
  
-            if (jwtTokenUtil.validateToken(refreshToken, userDetails)) {
+            if (jwtTokenUtil.validateRefresh(refreshToken, userDetails)) {
                 String newAccessToken = jwtTokenUtil.generateAccessToken(userDetails);
                 User user = userDetails.getUser();
                 UserDto userDto = new UserDto(
@@ -272,7 +275,7 @@ public class AuthController {
     public ResponseEntity<?> logout(HttpServletResponse response) {
         Cookie cookie = new Cookie("refresh_token", null);
         cookie.setHttpOnly(true);
-        cookie.setSecure(false);
+        cookie.setSecure(!local());
         cookie.setPath("/");
         cookie.setMaxAge(0);
         cookie.setAttribute("SameSite", "Lax");

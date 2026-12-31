@@ -35,29 +35,35 @@ public class DashboardController {
 
     @GetMapping("/summary")
     public ResponseEntity<Map<String, Object>> getSummaryStats() {
-        int assetCount = assetService.getAllAssets().size();
-        double avgHealth = assetService.getAllAssets().stream()
+        var assets = assetService.getAllAssets();
+        int assetCount = assets.size();
+        double avgHealth = assets.stream()
                 .mapToDouble(a -> a.getHealthScore())
                 .average()
                 .orElse(1.0);
 
-        int activeIncidents = incidentService.getAllIncidents().size();
+        long activeIncidents = incidentService.getAllIncidents().stream().filter(i -> i.getClosedAt() == null).count();
         int totalKnowledge = expertKnowledgeService.getAllKnowledge().size();
 
-        List<Document> docs = documentRepository.findAll();
+        List<Document> docs = documentRepository.visible();
         int totalDocs = docs.size();
         long processedDocs = docs.stream().filter(d -> "DONE".equals(d.getEmbeddingStatus())).count();
         long graphLinks = docs.stream().mapToLong(d -> d.getRelatedAssets() != null ? d.getRelatedAssets().size() : 0).sum();
-        long entities = totalDocs * 6; // failure modes, safety rules, assets, procedures, wos, findings
-        String lastDoc = docs.isEmpty() ? "None" : docs.get(docs.size() - 1).getTitle();
+        long entities = docs.stream().filter(d -> "DONE".equals(d.getEmbeddingStatus()))
+                .flatMap(d -> java.util.stream.Stream.of(d.getExtractedTags(), d.getExtractedFailureModes(),
+                        d.getExtractedProcedures(), d.getExtractedWorkOrders(), d.getExtractedSafetyReferences()))
+                .filter(java.util.Objects::nonNull).flatMap(field -> java.util.Arrays.stream(field.split(",")))
+                .map(String::trim).filter(value -> !value.isEmpty() && !"Not Found".equals(value)).distinct().count();
+        String lastDoc = docs.stream().filter(d -> d.getProcessedAt() != null)
+                .max(java.util.Comparator.comparing(Document::getProcessedAt)).map(Document::getTitle).orElse("None");
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalAssets", assetCount);
         stats.put("averageHealthScore", String.format("%.2f", avgHealth));
         stats.put("activeIncidentsCount", activeIncidents);
-        stats.put("complianceAuditStatus", "ELEVATED_RISK");
+        stats.put("complianceAuditStatus", "NOT_ASSESSED");
         stats.put("expertSubmissionsCount", totalKnowledge);
-        stats.put("criticalAssetsCount", 3);
+        stats.put("criticalAssetsCount", assets.stream().filter(a -> "A".equals(a.getCriticality())).count());
         
         // Document Intelligence Stats
         stats.put("totalDocuments", totalDocs);

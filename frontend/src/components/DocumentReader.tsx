@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   Clock3,
 } from 'lucide-react';
-import { type Doc, type Asset, date, link } from '../api/data';
+import { useData, type Doc, type Asset, date, link } from '../api/data';
 import {
   Origin,
   Badge,
@@ -79,6 +79,17 @@ export default function DocumentReader({
   refresh: () => void;
   polling: boolean;
 }) {
+  const progress = useData<{
+    progress: number;
+    failure_reason?: string;
+    version?: number;
+    attempts?: number;
+    diagnostic?: string;
+    graph_pending?: boolean;
+    graph_error?: string;
+    detected_type?: string;
+    embedding_status: string;
+  }>('documents/' + d.id + '/processing', polling ? 3000 : 0);
   const [tab, change] = useState('Overview');
   let fields: Record<string, unknown> = {};
   if (d.extractedFindings) {
@@ -230,7 +241,36 @@ export default function DocumentReader({
           ? 'Checking for a status change every 3 seconds.'
           : 'Automatic checks are idle. Refresh to request the latest state.'}
       </p>
-      <button onClick={refresh}>Refresh status</button>
+      {progress.data?.embedding_status && (
+        <small>
+          {progress.data.detected_type} ·{' '}
+          {progress.data.embedding_status === 'DONE'
+            ? 100
+            : progress.data.progress}
+          % {progress.data.failure_reason}
+          {progress.data.version && (
+            <>
+              {' '}
+              · Revision {progress.data.version} · Attempts{' '}
+              {progress.data.attempts ?? 0}
+            </>
+          )}
+          {progress.data.diagnostic && ' · ' + progress.data.diagnostic}
+          {progress.data.graph_pending
+            ? ' · Graph synchronization pending'
+            : progress.data.graph_error
+              ? ' · Graph needs reconciliation'
+              : ''}
+        </small>
+      )}
+      <button
+        onClick={() => {
+          refresh();
+          progress.refresh();
+        }}
+      >
+        Refresh status
+      </button>
     </div>
   );
   const unavailable = missing.length > 0 && (
@@ -285,11 +325,16 @@ export default function DocumentReader({
           {tab === 'Overview' && (
             <>
               <h3>Extraction summary</h3>
+              {!!fields.reviewRequired && (
+                <p className="warn">
+                  Verify scanned values and table columns against the original.
+                </p>
+              )}
               <Origin kind="heuristic" />
               <p>
                 Original file preview is unavailable. These fields come from the
-                extraction service and can include heuristic defaults or mock
-                OCR.
+                extraction service. Verify OCR and parsed fields against the
+                original pages.
               </p>
               <Fields
                 rows={[

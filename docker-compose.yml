@@ -1,112 +1,80 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: tacitiq-postgres
     environment:
       POSTGRES_DB: tacitiq
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: secretpassword
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?required}
+    volumes: [postgres_data:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U root -d tacitiq"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - tacitiq-network
-
+      test: [CMD, pg_isready, -U, postgres, -d, tacitiq]
+      interval: 5s
+      retries: 30
   neo4j:
     image: neo4j:5.12-community
-    container_name: tacitiq-neo4j
-    stop_grace_period: 2m
     environment:
-      NEO4J_AUTH: neo4j/secretgraphpassword
-      NEO4J_PLUGINS: '["apoc"]'
-      NEO4J_dbms_security_procedures_unrestricted: 'apoc.*'
-      NEO4J_dbms_security_procedures_allowlist: 'apoc.*'
-    ports:
-      - "7474:7474"
-      - "7687:7687"
-    volumes:
-      - neo4j_data:/data
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?required}
+      NEO4J_server_memory_heap_initial__size: 128m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 64m
+    volumes: [neo4j_data:/data]
+    stop_grace_period: 90s
     tmpfs:
-      - /var/lib/neo4j/run
+      - /var/lib/neo4j/run:uid=7474,gid=7474,mode=0755
     healthcheck:
-      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "secretgraphpassword", "RETURN 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7474/ >/dev/null"]
       interval: 10s
-      timeout: 20s
-      retries: 10
-      start_period: 30s
-    networks:
-      - tacitiq-network
-
+      retries: 30
   redis:
     image: redis:7-alpine
-    container_name: tacitiq-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - tacitiq-network
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: tacitiq-backend
-    ports:
-      - "8080:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=dev
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/tacitiq
-      - SPRING_DATASOURCE_USERNAME=root
-      - SPRING_DATASOURCE_PASSWORD=secretpassword
-      - SPRING_NEO4J_URI=bolt://neo4j:7687
-      - SPRING_NEO4J_AUTHENTICATION_USERNAME=neo4j
-      - SPRING_NEO4J_AUTHENTICATION_PASSWORD=secretgraphpassword
-      - SPRING_DATA_REDIS_HOST=redis
-      - SPRING_DATA_REDIS_PORT=6379
-      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?required}
+    command: ["sh", "-c", 'exec redis-server --appendonly yes --requirepass "$${REDISCLI_AUTH}"']
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      retries: 30
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tacitiq
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?required}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?required}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      TACITIQ_AI_UPLOAD_DIR: /data/uploads
+      CORS_ALLOWED_ORIGINS: http://localhost:${UI_PORT:-13001}
+      AI_PROVIDER: gemini
+      AI_OFFLINE: "${AI_OFFLINE:-true}"
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      JAVA_TOOL_OPTIONS: -Xmx512m -XX:ActiveProcessorCount=3 -XX:TieredStopAtLevel=1
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+    ports: ["127.0.0.1:${API_PORT:-18091}:8080"]
+    volumes: [uploads:/data/uploads]
     depends_on:
-      postgres:
-        condition: service_healthy
-      neo4j:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    networks:
-      - tacitiq-network
-
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      neo4j: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/actuator/health', timeout=8)"]
+      interval: 10s
+      retries: 30
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID:-}
-        - VITE_API_BASE_URL=${VITE_API_BASE_URL:-}
-    container_name: tacitiq-frontend
-    ports:
-      - "3000:80"
+    build: ./frontend
+    ports: ["127.0.0.1:${UI_PORT:-13001}:80"]
     depends_on:
-      - backend
-    networks:
-      - tacitiq-network
-
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 5s
+      retries: 15
 volumes:
   postgres_data:
   neo4j_data:
   redis_data:
-
-networks:
-  tacitiq-network:
-    driver: bridge
+  uploads:

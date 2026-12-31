@@ -18,7 +18,7 @@ TacitIQ should become a flagship portfolio project that visually and technically
 
 Repository:
 
-`C:\Users\Sasidaran\Desktop\Sasidaran\Projects\TacitIQ\EconomicTimes`
+`.`
 
 Development branch:
 

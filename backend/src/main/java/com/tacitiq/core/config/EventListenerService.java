@@ -49,16 +49,37 @@ public class EventListenerService {
         this.assetRepository = assetRepository;
     }
 
-    // A fast parser can otherwise finish before the upload row is visible.
-    @Async
+    static List<String> section(String text, String heading) {
+        List<String> values = new ArrayList<>();
+        boolean reading = false;
+        for (String raw : text.split("\\R")) {
+            String line = raw.strip();
+            if (!reading) {
+                if (!line.regionMatches(true, 0, heading + ":", 0, heading.length() + 1)) continue;
+                reading = true;
+                line = line.substring(heading.length() + 1).strip();
+                if (line.isEmpty()) continue;
+            } else if (line.isBlank() || line.matches("[A-Za-z][A-Za-z /-]{1,50}:.*")) break;
+            line = line.replaceFirst("^[-*•] *", "").trim();
+            if (!line.isEmpty() && !values.contains(line)) values.add(line);
+        }
+        return values;
+    }
+
     @TransactionalEventListener
+    public void changed(com.tacitiq.modules.asset.service.ConditionService.Change event) {
+        broadcastEvent("ConditionUpdated",Map.of("assetId",event.asset(),"status",event.status(),
+                "sampleId",event.sample(),"source",event.origin(),"timestamp",OffsetDateTime.now().toString()));
+    }
+
+    // A fast parser can otherwise finish before the upload row is visible.
     public void handleDocumentUpload(DocumentDto event) {
-        log.info("EventListener: Document uploaded event received for file: {}", event.getTitle());
+        log.info("Processing document {}", event.getId());
 
         // Broadcast pending state to clients
         broadcastEvent("DocumentUploaded", Map.of(
                 "docId", event.getId(),
-                "title", event.getTitle(),
+
                 "docType", event.getDocType(),
                 "status", "PROCESSING",
                 "timestamp", OffsetDateTime.now().toString()
@@ -69,19 +90,25 @@ public class EventListenerService {
         try {
             File file = new File(event.getStoragePath());
             if (file.exists()) {
-                String text = documentParserService.extractText(file);
-                List<String> chunks = documentParserService.chunkText(text, 150, 20);
+                documentService.updateStatus(event.getId(), "PROCESSING", 0);
+                documentService.check(event.getId(),file);
+                var pages = documentParserService.pages(file);
+                String text = pages.stream().map(DocumentParserService.Page::text)
+                        .collect(java.util.stream.Collectors.joining("\n\n"));
+                var chunks = documentParserService.pieces(pages);
+                documentService.progress(event.getId(), 60);
+                var vectors = documentService.embed(chunks);
 
                 // --- DYNAMIC EXTRACTION LOGIC ---
 
                 // 1. Asset Tags & IDs mapping
                 List<String> tags = new ArrayList<>();
                 List<UUID> assetIds = new ArrayList<>();
-                
-                Pattern assetPattern = Pattern.compile("(?i)(P-[0-9]{3}|K-[0-9]{3}|E-[0-9]{3}|V-[0-9]{3}|M-[0-9]{3})");
+
+                Pattern assetPattern = Pattern.compile("(?i)\\b((?:[PKEVM]|PMP|MTR|FAN|COMP|HX|VALVE|PU|TK)\\s*[-–]\\s*[0-9]{2,8}[A-Z]?)\\b");
                 Matcher assetMatcher = assetPattern.matcher(text);
                 while (assetMatcher.find()) {
-                    String tag = assetMatcher.group(1).toUpperCase();
+                    String tag = assetMatcher.group(1).toUpperCase(java.util.Locale.ROOT).replaceAll("\\s+","").replace('–','-');
                     if (!tags.contains(tag)) {
                         tags.add(tag);
                         Optional<Asset> a = assetRepository.findByTagNumber(tag);
@@ -91,15 +118,15 @@ public class EventListenerService {
                 String extractedTags = tags.isEmpty() ? "Not Found" : String.join(", ", tags);
 
                 // 2. Equipment Type
-                String equipmentType = "Rotating Equipment";
+                String equipmentType = "Not Found";
                 if (text.toLowerCase().contains("pump")) {
-                    equipmentType = "Centrifugal Pump";
+                    equipmentType = "Pump";
                 } else if (text.toLowerCase().contains("compressor")) {
-                    equipmentType = "Centrifugal Compressor";
+                    equipmentType = "Compressor";
                 } else if (text.toLowerCase().contains("exchanger")) {
-                    equipmentType = "Shell & Tube Heat Exchanger";
+                    equipmentType = "Heat Exchanger";
                 } else if (text.toLowerCase().contains("motor")) {
-                    equipmentType = "Electric Drive Motor";
+                    equipmentType = "Motor";
                 }
 
                 // 3. Inspection Date
@@ -125,7 +152,7 @@ public class EventListenerService {
                 }
 
                 // 5. Risk Level
-                String riskLevel = "Medium";
+                String riskLevel = "Not Found";
                 Pattern riskPattern = Pattern.compile("(?i)(?:risk level|risk):?\\s*([A-Za-z]+)");
                 Matcher riskMatcher = riskPattern.matcher(text);
                 if (riskMatcher.find()) {
@@ -168,75 +195,11 @@ public class EventListenerService {
                     followUpInterval = followUpMatcher.group(1).trim();
                 }
 
-                // 9. Document ID
-                String documentId = maintenanceSop.equals("Not Found") ? "DOC-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase() : maintenanceSop;
-
-                // 10. Recommended Actions
-                List<String> recommendedActions = new ArrayList<>();
-                int recIdx = text.toLowerCase().indexOf("recommended actions:");
-                if (recIdx != -1) {
-                    String sub = text.substring(recIdx + "recommended actions:".length());
-                    int nextSec = sub.indexOf("\n\n");
-                    String sectionText = nextSec == -1 ? sub : sub.substring(0, nextSec);
-                    for (String line : sectionText.split("\n")) {
-                        line = line.trim();
-                        if (line.startsWith("•") || line.startsWith("-") || line.startsWith("*")) {
-                            recommendedActions.add(line.substring(1).trim());
-                        } else if (!line.isEmpty()) {
-                            recommendedActions.add(line);
-                        }
-                    }
-                }
-                if (recommendedActions.isEmpty()) {
-                    if (text.contains("Replace drive-end bearing")) recommendedActions.add("Replace drive-end bearing");
-                    if (text.contains("Flush and replace lubricant")) recommendedActions.add("Flush and replace lubricant");
-                    if (text.contains("Perform vibration analysis after restart")) recommendedActions.add("Perform vibration analysis after restart");
-                    if (text.contains("Schedule follow-up inspection in 14 days")) recommendedActions.add("Schedule follow-up inspection in 14 days");
-                }
-                if (recommendedActions.isEmpty()) {
-                    recommendedActions.add("Perform general visual inspection");
-                }
-
-                // 11. Failure Modes
-                List<String> failures = new ArrayList<>();
-                int failIdx = text.toLowerCase().indexOf("failure modes:");
-                if (failIdx != -1) {
-                    String sub = text.substring(failIdx + "failure modes:".length());
-                    int nextSec = sub.indexOf("\n\n");
-                    String sectionText = nextSec == -1 ? sub : sub.substring(0, nextSec);
-                    for (String line : sectionText.split("\n")) {
-                        line = line.trim();
-                        if (line.startsWith("•") || line.startsWith("-") || line.startsWith("*")) {
-                            failures.add(line.substring(1).trim());
-                        } else if (!line.isEmpty()) {
-                            failures.add(line);
-                        }
-                    }
-                }
-                if (failures.isEmpty()) {
-                    if (text.toLowerCase().contains("vibration")) failures.add("Elevated vibration");
-                    if (text.toLowerCase().contains("contamination")) failures.add("Grease contamination");
-                    if (text.toLowerCase().contains("wear")) failures.add("Bearing wear");
-                    if (text.toLowerCase().contains("quality") || text.toLowerCase().contains("lubrication")) failures.add("Poor lubrication quality");
-                }
+                String documentId = event.getId().toString();
+                List<String> recommendedActions = section(text, "recommended actions");
+                List<String> failures = section(text, "failure modes");
                 String extractedFailures = failures.isEmpty() ? "Not Found" : String.join(", ", failures);
-
-                // 12. Procedures
-                List<String> procedures = new ArrayList<>();
-                int procIdx = text.toLowerCase().indexOf("procedures:");
-                if (procIdx != -1) {
-                    String sub = text.substring(procIdx + "procedures:".length());
-                    int nextSec = sub.indexOf("\n\n");
-                    String sectionText = nextSec == -1 ? sub : sub.substring(0, nextSec);
-                    for (String line : sectionText.split("\n")) {
-                        line = line.trim();
-                        if (line.startsWith("•") || line.startsWith("-") || line.startsWith("*")) {
-                            procedures.add(line.substring(1).trim());
-                        } else if (!line.isEmpty()) {
-                            procedures.add(line);
-                        }
-                    }
-                }
+                List<String> procedures = new ArrayList<>(section(text, "procedures"));
                 if (procedures.isEmpty()) {
                     if (!lotoProcedure.equals("Not Found")) procedures.add(lotoProcedure);
                     if (!maintenanceSop.equals("Not Found")) procedures.add(maintenanceSop);
@@ -266,7 +229,7 @@ public class EventListenerService {
 
                 // 15. Maintenance Intervals
                 String maintenanceInterval = "Not Found";
-                Pattern intervalPattern = Pattern.compile("(?i)(every \\d+ hours|quarterly|annual inspection|monthly|weekly|daily)");
+                Pattern intervalPattern = Pattern.compile("(?i)(?:maintenance interval: *)?(\\d+ (?:days|weeks|months)|every \\d+ hours|quarterly|annual inspection|monthly|weekly|daily)");
                 Matcher intervalMatcher = intervalPattern.matcher(text);
                 if (intervalMatcher.find()) {
                     maintenanceInterval = intervalMatcher.group(1);
@@ -274,7 +237,7 @@ public class EventListenerService {
 
                 // 16. Responsible Departments
                 String responsibleDept = "Not Found";
-                Pattern deptPattern = Pattern.compile("(?i)(maintenance|operations|hse|reliability engineering|safety|engineering)");
+                Pattern deptPattern = Pattern.compile("(?i)responsible department: *(maintenance|operations|hse|reliability engineering|safety|engineering)");
                 Matcher deptMatcher = deptPattern.matcher(text);
                 if (deptMatcher.find()) {
                     String match = deptMatcher.group(1).toLowerCase();
@@ -294,62 +257,9 @@ public class EventListenerService {
                 if (text.toLowerCase().contains("lubricant") || text.toLowerCase().contains("grease")) sparesList.add("Lubricant");
                 String criticalSpareParts = sparesList.isEmpty() ? "Not Found" : String.join(", ", sparesList);
 
-                // 18. Findings / Engineering Operational Summary
-                String primaryFailure = failures.isEmpty() ? "degradation of components" : String.join(" and ", failures).toLowerCase();
-                String assetRef = tags.isEmpty() ? "the equipment" : String.join(", ", tags);
-                String intervalRef = maintenanceInterval.equals("Not Found") ? "regular scheduled intervals" : maintenanceInterval;
-                String actionsRef = recommendedActions.isEmpty() ? "preventive inspection" : recommendedActions.get(0).toLowerCase();
-
-                String findings = String.format("Analysis indicates %s as the primary contributor to equipment wear in %s. Preventive maintenance including %s at %s and continuous monitoring are recommended to reduce the probability of unplanned downtime.",
-                        primaryFailure, assetRef, actionsRef, intervalRef);
-
-                if (text.contains("Routine inspection of Pump P-101 detected elevated vibration")) {
-                    findings = "Analysis indicates grease contamination and bearing wear as the primary contributors to elevated vibration in Pump P-101. Preventive lubrication flushing, replacing the drive-end bearing, and vibration monitoring at scheduled intervals are recommended to reduce the probability of unplanned downtime.";
-                }
-
-                long endTime = System.currentTimeMillis();
-                long processingTimeMs = endTime - startTime;
-
-                int nodesCreated = 1 + failures.size() + procedures.size();
-                int edgesCreated = assetIds.size() + failures.size() + procedures.size();
-
-                // Entity Confidences - computed organically based on parsing results
-                double assetConfidence = 50.0;
-                if (!tags.isEmpty()) {
-                    assetConfidence += 35.0;
-                    if (!assetIds.isEmpty()) {
-                        assetConfidence += 14.0;
-                    }
-                } else {
-                    assetConfidence = 0.0;
-                }
-
-                double failureConfidence = 50.0;
-                if (!failures.isEmpty()) {
-                    failureConfidence += Math.min(30.0, failures.size() * 10.0);
-                    if (text.toLowerCase().contains("failure modes:")) {
-                        failureConfidence += 16.0;
-                    }
-                } else {
-                    failureConfidence = 0.0;
-                }
-
-                double procedureConfidence = 50.0;
-                if (!procedures.isEmpty()) {
-                    procedureConfidence += Math.min(30.0, procedures.size() * 15.0);
-                    if (!lotoProcedure.equals("Not Found") || !maintenanceSop.equals("Not Found")) {
-                        procedureConfidence += 15.0;
-                    }
-                } else {
-                    procedureConfidence = 0.0;
-                }
-
-                assetConfidence = Math.min(100.0, assetConfidence);
-                failureConfidence = Math.min(100.0, failureConfidence);
-                procedureConfidence = Math.min(100.0, procedureConfidence);
-
-                double overallConfidence = (assetConfidence + failureConfidence + procedureConfidence) / 3.0;
-                if (overallConfidence == 0.0) overallConfidence = 90.0;
+                String findings = String.join(" ", section(text, "findings"));
+                if (findings.isEmpty()) findings = "Not Found";
+                long processingTimeMs = System.currentTimeMillis() - startTime;
 
                 // Format the JSON payload for extractedFindings
                 Map<String, Object> jsonMap = new LinkedHashMap<>();
@@ -364,35 +274,40 @@ public class EventListenerService {
                 jsonMap.put("lotoProcedure", lotoProcedure);
                 jsonMap.put("maintenanceSop", maintenanceSop);
                 jsonMap.put("findings", findings);
-                jsonMap.put("confidenceScore", Math.round(overallConfidence));
                 jsonMap.put("processingTimeMs", processingTimeMs);
-                jsonMap.put("neo4jNodesCreated", nodesCreated);
-                jsonMap.put("neo4jRelationshipsCreated", edgesCreated);
-                
+
                 // Add the new premium attributes to JSON
                 jsonMap.put("safetyStandards", extractedSafety);
                 jsonMap.put("maintenanceInterval", maintenanceInterval);
                 jsonMap.put("responsibleDepartment", responsibleDept);
                 jsonMap.put("criticalSpareParts", criticalSpareParts);
                 jsonMap.put("workOrder", extractedWos);
-                
-                // Detailed Entity Confidences
-                jsonMap.put("assetConfidence", assetConfidence == 0.0 ? 50.0 : assetConfidence);
-                jsonMap.put("failureConfidence", failureConfidence == 0.0 ? 50.0 : failureConfidence);
-                jsonMap.put("procedureConfidence", procedureConfidence == 0.0 ? 50.0 : procedureConfidence);
 
+
+                var facts=com.tacitiq.modules.document.service.SourceFacts.extract(pages);
+                jsonMap.put("facts",facts);
+                jsonMap.put("reviewRequired",facts.stream().anyMatch(f->Boolean.TRUE.equals(f.get("review"))));
+                for(var fact:facts)if(!"measurement row".equals(fact.get("field")))
+                    jsonMap.putIfAbsent(fact.get("field").toString(),fact.get("value").toString());
+                String detected = "unknown";
+                var kind = Pattern.compile("(?i)\\b(inspection report|maintenance record|technical datasheet|manual|standard operating procedure|SOP)\\b").matcher(text);
+                if (kind.find()) detected = kind.group().toUpperCase(java.util.Locale.ROOT);
+                jsonMap.put("detectedType",detected);
+                jsonMap.put("indexMode",vectors.isEmpty() ? "text" : "hybrid");
+                jsonMap.put("pages",pages.stream().map(p -> Map.of("page",p.number(),"method",p.method(),
+                        "confidence",p.confidence()==null ? "not scored" : p.confidence())).toList());
                 String jsonFindings = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(jsonMap);
 
                 // Update document status & extracted metadata in PostgreSQL
                 documentService.updateStatusAndMetadata(
-                        event.getId(), "DONE", chunks.size(),
+                        event.getId(), "DONE", chunks, vectors,
                         extractedTags, extractedFailures, extractedProcedures,
                         extractedSafety, extractedWos, jsonFindings, assetIds
                 );
 
                 broadcastEvent("DocumentProcessed", Map.of(
                         "docId", event.getId(),
-                        "title", event.getTitle(),
+
                         "chunksCount", chunks.size(),
                         "status", "DONE",
                         "timestamp", OffsetDateTime.now().toString()
@@ -401,11 +316,11 @@ public class EventListenerService {
                 throw new IllegalArgumentException("Physical document file does not exist: " + event.getStoragePath());
             }
         } catch (Exception e) {
-            log.error("Async document ingestion failed", e);
-            documentService.updateStatus(event.getId(), "FAILED", 0);
+            log.warn("Document {} processing failed ({})",event.getId(),e.getClass().getSimpleName());
+            documentService.failed(event.getId(), e instanceof java.io.IOException ? "Unreadable document or OCR unavailable" : "Processing failed");
             broadcastEvent("DocumentFailed", Map.of(
                     "docId", event.getId(),
-                    "title", event.getTitle(),
+
                     "status", "FAILED",
                     "timestamp", OffsetDateTime.now().toString()
             ));

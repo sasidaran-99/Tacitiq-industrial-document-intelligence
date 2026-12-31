@@ -43,19 +43,6 @@ export default function DocumentIntelligence() {
     [kind, type] = useState('SOP'),
     [busy, set] = useState(false),
     [error, fail] = useState('');
-  useEffect(() => {
-    if (!location.hash.startsWith('#documents') || id === 'upload') return;
-    const params = new URLSearchParams();
-    if (cat !== 'All categories') params.set('category', cat);
-    if (status !== 'All states') params.set('state', status);
-    if (sort === 'Title') params.set('sort', sort);
-    history.replaceState(
-      null,
-      '',
-      link('documents', id) +
-        (params.size ? (id ? '?' : '/?') + params.toString() : ''),
-    );
-  }, [id, cat, status, sort]);
   const all = docs.data ?? [],
     list = all
       .filter(
@@ -71,7 +58,24 @@ export default function DocumentIntelligence() {
           ? a.title.localeCompare(b.title)
           : (b.processedAt ?? '').localeCompare(a.processedAt ?? ''),
       ),
-    d = id && id !== 'upload' ? all.find((x) => x.id === id) : list[0];
+    missing =
+      !!id && id !== 'upload' && !!docs.data && !all.some((x) => x.id === id),
+    d = missing ? undefined : (list.find((x) => x.id === id) ?? list[0]);
+  const record =
+    !id || id === 'upload' || missing || !docs.data ? id : (d?.id ?? '');
+  useEffect(() => {
+    if (!location.hash.startsWith('#documents') || record === 'upload') return;
+    const params = new URLSearchParams();
+    if (cat !== 'All categories') params.set('category', cat);
+    if (status !== 'All states') params.set('state', status);
+    if (sort === 'Title') params.set('sort', sort);
+    history.replaceState(
+      null,
+      '',
+      link('documents', record) +
+        (params.size ? (record ? '?' : '/?') + params.toString() : ''),
+    );
+  }, [record, cat, status, sort]);
   const [checks, count] = useState(0);
   const selected = d?.id,
     phase = d?.embeddingStatus,
@@ -178,7 +182,9 @@ export default function DocumentIntelligence() {
             aria-label="Search library"
             placeholder="Search title or tag"
             value={q}
-            onChange={(e) => search(e.target.value)}
+            onChange={(e) => {
+              search(e.target.value);
+            }}
           />
           <div className="filters">
             <Select
@@ -188,7 +194,9 @@ export default function DocumentIntelligence() {
                 ...new Set(all.map((x) => x.docType)),
               ]}
               value={cat}
-              onChange={category}
+              onChange={(v) => {
+                category(v);
+              }}
             />
             <Select
               label="Processing filter"
@@ -197,7 +205,9 @@ export default function DocumentIntelligence() {
                 ...new Set(all.map((x) => x.embeddingStatus)),
               ]}
               value={status}
-              onChange={filter}
+              onChange={(v) => {
+                filter(v);
+              }}
             />
           </div>
           <div className="line">
@@ -225,9 +235,7 @@ export default function DocumentIntelligence() {
             onToggle={(e) => showLibrary(e.currentTarget.open)}
           >
             <summary>Choose document</summary>
-            {id && id !== 'upload' && docs.data && !d && (
-              <p>Document unavailable. Choose another file.</p>
-            )}
+
             <State {...docs} />
             {list.map((x) => (
               <button
@@ -279,14 +287,21 @@ export default function DocumentIntelligence() {
             }}
           />
         ) : (
-          <p>Select a document or upload a file to inspect its extraction.</p>
+          <p>
+            {missing
+              ? 'Document unavailable. Choose another file.'
+              : 'Select a document or upload a file to inspect its extraction.'}
+          </p>
         )}
       </div>
       {open && (
         <Dialog
           title="Upload document"
           close={() => {
-            if (!busy) modal(false);
+            if (!busy) {
+              modal(false);
+              if (id === 'upload') location.replace('#documents');
+            }
           }}
         >
           <div className="stack">

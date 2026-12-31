@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+@org.springframework.context.annotation.Profile("demo")
 @Component
 public class AnomalyMonitoringScheduler {
 

@@ -9,6 +9,7 @@ import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Random;
 
+@org.springframework.context.annotation.Profile("demo")
 @Component
 public class ComplianceScanScheduler {
 

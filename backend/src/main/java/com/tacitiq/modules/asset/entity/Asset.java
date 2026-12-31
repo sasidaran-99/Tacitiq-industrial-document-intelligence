@@ -47,8 +47,10 @@ public class Asset {
     private String oemModel;
 
     @Column(name = "created_at", nullable = false, updatable = false)
+    @Builder.Default
     private OffsetDateTime createdAt = OffsetDateTime.now();
 
     @Column(name = "updated_at", nullable = false)
+    @Builder.Default
     private OffsetDateTime updatedAt = OffsetDateTime.now();
 }

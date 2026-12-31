@@ -90,7 +90,6 @@ public class QueryRouter {
             return new RoutingResult(QueryIntent.PLANT_SUMMARY, null, false);
         }
 
-        log.info("QueryRouter processing query: '{}'", query);
 
         // Step 1: Normalize query
         String normalized = query.toLowerCase().replaceAll("[^a-zA-Z0-9\\s-]", " ").trim();
@@ -98,22 +97,10 @@ public class QueryRouter {
                 .filter(t -> !t.isBlank())
                 .collect(Collectors.toList());
 
-        // Step 2: Out-of-Scope check (Immediate return if query has no industrial terminology at all)
-        boolean hasIndustrialVocab = tokens.stream().anyMatch(INDUSTRIAL_VOCAB::contains);
-        if (!hasIndustrialVocab) {
-            log.warn("Query is out of scope (no industrial vocabulary matched).");
+        Matcher tag = Pattern.compile("\\b(?:[A-Z]|PMP|MTR|FAN|COMP|HX|VALVE|PU|TK)-[0-9]+[A-Z]?\\b").matcher(query.toUpperCase());
+        String detectedAssetTag = tag.find() ? tag.group() : null;
+        if (detectedAssetTag == null && tokens.stream().noneMatch(INDUSTRIAL_VOCAB::contains)) {
             return new RoutingResult(QueryIntent.OUT_OF_SCOPE, null, false);
-        }
-
-        // Step 3: Detect Asset IDs
-        String detectedAssetTag = null;
-        
-        // A. Check for direct matches to seeded assets first (case-insensitive)
-        for (String asset : SEEDED_ASSETS) {
-            if (query.toUpperCase().contains(asset)) {
-                detectedAssetTag = asset;
-                break;
-            }
         }
 
         // B. Sequential entity check (e.g., "Pump XYZ")
@@ -128,15 +115,6 @@ public class QueryRouter {
                         break;
                     }
                 }
-            }
-        }
-
-        // C. Regex fallback for standard formatted tags (e.g. P-102, K-202)
-        if (detectedAssetTag == null) {
-            Pattern pattern = Pattern.compile("\\b([a-zA-Z]-[0-9]+)\\b");
-            Matcher matcher = pattern.matcher(query.toUpperCase());
-            if (matcher.find()) {
-                detectedAssetTag = matcher.group(1);
             }
         }
 

@@ -1,0 +1,378 @@
+{
+  "before": {
+    "rssMB": [
+      382,
+      423
+    ],
+    "scan_ms": 16239.8,
+    "18_uploads_ms": 22590.5,
+    "corpus": 32,
+    "summary_ms": [
+      189.5,
+      184.3,
+      160.7,
+      147.1,
+      156.2
+    ],
+    "graph_ms": [
+      1406.2,
+      294.1,
+      230.6,
+      221.6,
+      202.5
+    ],
+    "condition_ms": [
+      105.2,
+      34.7,
+      35.2,
+      31.5,
+      27.8
+    ],
+    "search_ms": [
+      5799.4,
+      1224.2,
+      3403.3,
+      3519.0,
+      3467.9
+    ],
+    "100_readings_ms": 835.3
+  },
+  "after": {
+    "rssMB": [
+      401,
+      433
+    ],
+    "scan_ms": 10922.7,
+    "18_uploads_ms": 29672.0,
+    "corpus": 82,
+    "summary_ms": [
+      176.1,
+      150.9,
+      136.2,
+      131.6,
+      135.6
+    ],
+    "graph_ms": [
+      472.1,
+      313.5,
+      249.5,
+      230.9,
+      223.3
+    ],
+    "condition_ms": [
+      131.8,
+      34.7,
+      41.3,
+      34.5,
+      36.3
+    ],
+    "search_ms": [
+      2690.1,
+      16.2,
+      21.3,
+      15.2,
+      15.6
+    ],
+    "100_readings_ms": 446.9
+  },
+  "tuned": {
+    "rssMB": [
+      386,
+      428
+    ],
+    "scan_ms": 12774.7,
+    "18_uploads_ms": 2766.6,
+    "corpus": 149,
+    "summary_ms": [
+      245.6,
+      209.6,
+      219.7,
+      180.0,
+      178.9
+    ],
+    "graph_ms": [
+      566.7,
+      217.9,
+      216.9,
+      217.9,
+      226.0
+    ],
+    "condition_ms": [
+      91.1,
+      30.1,
+      27.6,
+      27.2,
+      27.6
+    ],
+    "search_ms": [
+      37.7,
+      24.8,
+      23.2,
+      22.4,
+      17.4
+    ],
+    "100_readings_ms": 365.8,
+    "childMB": [
+      103
+    ]
+  },
+  "manual1": {
+    "1": {
+      "sourceSHA256": "f163351dd3f129c52186441d24a15089d8c7456ad154a1f3f78f99a4295894c3",
+      "page": 22,
+      "id": "e4235f20-fed9-41a0-a2fe-fc0d07216de8",
+      "ms": 36339,
+      "checks": {
+        "1": [
+          "180B6090",
+          "180B6091",
+          "120",
+          "1740",
+          "450"
+        ],
+        "2": "text recovered",
+        "3": [
+          "180B6090",
+          "180B6091",
+          "120",
+          "1740",
+          "450"
+        ],
+        "4": "text recovered"
+      }
+    },
+    "2": {
+      "sourceSHA256": "b399809806822bc9a3ba9ac4d32f655e46b65235152473b81236141572431720",
+      "page": 27,
+      "id": "771d5cdf-ee1f-420b-ba28-271604530939",
+      "ms": 54324,
+      "checks": {
+        "1": [
+          "180B3051",
+          "180B3052",
+          "180B3054",
+          "180B3055"
+        ],
+        "2": "text recovered",
+        "3": [
+          "180B3051",
+          "180B3052",
+          "180B3054",
+          "180B3055",
+          "22.20"
+        ],
+        "4": "text recovered"
+      }
+    }
+  },
+  "manual2": {
+    "1": {
+      "sourceSHA256": "f163351dd3f129c52186441d24a15089d8c7456ad154a1f3f78f99a4295894c3",
+      "page": 22,
+      "id": "5dca2c49-bbc7-43d1-9b27-0d1f72e045ed",
+      "ms": 39329,
+      "checks": {
+        "1": [
+          "180B6090",
+          "180B6091",
+          "120",
+          "1740",
+          "450"
+        ],
+        "2": "text recovered",
+        "3": [
+          "180B6090",
+          "180B6091",
+          "120",
+          "1740",
+          "450"
+        ],
+        "4": "text recovered"
+      }
+    },
+    "2": {
+      "sourceSHA256": "b399809806822bc9a3ba9ac4d32f655e46b65235152473b81236141572431720",
+      "page": 27,
+      "id": "18be918f-8998-482c-a94c-75802aae1dd5",
+      "ms": 53617,
+      "checks": {
+        "1": [
+          "180B3051",
+          "180B3052",
+          "180B3054",
+          "180B3055",
+          "22.20"
+        ],
+        "2": "text recovered",
+        "3": [
+          "180B3051",
+          "180B3052",
+          "180B3054",
+          "180B3055",
+          "22.20"
+        ],
+        "4": "text recovered"
+      }
+    }
+  },
+  "checks": {
+    "deduplicated": "309e07ec-0fd1-4120-b69f-d43bfec16037",
+    "repeatFields": true,
+    "conflicts": true,
+    "review": true,
+    "privacy": [
+      404,
+      404,
+      403,
+      404
+    ],
+    "revision": "e.version, e.value\n2, \"85 C\"\n2, \"91 C\"",
+    "deletion": true,
+    "band": [
+      "NORMAL",
+      "CRITICAL",
+      "CRITICAL",
+      "CRITICAL",
+      "WARNING",
+      "NORMAL"
+    ],
+    "unboundGateway": 403,
+    "rca": "offline"
+  },
+  "safety": {
+    "blockedEmbeddedInstruction": true,
+    "refreshAsAccess": 403
+  },
+  "pump": {
+    "status": "CRITICAL",
+    "mode": "offline",
+    "checks": {
+      "F42": true,
+      "ZETA-81": true,
+      "page 1": true,
+      "Evidence coverage": true,
+      "No confirmed cause": true,
+      "237394d0-0dc1-4512-9a4c-24e8d9830ff9": true
+    },
+    "summary_ms": [
+      945.4,
+      1352.2,
+      993.8,
+      758.6,
+      2215.1
+    ],
+    "graph_ms": [
+      2517.8,
+      773.3,
+      748.6,
+      537.3,
+      1615.5
+    ],
+    "audit": "archive|6\ningest|28\nreconcile|1\nreplace|3\nreview|3\nthresholds|1\nupload|124",
+    "unknownSerial": "insufficient evidence"
+  },
+  "crash": {
+    "id": "f27849b7-60d2-45d9-917c-6703693ae13a"
+  },
+  "resume": {
+    "retried": 2,
+    "chunks": 1
+  },
+  "queue": {
+    "id": "d53459d9-70f6-4936-9e9e-b7260391a8e1",
+    "pending": "0|"
+  },
+  "recover": {
+    "recovered": "d53459d9-70f6-4936-9e9e-b7260391a8e1",
+    "reconciled": 88
+  },
+  "delayed": {
+    "id": "7a9d3fac-f2ea-4e30-8278-8c781d7fe963",
+    "pending": "IllegalStateException",
+    "retryWaitSeconds": 65.2
+  },
+  "retry": {
+    "recovered": "7a9d3fac-f2ea-4e30-8278-8c781d7fe963",
+    "attempts": 2
+  },
+  "load": {
+    "seconds": 8.21,
+    "rows": "72|72",
+    "corpus": 223,
+    "JVM_MB": 455,
+    "children_MB": [
+      103
+    ],
+    "distinct_query_ms": [
+      154.3,
+      161.8,
+      90.3,
+      94.0,
+      191.2
+    ],
+    "jobs": "graph|1"
+  },
+  "settled": {
+    "dashboard/summary": [
+      33.3,
+      37.3,
+      28.1,
+      34.3,
+      31.0
+    ],
+    "graph/nodes": [
+      1013.2,
+      150.7,
+      126.9,
+      116.9,
+      120.4
+    ],
+    "search": [
+      19.4,
+      20.8,
+      14.8,
+      16.6,
+      14.9
+    ],
+    "pending": "0",
+    "orphanFacts": "count(e)\n0",
+    "duplicateEdges": "count(*)\n0",
+    "sqlSources": 154,
+    "neoSources": 154
+  },
+  "stages": {
+    "baseline": {
+      "ocrMs": 4502,
+      "batch32Ms": 1946
+    },
+    "final": {
+      "ocrMs": 4190,
+      "batch32Ms": 2101,
+      "pipeBatch32Ms": [
+        1155,
+        137,
+        152,
+        144
+      ]
+    }
+  },
+  "browser": [
+    "ok  1 tests\\experience.spec.mjs:50:1 \u203a record search, assistant evidence, theme, upload lifecycle and local scheduling (9.0s)",
+    "ok  2 tests\\experience.spec.mjs:148:1 \u203a live visual matrix and engineering interactions (2.0m)",
+    "ok  3 tests\\experience.spec.mjs:353:1 \u203a opt-in live upload reaches DONE and delivers a broker event (6.6s)",
+    "ok  4 tests\\experience.spec.mjs:391:1 \u203a loading, failed assistant retry and disconnected stream (1.7s)",
+    "ok  5 tests\\experience.spec.mjs:434:1 \u203a non-default record identity survives module links, mobile reader and broker inspection (12.1s)",
+    "Twin synchronized NORMAL \u001b[33m3307\u001b[39m ms",
+    "Twin synchronized CRITICAL \u001b[33m4787\u001b[39m ms",
+    "ok  6 tests\\experience.spec.mjs:557:1 \u203a ingested pump measurements synchronize without touching simulation controls (19.1s)",
+    "ok  7 tests\\journey.spec.mjs:2:1 \u203a registered asset to incident, graph, document and assistant (11.5s)",
+    "ok  8 tests\\motion.spec.mjs:33:1 \u203a public investigation, responsive composition and guided assembly (50.6s)",
+    "ok  9 tests\\motion.spec.mjs:143:1 \u203a phone menu, reduced motion, deep links and static fallback (2.3s)",
+    "ok 10 tests\\motion.spec.mjs:181:1 \u203a full editorial overview and chapter deep link (1.4s)",
+    "ok 11 tests\\motion.spec.mjs:201:1 \u203a guide keeps the chosen draft through sign-in (1.1s)",
+    "ok 12 tests\\shell.spec.mjs:60:1 \u203a responsive shell, drawer, palette and focus (2.2s)",
+    "ok 13 tests\\shell.spec.mjs:94:1 \u203a all module mounts, compact preference, account and logout (14.5s)",
+    "ok 14 tests\\shell.spec.mjs:131:1 \u203a dashboard failure is visible (1.6s)",
+    "14 passed (4.3m)"
+  ]
+}

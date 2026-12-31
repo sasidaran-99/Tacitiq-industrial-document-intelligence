@@ -73,7 +73,21 @@ test('registered asset to incident, graph, document and assistant', async ({
     'aria-sort',
     'descending',
   );
+  await work
+    .getByLabel('Entity type', { exact: true })
+    .selectOption('Document');
+  await expect(work.locator('tbody tr').first()).toBeVisible();
+  await work
+    .getByLabel('Entity type', { exact: true })
+    .selectOption({ index: 0 });
   await btn('Network').click();
+  await btn('Center').click();
+  const centered = await work.locator('svg.network').getAttribute('viewBox');
+  await btn('Fit view').click();
+  await expect(work.locator('svg.network')).not.toHaveAttribute(
+    'viewBox',
+    centered,
+  );
   await work
     .getByLabel('Entity type', { exact: true })
     .selectOption('Document');
@@ -99,13 +113,14 @@ test('registered asset to incident, graph, document and assistant', async ({
   await work.getByLabel('Processing filter').selectOption({ index: 0 });
   await btn('Processing').click();
   await work.locator('.stage').waitFor();
+  const returnToDocument = p.url();
   await btn('Relationships').click();
   await work.locator('a[href^="#chat/"]:visible').first().click();
   await expect(work.getByLabel('Ask Operations Assistant')).toHaveValue(
     /findings in/,
   );
   await p.goBack();
-  await expect(p).toHaveURL(/#documents\//);
+  await expect(p).toHaveURL(returnToDocument);
   await p.goForward();
   await expect(p).toHaveURL(/#chat\//);
 });

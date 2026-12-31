@@ -2,13 +2,13 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/tacitiq
     username: postgres
-    password: admin123
+    password: ${DATABASE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
   neo4j:
     uri: bolt://localhost:7687
     authentication:
       username: neo4j
-      password: secretgraphpassword
+      password: ${NEO4J_PASSWORD:}
   data:
     redis:
       host: localhost
@@ -24,9 +24,9 @@ spring:
 logging:
   level:
     root: INFO
-    com.tacitiq: DEBUG
+    com.tacitiq: INFO
     org.springframework.security: INFO
-    org.springframework.data.neo4j: DEBUG
-    org.hibernate.SQL: DEBUG
+    org.springframework.data.neo4j: INFO
+    org.hibernate.SQL: INFO
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - [Trace: %X{traceId:-}, Span: %X{spanId:-}] - %msg%n"
