@@ -50,3 +50,11 @@ Desktop.ini
 
 frontend/test-results/
 frontend/playwright-report/
+
+.env.*
+!.env.example
+.release/
+__pycache__/
+*.pyc
+frontend/dist-release/
+*.log

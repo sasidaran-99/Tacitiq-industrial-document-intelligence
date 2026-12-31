@@ -14,7 +14,7 @@ Project: TacitIQ — Industrial Document Intelligence and Operations Intelligenc
 
 Repository:
 
-`C:\Users\Sasidaran\Desktop\Sasidaran\Projects\TacitIQ\EconomicTimes`
+`.`
 
 Current branch:
 
