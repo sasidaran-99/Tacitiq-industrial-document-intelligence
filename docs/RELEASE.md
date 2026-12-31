@@ -31,7 +31,7 @@ Initial data-service startup took 73 seconds. A later Compose up took 75 seconds
 - [x] Keep secrets, raw captures, model files, generated bundles and local volume contents out of the commit. Preserve the npm lockfile and all migrations.
 - [x] Exercise the [demonstration](DEMO.md) on disposable storage. Label all LAB readings and indicate offline mode.
 - [ ] Configure an authorized Gemini key privately, verify model access and run the live matrix before claiming cloud inference. A prior 403 does not establish its cause. Never record the request header.
-- [ ] Resolve development-tool advisories before stable distribution. npm audit reported 11 moderate, five high and two critical findings including Vite and cross-spawn. The production-only npm audit reported zero. Avoid exposing the development server. Review major upgrades separately and rerun tests. No comprehensive image, Maven or supply-chain audit was performed.
+- [x] Resolve the 18 development findings. Both npm audits returned zero findings after the [frontend tooling update](FRONTEND_SECURITY.md). Repeat the audits before distributing a release. This check excludes container and Maven dependencies.
 - [ ] Review historical credentials and rotate any reused secrets before sharing Git history. The working tree removes setup password defaults. Existing seed migrations retain historical demo records. Do not reuse the rehearsal database or credentials in the field.
 - [ ] Validate backups and restore, TLS, retention, access policies and hardware integration in a dedicated deployment. Image tags can move and Python transitive dependencies are not fully locked.
 - [ ] Obtain explicit approval for any push, merge, tag or publication.

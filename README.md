@@ -24,7 +24,7 @@ PDF text or image OCR is split into page-linked passages. Local embeddings suppo
 
 ## Run a local rehearsal
 
-Use a **fresh checkout** and Docker Compose v2 or newer with Linux containers. Allow 4 CPUs, 8 GB RAM and 12 GB free disk as a starting budget. Use x86-64 with AVX2, JDK 17 or 21, Maven 3.9, Node 20 or 22 with npm and Python 3.12 in a virtual environment. Initial preparation needs access to Maven, npm, PyPI, Docker Hub, Debian and Hugging Face. Run from the repository root. Create the environment with python -m venv .venv and activate it with .\.venv\Scripts\Activate.ps1 in PowerShell or source .venv/bin/activate on Linux.
+Use a **fresh checkout** and Docker Compose v2 or newer with Linux containers. Allow 4 CPUs, 8 GB RAM and 12 GB free disk as a starting budget. Use x86-64 with AVX2, JDK 17 or 21, Maven 3.9, Node 20.19+ or 22.13+ with npm (tested with 22.18.0) and Python 3.12 in a virtual environment. Initial preparation needs access to Maven, npm, PyPI, Docker Hub, Debian and Hugging Face. Run from the repository root. Create the environment with python -m venv .venv and activate it with .\.venv\Scripts\Activate.ps1 in PowerShell or source .venv/bin/activate on Linux.
 
 ~~~sh
 python -m pip install -r release/requirements.txt

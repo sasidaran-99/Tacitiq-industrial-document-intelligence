@@ -19,7 +19,7 @@ function isTokenExpired(tokenStr: string | null): boolean {
     const payload = JSON.parse(jsonPayload);
     if (!payload.exp) return false;
     return payload.exp < Date.now() / 1000;
-  } catch (e) {
+  } catch {
     return true;
   }
 }
@@ -43,7 +43,7 @@ export default function App() {
   async function handleLogout(expired = true) {
     try {
       await fetch(getApiUrl('/api/auth/logout'), { method: 'POST' });
-    } catch (err) {
+    } catch {
       // ignore
     }
     localStorage.removeItem('tacitiq_token');
@@ -79,7 +79,7 @@ export default function App() {
             } else {
               handleLogout();
             }
-          } catch (err) {
+          } catch {
             handleLogout();
           }
         }
@@ -97,7 +97,7 @@ export default function App() {
               setUser(data.user);
             }
           }
-        } catch (err) {
+        } catch {
           // ignore
         }
       }
@@ -146,7 +146,7 @@ export default function App() {
             } else {
               handleLogout();
             }
-          } catch (err) {
+          } catch {
             handleLogout();
           }
         }
