@@ -127,7 +127,7 @@ $env:SPRING_DATA_REDIS_HOST = "127.0.0.1"
 $env:SPRING_DATA_REDIS_PORT = "6380"
 $env:SPRING_NEO4J_URI = "bolt://127.0.0.1:7687"
 $env:SPRING_NEO4J_AUTHENTICATION_USERNAME = "neo4j"
-$env:SPRING_NEO4J_AUTHENTICATION_PASSWORD = Read-Host "Local service password" -MaskInput
+# Supply SPRING_NEO4J_AUTHENTICATION_PASSWORD privately
 cd backend
 java -jar target/backend-0.0.1-SNAPSHOT.jar
 ```
